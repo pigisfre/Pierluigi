@@ -1,432 +1,232 @@
 <!DOCTYPE html>
 <html lang="it" class="no-js">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#c8c8c3">
 <title>Pierluigi Sfregola — Full Stack Developer</title>
-<meta name="description" content="Pierluigi Sfregola, Full Stack Developer a Bari: Java, Spring Boot, React e Angular. Esperienze in Deloitte e Capgemini Engineering, progetti, competenze e contatti.">
-<meta name="theme-color" content="#efece4">
-<meta name="color-scheme" content="light">
+<meta name="description" content="Il portfolio interattivo di Pierluigi Sfregola: sviluppo full stack con Java, Spring Boot, React e Angular. Esperienze, progetti e contatti.">
 <link rel="canonical" href="https://pigisfre.github.io/Pierluigi/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
 <meta property="og:title" content="Pierluigi Sfregola — Full Stack Developer">
-<meta property="og:description" content="Java, Spring Boot, React e Angular. Esperienze, progetti e contatti in un piccolo universo a inchiostro.">
+<meta property="og:description" content="Java, Spring Boot, React e Angular. Esplora gli oggetti, scopri la persona.">
 <meta property="og:url" content="https://pigisfre.github.io/Pierluigi/">
 <meta property="og:image" content="https://pigisfre.github.io/Pierluigi/assets/og-cover.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <script>document.documentElement.classList.replace('no-js','js');</script>
 <script src="assets/app.js" defer></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Pierluigi Sfregola","jobTitle":"Full Stack Developer","url":"https://pigisfre.github.io/Pierluigi/","email":"mailto:pigisfre@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Modugno","addressRegion":"BA","addressCountry":"IT"},"worksFor":{"@type":"Organization","name":"Deloitte"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Università degli Studi di Bari"},"knowsAbout":["Java","Spring Boot","React","Angular","TypeScript","Microservizi","Oracle","PostgreSQL"],"sameAs":["https://github.com/pigisfre"]}
+{"@context":"https://schema.org","@type":"Person","name":"Pierluigi Sfregola","jobTitle":"Full Stack Developer","url":"https://pigisfre.github.io/Pierluigi/","email":"mailto:pigisfre@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Modugno","addressRegion":"BA","addressCountry":"IT"},"worksFor":{"@type":"Organization","name":"Deloitte"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Università degli Studi di Bari"},"knowsAbout":["Java","Spring Boot","React","Angular","TypeScript","Microservizi"],"sameAs":["https://github.com/pigisfre"]}
 </script>
 </head>
 <body>
-<a class="skip-link" href="#curriculum">Vai al curriculum</a>
-
-<!-- Illustrazioni riutilizzabili (hobby e memory) -->
 <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2"/>
-    </filter>
-    <symbol id="i-music" viewBox="0 0 64 64">
-      <circle cx="30" cy="34" r="22" class="fill-paper"/>
-      <circle cx="30" cy="34" r="15" stroke-dasharray="3 4"/>
-      <circle cx="30" cy="34" r="6"/>
-      <circle cx="30" cy="34" r="1.6" class="fill-ink"/>
-      <path d="M14 26a17 17 0 0 1 8-8"/>
-      <path d="M56 6 50 30l-9 6"/>
-      <circle cx="56" cy="6" r="2.4" class="fill-ink"/>
-    </symbol>
-    <symbol id="i-anime" viewBox="0 0 64 64">
-      <path d="M12 54 56 8"/>
-      <path d="M16 44l6 6M13 47l3 3"/>
-      <path d="M8 20q12-5 24 2q12-7 24-2v30q-12-5-24 2q-12-7-24-2Z" class="fill-paper"/>
-      <path d="M32 22v30M14 28q8-3 13 0M14 35q8-3 13 0M37 28q8-3 13 0"/>
-    </symbol>
-    <symbol id="i-sport" viewBox="0 0 64 64">
-      <path d="M6 32h52"/>
-      <rect x="10" y="19" width="7" height="26" rx="2" class="fill-paper"/>
-      <rect x="18" y="23" width="5" height="18" rx="1.5" class="fill-paper"/>
-      <rect x="41" y="23" width="5" height="18" rx="1.5" class="fill-paper"/>
-      <rect x="47" y="19" width="7" height="26" rx="2" class="fill-paper"/>
-    </symbol>
-    <symbol id="i-screen" viewBox="0 0 64 64">
-      <rect x="9" y="28" width="46" height="26" rx="3" class="fill-paper"/>
-      <path d="M9 22 51 12l2 8-44 10Z" class="fill-paper"/>
-      <path d="M19 20l6 6M29 17.5l6 6M39 15l6 6"/>
-      <path d="M17 38h18M17 45h11"/>
-    </symbol>
-  </defs>
+<defs>
+ <filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2"/></filter>
+ <symbol id="ic-arrow-ne" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="ic-arrow-sw" viewBox="0 0 24 24"><path d="M20 4 4 20M4 5v15h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="ic-close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="ic-replay" viewBox="0 0 24 24"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="ic-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="ic-burst" viewBox="0 0 24 24"><path fill="currentColor" d="m11.2 1.4 1.9 6.9 5-5-1.9 6.9 6.8-.3-5.6 3.7 3.9 5.5-6.6-2.6L13 23l-2.7-6.2-6.1 4.2 3.1-6.2-6.1-2.4 6.9-1.8-4.4-5.5L10 8.2Z"/></symbol>
+ <symbol id="ic-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z"/></symbol>
+ <symbol id="ic-spade" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C9 6 3 9.4 3 14a5 5 0 0 0 8.2 3.8L9 22h6l-2.2-4.2A5 5 0 0 0 21 14c0-4.6-6-8-9-12Z"/></symbol>
+ <symbol id="ic-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21 3.7 12.8C-1.1 8.1 5.9 1.4 10 5.6L12 7.6l2-2C18.1 1.4 25.1 8.1 20.3 12.8Z"/></symbol>
+ <symbol id="ic-club" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a4.5 4.5 0 0 0-4.2 6.1 5 5 0 1 0 3.4 9.3L9 22h6l-2.2-4.6a5 5 0 1 0 3.4-9.3A4.5 4.5 0 0 0 12 2Z"/></symbol>
+ <symbol id="ic-diamond" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1 21 12 12 23 3 12Z"/></symbol>
+ <!-- Illustrazioni degli hobby (usate nelle schede e nel memory) -->
+ <symbol id="i-music" viewBox="0 0 64 64"><circle cx="30" cy="34" r="22" class="fill-paper"/><circle cx="30" cy="34" r="15" stroke-dasharray="3 4"/><circle cx="30" cy="34" r="6"/><circle cx="30" cy="34" r="1.6" class="fill-ink"/><path d="M14 26a17 17 0 0 1 8-8"/><path d="M56 6 50 30l-9 6"/><circle cx="56" cy="6" r="2.4" class="fill-ink"/></symbol>
+ <symbol id="i-anime" viewBox="0 0 64 64"><path d="M12 54 56 8"/><path d="M16 44l6 6M13 47l3 3"/><path d="M8 20q12-5 24 2q12-7 24-2v30q-12-5-24 2q-12-7-24-2Z" class="fill-paper"/><path d="M32 22v30M14 28q8-3 13 0M14 35q8-3 13 0M37 28q8-3 13 0"/></symbol>
+ <symbol id="i-sport" viewBox="0 0 64 64"><path d="M6 32h52"/><rect x="10" y="19" width="7" height="26" rx="2" class="fill-paper"/><rect x="18" y="23" width="5" height="18" rx="1.5" class="fill-paper"/><rect x="41" y="23" width="5" height="18" rx="1.5" class="fill-paper"/><rect x="47" y="19" width="7" height="26" rx="2" class="fill-paper"/></symbol>
+ <symbol id="i-screen" viewBox="0 0 64 64"><rect x="9" y="28" width="46" height="26" rx="3" class="fill-paper"/><path d="M9 22 51 12l2 8-44 10Z" class="fill-paper"/><path d="M19 20l6 6M29 17.5l6 6M39 15l6 6"/><path d="M17 38h18M17 45h11"/></symbol>
+</defs>
 </svg>
-
-<header class="site-header">
-  <a class="brand" href="./" aria-label="Pierluigi Sfregola, torna all'inizio">PS<span>/</span>CV</a>
-  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-  <nav class="site-nav" id="site-nav" aria-label="Navigazione principale">
-    <a href="#profilo"><small>01</small> La persona</a>
-    <a href="#progetti"><small>02</small> Progetti</a>
-    <a href="#fuori-schermo"><small>03</small> Fuori schermo</a>
-    <a href="#contatti"><small>04</small> Contatti</a>
-    <a href="#curriculum" class="nav-cv">Curriculum</a>
-  </nav>
-</header>
-
+<div class="paper" aria-hidden="true"></div>
+<header><a class="brand" href="./" aria-label="Torna alla scena iniziale">PS<span>/</span>CV<i>PERSONAL UNIVERSE</i></a><nav aria-label="Navigazione principale"><a href="#contatti">Contatti <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a><a href="#curriculum">Vista curriculum <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a><button class="menu-button" aria-label="Apri menu" aria-expanded="false" aria-controls="menu">MENU <b><svg class="ui-icon ui-icon--plus" aria-hidden="true" focusable="false"><use href="#ic-plus"/></svg></b></button></nav></header>
 <main id="home">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="intro">
-      <p class="eyebrow"><i aria-hidden="true"></i> Full Stack Developer · Bari</p>
-      <h1 id="hero-title">Pierluigi <em>Sfregola</em></h1>
-      <p class="hero-lead">Sviluppo applicazioni web dal frontend ai servizi che le fanno funzionare: <strong>Java, Spring Boot, React e Angular</strong>.</p>
-      <p class="hero-sub">Oltre il codice: esplora gli oggetti, scopri la persona.</p>
-      <div class="hero-actions">
-        <a class="btn" href="#curriculum">Vista curriculum <span aria-hidden="true">↗</span></a>
-        <a class="btn btn--ghost" href="#contatti">Contattami <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
+<section class="hero" aria-labelledby="hero-title">
+<div class="intro"><span class="eyebrow"><i></i> PIERLUIGI SFREGOLA · FULL STACK DEVELOPER</span><h1 id="hero-title"><span class="visually-hidden">Pierluigi Sfregola, Full Stack Developer. </span>Oltre<br><em>il codice.</em></h1><p>Sviluppo applicazioni. Collego sistemi.<br>Esplora gli oggetti. Scopri la persona.</p></div>
+<div class="scene" aria-label="Scena interattiva: esplora il profilo, i progetti, i contatti e gli interessi personali">
+<div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div><span class="sketch-star" aria-hidden="true"><svg class="ui-icon ui-icon--burst" aria-hidden="true" focusable="false"><use href="#ic-burst"/></svg></span>
+<div class="scene-art" role="img" aria-label="Illustrazione a inchiostro: badge, PC, busta, vinile e manubrio">
+<div class="scene-camera">
+<div class="scene-piece" data-piece="profilo"><div class="scene-float"><svg class="scene-svg" viewBox="0 0 900 600" aria-hidden="true"><g class="ink">
+ <path class="draw" d="M412 26l30 160M488 26l-30 160"/>
+ <rect class="draw fill-paper" x="436" y="180" width="28" height="22" rx="3"/>
+ <rect class="draw fill-paper" x="360" y="198" width="180" height="272" rx="16"/>
+ <rect class="draw" x="425" y="220" width="50" height="9" rx="4.5"/>
+ <circle class="draw" cx="450" cy="300" r="46"/>
+ <path class="draw" d="M385 384h130M405 408h90"/><path class="draw thick" d="M422 434h56"/>
+ </g><text class="mono-glyph" x="450" y="314">PS</text></svg></div></div>
+<div class="scene-piece" data-piece="lavoro"><div class="scene-float"><svg class="scene-svg" viewBox="0 0 900 600" aria-hidden="true"><g class="ink">
+ <rect class="draw fill-paper" x="80" y="176" width="240" height="170" rx="10"/>
+ <rect class="draw" x="96" y="192" width="208" height="138" rx="4"/>
+ <path class="draw" d="M115 220h55M115 238h35M180 238h45M115 306h40M240 306h45"/>
+ <path class="draw fill-paper" d="M62 356h276l24 24q2 6-4 6H42q-6 0-4-6Z"/>
+ <path class="draw" d="M175 356q25 10 50 0"/>
+ </g><text class="code-glyph" x="200" y="285">&lt;/&gt;</text></svg></div></div>
+<div class="scene-piece" data-piece="contatti"><div class="scene-float"><svg class="scene-svg" viewBox="0 0 900 600" aria-hidden="true"><g class="ink"><g transform="rotate(-7 715 162)">
+ <rect class="draw fill-paper" x="615" y="95" width="200" height="135" rx="8"/>
+ <path class="draw" d="M617 103l98 67 98-67M617 224l71-58M813 224l-71-58"/>
+ <rect class="draw" x="770" y="107" width="30" height="36" rx="2"/>
+ <path class="draw" d="M776 119h18M776 129h12"/>
+ </g></g></svg></div></div>
+<div class="scene-piece" data-piece="fuori-schermo"><div class="scene-float"><svg class="scene-svg" viewBox="0 0 900 600" aria-hidden="true"><g class="ink">
+ <circle class="draw fill-paper" cx="790" cy="430" r="62"/>
+ <circle class="dash" cx="790" cy="430" r="42"/>
+ <circle class="draw" cx="790" cy="430" r="17"/>
+ <circle class="fill-ink" cx="790" cy="430" r="4"/>
+ <path class="draw" d="M836 372v-34l24-7v32"/>
+ <ellipse class="draw fill-ink" cx="829" cy="373" rx="7.5" ry="5.5"/><ellipse class="draw fill-ink" cx="853" cy="364" rx="7.5" ry="5.5"/>
+ <path class="draw" d="M615 490h170"/>
+ <rect class="draw fill-paper" x="628" y="458" width="17" height="64" rx="4"/>
+ <rect class="draw fill-paper" x="647" y="468" width="11" height="44" rx="3"/>
+ <rect class="draw fill-paper" x="742" y="468" width="11" height="44" rx="3"/>
+ <rect class="draw fill-paper" x="755" y="458" width="17" height="64" rx="4"/>
+ </g></svg></div></div>
+</div>
+</div>
+<a class="hotspot profile" href="#profilo" aria-label="01 La persona: esplora il profilo"><span class="object-index">01</span><span class="object-label">La persona <b><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></span><span class="tip"><small>01 / LA PERSONA</small><strong>Dietro il curriculum.</strong><span>Profilo, approccio e percorso <svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></span></a>
+<a class="hotspot laptop" href="#lavoro" aria-label="02 Progetti: esplora i progetti in evidenza"><span class="object-index">02</span><span class="object-label">Progetti <b><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></span><span class="tip"><small>02 / PROGETTI</small><strong>Dal codice ai sistemi.</strong><span>I miei progetti in evidenza <svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></span></a>
+<a class="hotspot contact-object" href="#contatti" aria-label="03 Contatti: apri i contatti di Pierluigi"><span class="object-index">03</span><span class="object-label">Contatti <b><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></span><span class="tip"><small>03 / CONTATTI</small><strong>Iniziamo a parlare.</strong><span>Email, GitHub e recapiti <svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></span></a>
+<a class="hotspot interests-object" href="#fuori-schermo" aria-label="04 Fuori schermo: musica, anime, sport, film e serie TV"><span class="object-index">04</span><span class="object-label">Fuori schermo <b><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></span><span class="tip"><small>04 / FUORI SCHERMO</small><strong>Cambiare ritmo.</strong><span>Musica, anime, sport e storie <svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></span></a>
+<span class="hand-note" aria-hidden="true">Sì, puoi esplorare tutto.<svg viewBox="0 0 100 70"><path d="M5 8 Q70 2 72 54 M58 44 L72 57 83 41"/></svg></span>
+</div>
+<nav class="section-nav" aria-label="Esplora tutte le sezioni">
+<a href="#profilo"><small>01</small><span>La persona</span><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a>
+<a href="#lavoro"><small>02</small><span>Progetti</span><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a>
+<a href="#contatti"><small>03</small><span>Contatti</span><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a>
+<a href="#fuori-schermo"><small>04</small><span>Fuori schermo</span><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a>
+<a href="#curriculum"><small>05</small><span>Curriculum</span><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a>
+<a href="#memory"><small>06</small><span>Memory</span><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a>
+</nav>
+<div class="scene-caption"><span class="cross" aria-hidden="true"><svg class="ui-icon ui-icon--plus" aria-hidden="true" focusable="false"><use href="#ic-plus"/></svg></span><span>UN PICCOLO UNIVERSO,<br>QUATTRO PUNTI DI VISTA.</span></div>
+<div class="coordinates" aria-hidden="true">FIG. 001<br>WORK / LIFE / REPEAT</div>
+</section>
 
-    <div class="scene">
-      <svg class="scene-art" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Un piccolo universo a inchiostro: quattro oggetti da esplorare">
-        <g class="decor" aria-hidden="true">
-          <ellipse class="orbit" cx="410" cy="300" rx="370" ry="205" transform="rotate(-8 410 300)"/>
-          <ellipse class="orbit" cx="410" cy="300" rx="290" ry="250" transform="rotate(18 410 300)"/>
-          <path class="accent-fill" transform="translate(-200 410)" d="m286 62 5 17 17-6-11 14 14 10-17 2 2 18-11-13-12 13 1-18-17-2 14-10-11-14 17 6Z"/>
-          <path class="accent-stroke" d="M420 488v22M409 499h22"/>
-          <text class="hand" x="70" y="132" transform="rotate(-6 70 132)">Sì, puoi esplorare tutto.</text>
-          <path class="draw hand-arrow" d="M150 150q48 26 44 82M182 220l12 14 12-12"/>
-        </g>
+<!-- Contenuto delle sezioni: leggibile senza JavaScript (e da Google).
+     Con JavaScript attivo viene spostato nel pannello laterale. -->
+<div class="routes">
 
-        <a href="#profilo" class="obj" data-depth="8" aria-label="01 La persona: profilo e percorso">
-          <g class="obj-move"><g class="ink">
-            <rect class="hit" x="320" y="10" width="160" height="360"/>
-            <path class="draw" d="M366 14l30 104M434 14l-30 104"/>
-            <rect class="draw fill-paper" x="387" y="112" width="26" height="18" rx="3"/>
-            <rect class="draw fill-paper" x="330" y="128" width="140" height="192" rx="14"/>
-            <rect class="draw" x="380" y="144" width="40" height="8" rx="4"/>
-            <circle class="draw" cx="400" cy="206" r="34"/>
-            <path class="draw" d="M352 266h96M368 286h64"/>
-            <path class="draw accent-stroke" d="M378 302h44"/>
-          </g>
-          <text class="mono-glyph" x="400" y="216">PS</text>
-          <text class="obj-label" x="400" y="356"><tspan class="n">01</tspan> La persona</text></g>
-        </a>
+<section class="route panel-content" id="profilo" data-number="01" data-label="LA PERSONA" data-next="lavoro">
+<span class="section-eyebrow">01 / LA PERSONA</span>
+<h2>Dall’interfaccia<br><em>al sistema.</em></h2>
+<div class="route-body">
+<p class="identity-line">PIERLUIGI SFREGOLA · FULL STACK DEVELOPER</p>
+<p class="lead">Sviluppo applicazioni web, dal frontend ai servizi che le fanno funzionare.</p>
+<p>Il mio percorso è iniziato in Capgemini Engineering, tra applicazioni automotive, interfacce responsive e collaborazione con team internazionali. Oggi lavoro in Deloitte su piattaforme enterprise a microservizi, integrando frontend, backend e dati.</p>
+<div class="tags"><span>Full Stack Development</span><span>React / Angular</span><span>Java / Spring Boot</span><span>Agile / Scrum</span></div>
+<h3 class="subheading">Il percorso</h3>
+<div class="experience"><span class="experience-date">ATTUALMENTE</span><h3>Deloitte</h3><p class="experience-role">Full Stack Developer</p><p>Progettazione e sviluppo di applicazioni enterprise a microservizi, dal backend Java e Spring Boot alle interfacce React e Angular. Integrazione di dispositivi e servizi, gestione dati e tooling interno.</p></div>
+<div class="experience"><span class="experience-date">07/2023 — 09/2025</span><h3>Capgemini Engineering</h3><p class="experience-role">Associate Product Software Engineer</p><p>Sviluppo frontend per aziende dei settori automotive e industriale: interfacce responsive, visualizzazione dati, misure di sicurezza, ottimizzazione delle prestazioni, testing e debugging. Collaborazione con backend e UX in team Agile internazionali.</p><div class="tags"><span>React.js</span><span>Angular</span><span>Visual Studio</span><span>GitHub</span><span>SourceTree</span><span>Bitbucket</span><span>Jira</span></div></div>
+<div class="experience"><span class="experience-date">02/2023 — 07/2023</span><h3>Capgemini Engineering</h3><p class="experience-role">Full Stack Developer · Stage</p><p>Sviluppo di una web application automotive con Java Spring Boot, Angular e MongoDB. Attività su backend, frontend, API REST, interfacce responsive e database NoSQL, in un team Agile con metodologia Scrum.</p><div class="tags"><span>Java / Spring Boot</span><span>Angular</span><span>MongoDB</span><span>IntelliJ</span><span>Visual Studio</span><span>GitHub</span><span>SourceTree</span><span>Bitbucket</span><span>Jira</span></div></div>
+<h3 class="subheading">Formazione</h3>
+<div class="experience education"><span class="experience-date">06/2023 · LAUREA</span><h3>Informatica e Tecnologie per la Produzione del Software</h3><p>Università degli Studi di Bari</p></div>
+<h3 class="subheading">Competenze personali</h3>
+<div class="tags soft-skills"><span>Comunicazione efficace</span><span>Problem solving</span><span>Adattabilità</span><span>Collaborazione</span><span>Gestione dei conflitti</span></div>
+<h3 class="subheading">Lingue</h3>
+<div class="language-list"><div><span>Italiano</span><strong>Madrelingua</strong></div><div><span>Inglese parlato</span><strong>Fluente</strong></div><div><span>Inglese scritto</span><strong>Fluente</strong></div></div>
+<a href="#lavoro" class="primary-action">Esplora i progetti <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a><a href="#contatti" class="primary-action secondary-action">Contattami <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a>
+</div>
+</section>
 
-        <a href="#progetti" class="obj" data-depth="18" aria-label="02 Progetti: lavori in evidenza">
-          <g class="obj-move"><g class="ink">
-            <rect class="hit" x="50" y="230" width="300" height="240"/>
-            <rect class="draw fill-paper" x="95" y="240" width="210" height="142" rx="10"/>
-            <rect class="draw" x="110" y="255" width="180" height="112" rx="4"/>
-            <path class="draw" d="M126 280h48M126 296h30M126 346h36M236 346h40"/>
-            <path class="draw accent-stroke" d="M182 296h40"/>
-            <path class="draw fill-paper" d="M80 392h240l24 22q2 6-4 6H60q-6 0-4-6Z"/>
-            <path class="draw" d="M176 392q24 10 48 0"/>
-          </g>
-          <text class="code-glyph" x="200" y="333">&lt;/&gt;</text>
-          <text class="obj-label" x="200" y="456"><tspan class="n">02</tspan> Progetti</text></g>
-        </a>
+<section class="route panel-content" id="lavoro" data-number="02" data-label="PROGETTI" data-next="contatti">
+<span class="section-eyebrow">02 / PROGETTI</span>
+<h2>Progetti.<br><em>In evidenza.</em></h2>
+<div class="route-body">
+<p class="lead">Una selezione dei progetti a cui ho lavorato. Interfacce, servizi e dati collegati a esigenze operative concrete.</p>
+<article class="project"><span class="section-eyebrow">PROGETTO 01 / KIOSK</span><h3>Kiosk.<br>Dal touch alla gestione.</h3><p class="lead">Una piattaforma con totem interattivo e dashboard web di gestione.</p><p>Ho curato lo sviluppo full stack del totem Kiosk e della relativa dashboard, realizzando l’interfaccia touch e gli strumenti web per la gestione del sistema.</p><div class="tags"><span>Java / Spring Boot</span><span>React</span><span>TypeScript</span><span>PostgreSQL</span></div></article>
+<article class="project"><span class="section-eyebrow">PROGETTO 02 / ENTERPRISE</span><h3>Complessità.<br>Sotto controllo.</h3><p class="lead">Evoluzione full stack di una piattaforma enterprise a microservizi e micro-frontend.</p><p>Sviluppo di API REST con Spring Boot e componenti Angular, con risoluzione di bug che coinvolgono più moduli della piattaforma.</p>
+<details><summary>Sviluppo e strumenti AI <span><svg class="ui-icon ui-icon--plus" aria-hidden="true" focusable="false"><use href="#ic-plus"/></svg></span></summary><div class="project-detail"><p>Utilizzo di Claude Code per supportare analisi del codice, implementazione, refactoring, debugging e verifica, con l’obiettivo di accelerare la delivery.</p><p>Frontend Angular con single-spa, backend Java e Spring Boot, versionamento e collaborazione con Git e GitLab.</p></div></details>
+<details><summary>Dati e tooling interno <span><svg class="ui-icon ui-icon--plus" aria-hidden="true" focusable="false"><use href="#ic-plus"/></svg></span></summary><div class="project-detail"><p>Progettazione di utility a riga di comando per gestione e bonifica dati negli ambienti di collaudo: selezione dell’ambiente, anteprima dry-run, controlli di sicurezza, logging e procedure reversibili.</p><p>Database Oracle: query complesse, analisi delle foreign key e script di migrazione e manutenzione con logica atomica e idempotente. Utilizzo di SQL e Liquibase.</p></div></details>
+<details><summary>Qualità e sicurezza operativa <span><svg class="ui-icon ui-icon--plus" aria-hidden="true" focusable="false"><use href="#ic-plus"/></svg></span></summary><div class="project-detail"><p>Test, salvaguardie “all-or-nothing”, separazione tra sviluppo, test e preproduzione e procedure non distruttive per la gestione dei dati.</p></div></details>
+<div class="tags"><span>Java / Spring Boot</span><span>Angular / single-spa</span><span>Oracle / SQL</span><span>Liquibase</span><span>Git / GitLab</span><span>Claude Code</span></div></article>
+<h3 class="subheading">Competenze trasversali</h3>
+<div class="skill-row"><span>01</span><div><h3>Frontend</h3><p>React.js e React 19, Angular, TypeScript, JavaScript, Electron, single-spa, MUI e Vite. Interfacce responsive, visualizzazione dati, integrazione API, prestazioni, testing e debugging.</p></div></div>
+<div class="skill-row"><span>02</span><div><h3>Backend &amp; dati</h3><p>Java 21, Spring Boot, API REST e architetture a microservizi. PostgreSQL, Oracle, MongoDB, SQL, NoSQL e Liquibase; integrità referenziale, operazioni atomiche e script idempotenti.</p></div></div>
+<div class="skill-row"><span>03</span><div><h3>Delivery &amp; strumenti</h3><p>Docker, Kubernetes / GKE, SBOM CycloneDX. Versioning con Git, GitHub, GitLab, Bitbucket e SourceTree; Jira, IntelliJ e Visual Studio. Collaborazione Agile e Scrum con team internazionali.</p></div></div>
+<div class="skill-row"><span>04</span><div><h3>Sviluppo assistito da AI</h3><p>Claude Code a supporto di analisi, implementazione, refactoring, debugging e verifica del codice.</p></div></div>
+<a href="#curriculum" class="primary-action">Apri il curriculum <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a>
+</div>
+</section>
 
-        <a href="#fuori-schermo" class="obj" data-depth="16" aria-label="03 Fuori schermo: musica, anime, sport e cinema">
-          <g class="obj-move"><g class="ink">
-            <rect class="hit" x="500" y="300" width="290" height="260"/>
-            <circle class="draw fill-paper" cx="694" cy="424" r="64"/>
-            <circle cx="694" cy="424" r="44" class="dash"/>
-            <circle class="draw" cx="694" cy="424" r="18"/>
-            <circle class="fill-ink" cx="694" cy="424" r="4"/>
-            <path class="draw" d="M744 358v-36l26-7v34"/>
-            <ellipse class="draw fill-ink" cx="737" cy="359" rx="8" ry="6"/>
-            <ellipse class="draw fill-ink" cx="763" cy="350" rx="8" ry="6"/>
-            <path class="draw" d="M512 474h176"/>
-            <rect class="draw fill-paper" x="526" y="440" width="18" height="68" rx="4"/>
-            <rect class="draw fill-paper" x="546" y="450" width="12" height="48" rx="3"/>
-            <rect class="draw fill-paper" x="642" y="450" width="12" height="48" rx="3"/>
-            <rect class="draw fill-paper" x="656" y="440" width="18" height="68" rx="4"/>
-          </g>
-          <text class="obj-label" x="640" y="548"><tspan class="n">03</tspan> Fuori schermo</text></g>
-        </a>
+<section class="route panel-content" id="contatti" data-number="03" data-label="CONTATTI" data-next="fuori-schermo">
+<span class="section-eyebrow">03 / CONTATTI</span>
+<h2>Iniziamo una<br><em>conversazione.</em></h2>
+<div class="route-body">
+<p class="identity-line">PIERLUIGI SFREGOLA</p>
+<p class="lead">Per parlare di un progetto, di un’opportunità o semplicemente conoscerci.</p>
+<div class="contact-list"><a href="mailto:pigisfre@gmail.com"><span>EMAIL</span><strong>pigisfre@gmail.com</strong><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a><a href="https://github.com/pigisfre" rel="me"><span>GITHUB</span><strong>github.com/pigisfre</strong><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a><!-- LINKEDIN: decommenta e inserisci il tuo indirizzo
+<a href="https://www.linkedin.com/in/TUO-PROFILO" rel="me"><span>LINKEDIN</span><strong>linkedin.com/in/TUO-PROFILO</strong><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a> --><div><span>DOVE</span><strong>Modugno (BA) · Bari</strong></div></div>
+<a href="mailto:pigisfre@gmail.com" class="primary-action">Scrivimi <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a><a href="#curriculum" class="primary-action secondary-action">Leggi il curriculum <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a>
+</div>
+</section>
 
-        <a href="#contatti" class="obj" data-depth="22" aria-label="04 Contatti: email e recapiti">
-          <g class="obj-move"><g class="ink"><g transform="rotate(-7 660 185)">
-            <rect class="hit" x="550" y="100" width="220" height="170"/>
-            <rect class="draw fill-paper" x="565" y="120" width="190" height="128" rx="8"/>
-            <path class="draw" d="M567 128l93 64 93-64M567 242l68-58M753 242l-68-58"/>
-            <rect class="draw accent-stroke" x="712" y="132" width="30" height="36" rx="2"/>
-            <path class="draw accent-stroke" d="M718 144h18M718 154h12"/>
-          </g></g>
-          <text class="obj-label" x="660" y="292"><tspan class="n">04</tspan> Contatti</text></g>
-        </a>
-      </svg>
-      <p class="scene-caption" aria-hidden="true">Fig. 001 — Work / Life / Repeat</p>
-    </div>
-  </section>
+<section class="route panel-content" id="fuori-schermo" data-number="04" data-label="FUORI SCHERMO" data-next="curriculum">
+<span class="section-eyebrow">04 / FUORI SCHERMO</span>
+<h2>Fuori<br><em>schermo.</em></h2>
+<div class="route-body">
+<div class="offscreen-intro"><p>Dopo il logout, cambia la playlist.</p><span class="offscreen-scribble" aria-hidden="true">Questa è la parte senza Jira.</span></div>
+<div class="memory-invite"><div><span class="section-eyebrow">UNA PICCOLA PAUSA</span><p>Otto carte. Quattro passioni.</p></div><a class="primary-action" href="#memory">Gioca a memory <span aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a></div>
+<div class="ink-hobbies">
+<article class="ink-hobby" data-hobby-scene="music"><div class="hobby-kicker">01 / MUSICA</div><div class="hobby-illustration"><svg class="hobby-svg" viewBox="0 0 64 64" role="img" aria-label="Vinile e braccio del giradischi disegnati a inchiostro"><use href="#i-music"/></svg><span class="ink-annotation" aria-hidden="true">Dal play al dancefloor.</span></div><h3>Volume su.</h3><div class="ink-switch" role="group" aria-label="Scegli la modalità musicale"><button type="button" data-hobby-choice="music:headphones" aria-controls="music-choices" aria-pressed="true">In cuffia</button><button type="button" data-hobby-choice="music:dance" aria-controls="music-choices" aria-pressed="false">In pista</button></div><div class="hobby-mode-output" id="music-choices" aria-live="polite"><p>R&amp;B americano e rap. Volume su.</p><div class="ink-tags"><span>Drake</span><span>The Weeknd</span><span>Sade</span><span>A$AP Rocky</span></div></div></article>
+<article class="ink-hobby ink-hobby--anime"><div class="hobby-kicker">02 / ANIME</div><div class="hobby-illustration"><svg class="hobby-svg" viewBox="0 0 64 64" role="img" aria-label="Volume manga e katana disegnati a inchiostro"><use href="#i-anime"/></svg><span class="ink-annotation" aria-hidden="true">La top 3 non si tocca.</span></div><h3>Nessun filler.</h3><p class="hobby-one-liner">Tre preferiti. Il dibattito può iniziare.</p><div class="ink-tags"><span>Jujutsu Kaisen</span><span>Bleach</span><span>Attack on Titan</span></div></article>
+<article class="ink-hobby" data-hobby-scene="sport"><div class="hobby-kicker">03 / SPORT</div><div class="hobby-illustration"><svg class="hobby-svg" viewBox="0 0 64 64" role="img" aria-label="Manubrio disegnato a inchiostro"><use href="#i-sport"/></svg><span class="ink-annotation" aria-hidden="true">La corsa? Ne parliamo.</span></div><h3>Ci metto il fisico.</h3><div class="ink-switch" role="group" aria-label="Scegli lo sport"><button type="button" data-hobby-choice="sport:gym" aria-controls="sport-choices" aria-pressed="true">Palestra</button><button type="button" data-hobby-choice="sport:court" aria-controls="sport-choices" aria-pressed="false">In campo</button><button type="button" data-hobby-choice="sport:run" aria-controls="sport-choices" aria-pressed="false">Corsa?</button></div><div class="hobby-mode-output" id="sport-choices" aria-live="polite"><p>La costanza c’è. La corsa, meno.</p><div class="ink-tags"><span>Funzionale</span><span>Sala attrezzi</span></div></div></article>
+<article class="ink-hobby" data-hobby-scene="screen"><div class="hobby-kicker">04 / CINEMA &amp; SERIE TV</div><div class="hobby-illustration"><svg class="hobby-svg" viewBox="0 0 64 64" role="img" aria-label="Ciak cinematografico disegnato a inchiostro"><use href="#i-screen"/></svg><span class="ink-annotation" aria-hidden="true">Spoiler: mi piace lo stile.</span></div><h3>Ancora una scena.</h3><div class="ink-switch" role="group" aria-label="Scegli cinema o serie TV"><button type="button" data-hobby-choice="screen:cinema" aria-controls="screen-choices" aria-pressed="true">Cinema</button><button type="button" data-hobby-choice="screen:series" aria-controls="screen-choices" aria-pressed="false">Serie TV</button></div><div class="hobby-mode-output" id="screen-choices" aria-live="polite"><p>Colpi di scena: sì. Spiegazioni: dopo.</p><div class="ink-tags"><span>Guy Ritchie</span><span>Christopher Nolan</span><span>Marvel</span></div></div></article>
+</div>
+<aside class="weekend-switchboard"><div class="weekend-top"><span class="section-eyebrow">IL MIO EQUILIBRIO</span><div class="ink-switch" role="group" aria-label="Routine o weekend"><button type="button" data-hobby-choice="weekend:routine" aria-controls="weekend-choices" aria-pressed="true">Routine</button><button type="button" data-hobby-choice="weekend:party" aria-controls="weekend-choices" aria-pressed="false">Weekend <svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></button></div></div><div id="weekend-choices" aria-live="polite"><h3>Mi alleno.<br><em>Anche a tavola ci provo.</em></h3><p>Funzionale, pesi e un occhio all’alimentazione.</p></div><span class="weekend-star" aria-hidden="true"><svg class="ui-icon ui-icon--burst" aria-hidden="true" focusable="false"><use href="#ic-burst"/></svg></span></aside>
+<a class="primary-action" href="#contatti">Abbiamo qualcosa in comune? Scrivimi <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a>
+</div>
+</section>
 
-  <nav class="section-nav" aria-label="Tutte le sezioni">
-    <a href="#profilo"><small>01</small><span>La persona</span><b aria-hidden="true">↗</b></a>
-    <a href="#progetti"><small>02</small><span>Progetti</span><b aria-hidden="true">↗</b></a>
-    <a href="#fuori-schermo"><small>03</small><span>Fuori schermo</span><b aria-hidden="true">↗</b></a>
-    <a href="#contatti"><small>04</small><span>Contatti</span><b aria-hidden="true">↗</b></a>
-    <a href="#curriculum"><small>CV</small><span>Curriculum</span><b aria-hidden="true">↗</b></a>
-  </nav>
+<section class="route panel-content" id="curriculum" data-number="05" data-label="CURRICULUM" data-next="profilo">
+<span class="section-eyebrow">05 / CURRICULUM</span>
+<h2>Il profilo.<br><em>In chiaro.</em></h2>
+<div class="route-body">
+<p class="identity-line">PIERLUIGI SFREGOLA</p>
+<p class="lead">Full Stack Developer · Java / Spring Boot · React / Angular</p>
+<p>Sviluppo di applicazioni web nei settori automotive, industriale ed enterprise. Esperienza su frontend responsive, API REST, microservizi e micro-frontend, integrazione di sistemi e gestione dati. Collaborazione in team Agile internazionali.</p>
+<div class="contact-list"><a href="mailto:pigisfre@gmail.com"><span>EMAIL</span><strong>pigisfre@gmail.com</strong><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a><a href="https://github.com/pigisfre" rel="me"><span>GITHUB</span><strong>github.com/pigisfre</strong><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a><!-- LINKEDIN: decommenta e inserisci il tuo indirizzo
+<a href="https://www.linkedin.com/in/TUO-PROFILO" rel="me"><span>LINKEDIN</span><strong>linkedin.com/in/TUO-PROFILO</strong><b aria-hidden="true"><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a> --><div><span>DOVE</span><strong>Modugno (BA) · Bari</strong></div></div>
+<h3 class="subheading">Esperienze professionali</h3>
+<div class="experience"><span class="experience-date">ATTUALMENTE</span><h3>Deloitte</h3><p class="experience-role">Full Stack Developer</p><p>Progettazione e sviluppo di applicazioni enterprise a microservizi, dal backend Java e Spring Boot alle interfacce React e Angular. Integrazione di dispositivi e servizi, gestione dati e tooling interno.</p></div>
+<div class="experience"><span class="experience-date">07/2023 — 09/2025</span><h3>Capgemini Engineering</h3><p class="experience-role">Associate Product Software Engineer</p><p>Sviluppo frontend per aziende dei settori automotive e industriale: interfacce responsive, visualizzazione dati, misure di sicurezza, ottimizzazione delle prestazioni, testing e debugging. Collaborazione con backend e UX in team Agile internazionali.</p><div class="tags"><span>React.js</span><span>Angular</span><span>Visual Studio</span><span>GitHub</span><span>SourceTree</span><span>Bitbucket</span><span>Jira</span></div></div>
+<div class="experience"><span class="experience-date">02/2023 — 07/2023</span><h3>Capgemini Engineering</h3><p class="experience-role">Full Stack Developer · Stage</p><p>Sviluppo di una web application automotive con Java Spring Boot, Angular e MongoDB. Attività su backend, frontend, API REST, interfacce responsive e database NoSQL, in un team Agile con metodologia Scrum.</p><div class="tags"><span>Java / Spring Boot</span><span>Angular</span><span>MongoDB</span><span>IntelliJ</span><span>Visual Studio</span><span>GitHub</span><span>SourceTree</span><span>Bitbucket</span><span>Jira</span></div></div>
+<h3 class="subheading">Progetti in evidenza</h3>
+<div class="skill-row"><span>01</span><div><h3>Kiosk e dashboard di gestione</h3><p>Sviluppo full stack di una piattaforma con totem touch Kiosk e dashboard web di gestione. Realizzazione dell’interfaccia del Kiosk, della dashboard e dei servizi backend, con Java / Spring Boot e React / TypeScript.</p></div></div>
+<div class="skill-row"><span>02</span><div><h3>Piattaforma enterprise e gestione dati</h3><p>Sviluppo API REST Spring Boot e componenti Angular / single-spa, debugging su più moduli e uso di Claude Code a supporto dello sviluppo. Tooling CLI per bonifica dati in collaudo con dry-run, controlli e logging. Oracle, SQL e Liquibase per operazioni atomiche e idempotenti, con separazione degli ambienti e salvaguardie “all-or-nothing”.</p></div></div>
+<h3 class="subheading">Competenze tecniche</h3>
+<div class="skill-row"><span>01</span><div><h3>Frontend</h3><p>React.js e React 19, Angular, TypeScript, JavaScript, Electron, single-spa, MUI e Vite. Interfacce responsive, visualizzazione dati, integrazione API, prestazioni, testing e debugging.</p></div></div>
+<div class="skill-row"><span>02</span><div><h3>Backend &amp; dati</h3><p>Java 21, Spring Boot, API REST e architetture a microservizi. PostgreSQL, Oracle, MongoDB, SQL, NoSQL e Liquibase; integrità referenziale, operazioni atomiche e script idempotenti.</p></div></div>
+<div class="skill-row"><span>03</span><div><h3>Delivery &amp; strumenti</h3><p>Docker, Kubernetes / GKE, SBOM CycloneDX. Versioning con Git, GitHub, GitLab, Bitbucket e SourceTree; Jira, IntelliJ e Visual Studio. Collaborazione Agile e Scrum con team internazionali.</p></div></div>
+<div class="skill-row"><span>04</span><div><h3>Sviluppo assistito da AI</h3><p>Claude Code a supporto di analisi, implementazione, refactoring, debugging e verifica del codice.</p></div></div>
+<h3 class="subheading">Formazione</h3>
+<div class="experience education"><span class="experience-date">06/2023 · LAUREA</span><h3>Informatica e Tecnologie per la Produzione del Software</h3><p>Università degli Studi di Bari</p></div>
+<h3 class="subheading">Competenze personali</h3>
+<div class="tags soft-skills"><span>Comunicazione efficace</span><span>Problem solving</span><span>Adattabilità</span><span>Collaborazione</span><span>Gestione dei conflitti</span></div>
+<h3 class="subheading">Lingue</h3>
+<div class="language-list"><div><span>Italiano</span><strong>Madrelingua</strong></div><div><span>Inglese parlato</span><strong>Fluente</strong></div><div><span>Inglese scritto</span><strong>Fluente</strong></div></div>
+<p class="gdpr">Autorizzo il trattamento dei dati personali contenuti nel curriculum ai sensi del Reg. UE 2016/679 (GDPR) e del D.Lgs. 196/2003.</p>
+<button class="primary-action" id="print-cv">Stampa / Salva PDF <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></button><button class="primary-action secondary-action" id="copy-link">Copia il link <span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></button>
+</div>
+</section>
 
-  <div class="panels">
+<section class="route panel-content" id="memory" data-number="06" data-label="MEMORY" data-next="fuori-schermo">
+<span class="section-eyebrow">06 / MEMORY</span>
+<h2>Trova<br><em>il match.</em></h2>
+<div class="route-body">
+<p class="memory-intro">Otto carte, quattro passioni. Scopri due carte alla volta e trova le coppie.</p><section class="memory-game" data-memory aria-label="Memory illustrato"><div class="memory-controls"><span class="memory-status" data-memory-status role="status" aria-live="polite" aria-atomic="true">0 / 4 coppie · 0 mosse</span><button type="button" class="memory-replay" data-memory-replay>Nuova mano <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#ic-replay"/></svg></button></div><div class="memory-board" data-memory-board role="group" aria-label="Otto carte da abbinare"><p class="memory-nojs">Il memory richiede JavaScript.</p></div><p class="memory-feedback" data-memory-feedback aria-live="polite">Gira due carte e trova le coppie. Nessun timer.</p></section><a class="memory-return" href="#fuori-schermo"><svg class="ui-icon ui-icon--arrow-sw" aria-hidden="true" focusable="false"><use href="#ic-arrow-sw"/></svg> Torna a Fuori schermo</a>
+</div>
+</section>
+</div>
 
-    <!-- 01 · LA PERSONA -->
-    <section class="panel" id="profilo" aria-labelledby="profilo-title" data-label="La persona">
-      <div class="panel-bar"><a href="./" class="panel-back" data-close>← Torna al mondo</a><button type="button" class="panel-close" data-close aria-label="Chiudi sezione">✕</button></div>
-      <div class="panel-body">
-        <p class="section-eyebrow">01 / La persona</p>
-        <h2 id="profilo-title" tabindex="-1">Dall’interfaccia<br><em>al sistema.</em></h2>
-        <p class="lead">Sviluppo applicazioni web, dal frontend ai servizi che le fanno funzionare.</p>
-        <p>Il mio percorso è iniziato in Capgemini Engineering, tra applicazioni automotive, interfacce responsive e team internazionali. Oggi lavoro in Deloitte su piattaforme enterprise a microservizi, dove frontend, backend e dati devono parlarsi senza attriti.</p>
-
-        <div class="principles">
-          <div><span>A</span><h3>Dal pixel al dato</h3><p>Mi muovo su tutto lo stack: interfacce React e Angular, API Spring Boot, database relazionali e NoSQL.</p></div>
-          <div><span>B</span><h3>Sistemi che durano</h3><p>Script idempotenti, operazioni atomiche, dry-run e procedure reversibili: preferisco gli strumenti che non rompono nulla.</p></div>
-          <div><span>C</span><h3>Lavoro di squadra</h3><p>Team Agile e Scrum internazionali, a stretto contatto con backend, UX e business.</p></div>
-        </div>
-
-        <h3 class="subheading">Il percorso</h3>
-        <ol class="timeline">
-          <li><span class="date">Oggi</span><div><strong>Deloitte</strong><span>Full Stack Developer · piattaforme enterprise a microservizi</span></div></li>
-          <li><span class="date">07/2023 — 09/2025</span><div><strong>Capgemini Engineering</strong><span>Associate Product Software Engineer · automotive e industriale</span></div></li>
-          <li><span class="date">02/2023 — 07/2023</span><div><strong>Capgemini Engineering</strong><span>Full Stack Developer · stage</span></div></li>
-          <li><span class="date">06/2023</span><div><strong>Laurea in Informatica e Tecnologie per la Produzione del Software</strong><span>Università degli Studi di Bari</span></div></li>
-        </ol>
-
-        <div class="actions">
-          <a href="#progetti" class="btn">Esplora i progetti <span aria-hidden="true">↗</span></a>
-          <a href="#curriculum" class="btn btn--ghost">Curriculum completo <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <div class="panel-foot"><span>Pierluigi Sfregola / CV</span><a href="#progetti">Prossima: Progetti →</a></div>
-    </section>
-
-    <!-- 02 · PROGETTI -->
-    <section class="panel" id="progetti" aria-labelledby="progetti-title" data-label="Progetti">
-      <div class="panel-bar"><a href="./" class="panel-back" data-close>← Torna al mondo</a><button type="button" class="panel-close" data-close aria-label="Chiudi sezione">✕</button></div>
-      <div class="panel-body">
-        <p class="section-eyebrow">02 / Progetti</p>
-        <h2 id="progetti-title" tabindex="-1">Progetti.<br><em>In evidenza.</em></h2>
-        <p class="lead">Interfacce, servizi e dati collegati a esigenze operative concrete.</p>
-
-        <article class="project">
-          <p class="section-eyebrow">Progetto 01 / Kiosk</p>
-          <h3>Kiosk. Dal touch alla gestione.</h3>
-          <p class="project-lead">Una piattaforma con totem interattivo e dashboard web di gestione.</p>
-          <p>Ho curato lo sviluppo full stack del totem Kiosk e della dashboard: l’interfaccia touch per gli utenti, gli strumenti web per gestire il sistema e i servizi backend che li collegano.</p>
-          <ul class="tags"><li>Java / Spring Boot</li><li>React</li><li>TypeScript</li><li>PostgreSQL</li></ul>
-        </article>
-
-        <article class="project">
-          <p class="section-eyebrow">Progetto 02 / Enterprise</p>
-          <h3>Complessità. Sotto controllo.</h3>
-          <p class="project-lead">Evoluzione full stack di una piattaforma enterprise a microservizi e micro-frontend.</p>
-          <p>API REST con Spring Boot e componenti Angular su architettura single-spa, con risoluzione di bug che attraversano più moduli della piattaforma.</p>
-          <details>
-            <summary>Dati e tooling interno</summary>
-            <p>Utility a riga di comando per gestione e bonifica dati negli ambienti di collaudo: selezione dell’ambiente, anteprima dry-run, controlli di sicurezza, logging e procedure reversibili.</p>
-            <p>Database Oracle: query complesse, analisi delle foreign key e script di migrazione e manutenzione atomici e idempotenti, con SQL e Liquibase.</p>
-          </details>
-          <details>
-            <summary>Qualità e sicurezza operativa</summary>
-            <p>Test, salvaguardie “all-or-nothing”, separazione tra sviluppo, test e preproduzione e procedure non distruttive sui dati.</p>
-          </details>
-          <details>
-            <summary>Sviluppo assistito da AI</summary>
-            <p>Uso di Claude Code per analisi del codice, implementazione, refactoring, debugging e verifica, per accelerare la delivery senza abbassare la qualità.</p>
-          </details>
-          <ul class="tags"><li>Java / Spring Boot</li><li>Angular / single-spa</li><li>Oracle / SQL</li><li>Liquibase</li><li>Git / GitLab</li></ul>
-        </article>
-
-        <h3 class="subheading">Competenze</h3>
-        <div class="skill-row"><span>01</span><div><h4>Frontend</h4><p>React (fino a React 19), Angular, TypeScript, JavaScript, Electron, single-spa, MUI e Vite. Interfacce responsive, visualizzazione dati, integrazione API, performance, testing e debugging.</p></div></div>
-        <div class="skill-row"><span>02</span><div><h4>Backend &amp; dati</h4><p>Java 21, Spring Boot, API REST e microservizi. PostgreSQL, Oracle, MongoDB e Liquibase; integrità referenziale, operazioni atomiche e script idempotenti.</p></div></div>
-        <div class="skill-row"><span>03</span><div><h4>Delivery &amp; strumenti</h4><p>Docker, Kubernetes / GKE, SBOM CycloneDX. Git, GitHub, GitLab, Bitbucket, Jira, IntelliJ. Claude Code a supporto dello sviluppo.</p></div></div>
-
-        <div class="actions">
-          <a href="#curriculum" class="btn">Apri il curriculum <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <div class="panel-foot"><span>Pierluigi Sfregola / CV</span><a href="#fuori-schermo">Prossima: Fuori schermo →</a></div>
-    </section>
-
-    <!-- 03 · FUORI SCHERMO -->
-    <section class="panel" id="fuori-schermo" aria-labelledby="fuori-title" data-label="Fuori schermo">
-      <div class="panel-bar"><a href="./" class="panel-back" data-close>← Torna al mondo</a><button type="button" class="panel-close" data-close aria-label="Chiudi sezione">✕</button></div>
-      <div class="panel-body">
-        <p class="section-eyebrow">03 / Fuori schermo</p>
-        <h2 id="fuori-title" tabindex="-1">Fuori<br><em>schermo.</em></h2>
-        <p class="lead">Dopo il logout, cambia la playlist. <span class="scribble">La parte senza Jira.</span></p>
-
-        <div class="hobbies">
-          <article class="hobby">
-            <svg class="hobby-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-music"/></svg>
-            <p class="section-eyebrow">01 / Musica</p>
-            <h3>Volume su.</h3>
-            <div class="switch" role="group" aria-label="Modalità musicale">
-              <button type="button" data-choice="music:headphones" aria-pressed="true">In cuffia</button>
-              <button type="button" data-choice="music:dance" aria-pressed="false">In pista</button>
-            </div>
-            <div class="choice-out" id="music-out" aria-live="polite"><p>R&amp;B americano e rap.</p><ul class="tags tags--soft"><li>Drake</li><li>The Weeknd</li><li>Sade</li><li>A$AP Rocky</li></ul></div>
-          </article>
-          <article class="hobby">
-            <svg class="hobby-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-anime"/></svg>
-            <p class="section-eyebrow">02 / Anime</p>
-            <h3>Nessun filler.</h3>
-            <p>Tre preferiti. Il dibattito può iniziare.</p>
-            <ul class="tags tags--soft"><li>Jujutsu Kaisen</li><li>Bleach</li><li>Attack on Titan</li></ul>
-          </article>
-          <article class="hobby">
-            <svg class="hobby-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-sport"/></svg>
-            <p class="section-eyebrow">03 / Sport</p>
-            <h3>Ci metto il fisico.</h3>
-            <div class="switch" role="group" aria-label="Sport">
-              <button type="button" data-choice="sport:gym" aria-pressed="true">Palestra</button>
-              <button type="button" data-choice="sport:court" aria-pressed="false">In campo</button>
-              <button type="button" data-choice="sport:run" aria-pressed="false">Corsa?</button>
-            </div>
-            <div class="choice-out" id="sport-out" aria-live="polite"><p>La costanza c’è. La corsa, meno.</p><ul class="tags tags--soft"><li>Funzionale</li><li>Sala attrezzi</li></ul></div>
-          </article>
-          <article class="hobby">
-            <svg class="hobby-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-screen"/></svg>
-            <p class="section-eyebrow">04 / Cinema &amp; serie</p>
-            <h3>Ancora una scena.</h3>
-            <div class="switch" role="group" aria-label="Cinema o serie TV">
-              <button type="button" data-choice="screen:cinema" aria-pressed="true">Cinema</button>
-              <button type="button" data-choice="screen:series" aria-pressed="false">Serie TV</button>
-            </div>
-            <div class="choice-out" id="screen-out" aria-live="polite"><p>Colpi di scena: sì. Spiegazioni: dopo.</p><ul class="tags tags--soft"><li>Guy Ritchie</li><li>Christopher Nolan</li><li>Marvel</li></ul></div>
-          </article>
-        </div>
-
-        <section class="memory" id="memory" aria-labelledby="memory-title">
-          <div class="memory-head">
-            <div><p class="section-eyebrow">Una piccola pausa</p><h3 id="memory-title">Trova il match.</h3></div>
-            <div class="memory-controls"><span class="memory-status" role="status">0 / 4 coppie · 0 mosse</span><button type="button" class="memory-replay">Nuova mano ↻</button></div>
-          </div>
-          <div class="memory-board" role="group" aria-label="Otto carte da abbinare"><p class="memory-nojs">Il memory richiede JavaScript.</p></div>
-          <p class="memory-feedback" aria-live="polite">Otto carte, quattro passioni. Gira due carte alla volta. Nessun timer.</p>
-        </section>
-
-        <div class="actions">
-          <a class="btn" href="#contatti">Abbiamo qualcosa in comune? Scrivimi <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <div class="panel-foot"><span>Pierluigi Sfregola / CV</span><a href="#contatti">Prossima: Contatti →</a></div>
-    </section>
-
-    <!-- 04 · CONTATTI -->
-    <section class="panel" id="contatti" aria-labelledby="contatti-title" data-label="Contatti">
-      <div class="panel-bar"><a href="./" class="panel-back" data-close>← Torna al mondo</a><button type="button" class="panel-close" data-close aria-label="Chiudi sezione">✕</button></div>
-      <div class="panel-body">
-        <p class="section-eyebrow">04 / Contatti</p>
-        <h2 id="contatti-title" tabindex="-1">Iniziamo una<br><em>conversazione.</em></h2>
-        <p class="lead">Per un’opportunità, un progetto o semplicemente per conoscerci.</p>
-        <div class="contact-list">
-          <a href="mailto:pigisfre@gmail.com"><span>Email</span><strong>pigisfre@gmail.com</strong><b aria-hidden="true">↗</b></a>
-          <a href="https://github.com/pigisfre" rel="me"><span>GitHub</span><strong>github.com/pigisfre</strong><b aria-hidden="true">↗</b></a>
-          <!-- LinkedIn: decommenta e inserisci il tuo indirizzo
-          <a href="https://www.linkedin.com/in/TUO-PROFILO" rel="me"><span>LinkedIn</span><strong>linkedin.com/in/TUO-PROFILO</strong><b aria-hidden="true">↗</b></a>
-          -->
-          <div><span>Dove</span><strong>Modugno (BA) · Bari</strong></div>
-        </div>
-        <div class="actions">
-          <a href="mailto:pigisfre@gmail.com" class="btn">Scrivimi <span aria-hidden="true">↗</span></a>
-          <a href="#curriculum" class="btn btn--ghost">Leggi il curriculum <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <div class="panel-foot"><span>Pierluigi Sfregola / CV</span><a href="#curriculum">Prossima: Curriculum →</a></div>
-    </section>
-
-    <!-- CURRICULUM (anche versione stampabile) -->
-    <section class="panel panel--cv" id="curriculum" aria-labelledby="cv-title" data-label="Curriculum">
-      <div class="panel-bar"><a href="./" class="panel-back" data-close>← Torna al mondo</a><button type="button" class="panel-close" data-close aria-label="Chiudi sezione">✕</button></div>
-      <div class="panel-body cv">
-        <p class="section-eyebrow">Curriculum vitae</p>
-        <h2 id="cv-title" tabindex="-1">Pierluigi Sfregola</h2>
-        <p class="lead">Full Stack Developer · Java / Spring Boot · React / Angular</p>
-        <p>Sviluppo di applicazioni web nei settori automotive, industriale ed enterprise. Esperienza su frontend responsive, API REST, microservizi e micro-frontend, integrazione di sistemi e gestione dati. Collaborazione in team Agile internazionali.</p>
-        <p class="cv-contacts"><a href="mailto:pigisfre@gmail.com">pigisfre@gmail.com</a> · <a href="https://github.com/pigisfre">github.com/pigisfre</a> · Modugno (BA)</p>
-
-        <h3 class="subheading">Esperienze professionali</h3>
-        <div class="experience">
-          <p class="date">Oggi</p>
-          <h4>Deloitte <span>— Full Stack Developer</span></h4>
-          <p>Progettazione e sviluppo di applicazioni enterprise a microservizi, dal backend Java e Spring Boot alle interfacce React e Angular. Integrazione di dispositivi e servizi, gestione dati e tooling interno.</p>
-          <ul>
-            <li><strong>Kiosk:</strong> sviluppo full stack di un totem touch e della dashboard web di gestione (Spring Boot, React, TypeScript, PostgreSQL).</li>
-            <li><strong>Piattaforma enterprise:</strong> API REST Spring Boot e componenti Angular / single-spa; debugging trasversale su più moduli.</li>
-            <li><strong>Dati:</strong> tooling CLI per la bonifica dati in collaudo con dry-run, controlli e logging; script Oracle / Liquibase atomici e idempotenti.</li>
-          </ul>
-        </div>
-        <div class="experience">
-          <p class="date">07/2023 — 09/2025</p>
-          <h4>Capgemini Engineering <span>— Associate Product Software Engineer</span></h4>
-          <p>Sviluppo frontend per aziende dei settori automotive e industriale: interfacce responsive, visualizzazione dati, misure di sicurezza, ottimizzazione delle prestazioni, testing e debugging. Collaborazione con backend e UX in team Agile internazionali.</p>
-          <ul class="tags"><li>React</li><li>Angular</li><li>GitHub</li><li>Bitbucket</li><li>Jira</li></ul>
-        </div>
-        <div class="experience">
-          <p class="date">02/2023 — 07/2023</p>
-          <h4>Capgemini Engineering <span>— Full Stack Developer (stage)</span></h4>
-          <p>Sviluppo di una web application automotive con Java Spring Boot, Angular e MongoDB: backend, frontend, API REST, interfacce responsive e database NoSQL, in un team Scrum.</p>
-          <ul class="tags"><li>Java / Spring Boot</li><li>Angular</li><li>MongoDB</li></ul>
-        </div>
-
-        <h3 class="subheading">Competenze tecniche</h3>
-        <dl class="cv-skills">
-          <div><dt>Frontend</dt><dd>React (fino a 19), Angular, TypeScript, JavaScript, Electron, single-spa, MUI, Vite</dd></div>
-          <div><dt>Backend</dt><dd>Java 21, Spring Boot, API REST, microservizi</dd></div>
-          <div><dt>Dati</dt><dd>PostgreSQL, Oracle, MongoDB, SQL, Liquibase</dd></div>
-          <div><dt>Delivery</dt><dd>Docker, Kubernetes / GKE, SBOM CycloneDX, Git, GitHub, GitLab, Bitbucket, Jira</dd></div>
-          <div><dt>AI</dt><dd>Claude Code per analisi, refactoring, debugging e verifica del codice</dd></div>
-        </dl>
-
-        <div class="cv-cols">
-          <div>
-            <h3 class="subheading">Formazione</h3>
-            <div class="experience">
-              <p class="date">06/2023</p>
-              <h4>Laurea in Informatica e Tecnologie per la Produzione del Software</h4>
-              <p>Università degli Studi di Bari</p>
-            </div>
-          </div>
-          <div>
-            <h3 class="subheading">Lingue</h3>
-            <dl class="cv-skills">
-              <div><dt>Italiano</dt><dd>Madrelingua</dd></div>
-              <div><dt>Inglese</dt><dd>Fluente, scritto e parlato</dd></div>
-            </dl>
-          </div>
-        </div>
-
-        <p class="gdpr">Autorizzo il trattamento dei dati personali contenuti nel curriculum ai sensi del Reg. UE 2016/679 (GDPR) e del D.Lgs. 196/2003.</p>
-
-        <div class="actions no-print">
-          <button type="button" class="btn" data-print>Stampa / Salva PDF <span aria-hidden="true">↓</span></button>
-          <button type="button" class="btn btn--ghost" data-copy>Copia il link <span aria-hidden="true">⧉</span></button>
-        </div>
-      </div>
-      <div class="panel-foot"><span>Pierluigi Sfregola / CV</span><a href="#profilo">Ricomincia: La persona →</a></div>
-    </section>
-  </div>
+<footer><span>PIERLUIGI SFREGOLA <b>© 2026</b></span><span class="instructions"><span class="mouse-icon"></span> MUOVI. SCEGLI. ESPLORA.</span><a href="#contatti">Parliamo di un’opportunità <b><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></b></a></footer>
 </main>
-
-<div class="scrim" data-close hidden></div>
-
-<footer class="site-footer">
-  <span>Pierluigi Sfregola · © 2026</span>
-  <span class="hint" aria-hidden="true">Muovi. Scegli. Esplora.</span>
-  <a href="#contatti">Parliamo di un’opportunità ↗</a>
-</footer>
-
-<div class="toast" role="status" aria-live="polite"></div>
+<dialog id="detail" aria-labelledby="panel-title"><div class="panel-top"><a href="./" class="back-link"><svg class="ui-icon ui-icon--arrow-sw" aria-hidden="true" focusable="false"><use href="#ic-arrow-sw"/></svg> TORNA AL MONDO</a><button class="close-panel" aria-label="Chiudi sezione"><svg class="ui-icon ui-icon--close" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button></div><div class="panel-content" id="panel-content"></div><div class="panel-bottom"><span>PIERLUIGI SFREGOLA / CV</span><a id="next-section" href="#">PROSSIMA SEZIONE <svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></a></div></dialog>
+<dialog id="menu" aria-label="Menu di navigazione"><div class="panel-top"><span>ESPLORA IL MIO MONDO</span><button class="close-menu" aria-label="Chiudi menu"><svg class="ui-icon ui-icon--close" aria-hidden="true" focusable="false"><use href="#ic-close"/></svg></button></div><div class="menu-links"><a href="#profilo"><small>01</small>La persona<span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a><a href="#lavoro"><small>02</small>Progetti<span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a><a href="#contatti"><small>03</small>Contatti<span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a><a href="#fuori-schermo"><small>04</small>Fuori schermo<span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a><a href="#curriculum"><small>05</small>Curriculum<span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a><a href="#memory"><small>06</small>Memory<span><svg class="ui-icon ui-icon--arrow-ne" aria-hidden="true" focusable="false"><use href="#ic-arrow-ne"/></svg></span></a></div><span class="menu-foot">UNA PERSONA, PIÙ PROSPETTIVE.</span></dialog>
+<div id="toast" role="status"></div>
 </body>
 </html>

@@ -1,8 +1,10 @@
 import type { Lang } from './i18n';
 
 // Regola di riservatezza: mai nominare i clienti dei progetti di lavoro.
+export type RoomId = 'atrio' | 'persona' | 'progetti' | 'archivio' | 'collezione' | 'bookshop';
+
 export type Room = {
-  id: 'atrio' | 'persona' | 'progetti' | 'archivio' | 'collezione' | 'bookshop';
+  id: RoomId;
   number: string;
   name: Record<Lang, string>;
   summary: Record<Lang, string>;

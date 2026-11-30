@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@1,6..72,400..500&display=swap">
+</head><body>
+<script>
+// Genera le opere e i testi della Sala Progetti con il sistema tipografico del museo.
+// Regola: nessun cliente nominato. Si citano solo i datori di lavoro.
+const INK='#171717', PAPER='#f6f5f0', SOFT='#55534e';
+const out={};
+function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')];}
+function label(g,t,x,y,size=36){g.save();g.letterSpacing=(size*.08)+'px';g.font=`500 ${size}px Archivo`;g.fillText(t.toUpperCase(),x,y);g.restore();}
+async function run(){
+ await Promise.all(['expanded 800 100px Archivo','700 40px Archivo','500 40px Archivo','400 40px Archivo','italic 400 40px Newsreader'].map(f=>document.fonts.load(f)));
+ // Opera 1 — Piattaforma enterprise (nodi)
+ {const [c,g]=cv(1600,2000);g.fillStyle=PAPER;g.fillRect(0,0,1600,2000);
+  const N=[[800,830,110,1],[350,400,55,0],[1260,370,64,2],[1380,1020,48,0],[270,1250,74,3],[830,1600,58,2],[1250,1540,42,1],[530,830,30,0],[1040,610,32,3]];
+  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  g.strokeStyle=INK;g.lineWidth=5;N.forEach((a,i)=>N.forEach((b,j)=>{if(j>i&&(i===0||rnd()<.25)){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}}));
+  N.forEach(([x,y,r,k])=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=k===1?INK:k===2?'#cfcfc9':PAPER;g.fill();g.lineWidth=6;g.stroke();if(k===3){g.save();g.clip();g.lineWidth=3;for(let d=-r*2;d<r*2;d+=12){g.beginPath();g.moveTo(x+d,y-r);g.lineTo(x+d+r*2,y+r);g.stroke();}g.restore();}});
+  out['art-enterprise']=c;}
+ // Opera 2 — Tooling dati (griglia + dry-run)
+ {const [c,g]=cv(2000,1600);g.fillStyle=PAPER;g.fillRect(0,0,2000,1600);const s=110,ox=230,oy=180;g.lineWidth=5;g.strokeStyle=INK;
+  for(let r=0;r<9;r++)for(let k=0;k<14;k++){const x=ox+k*s,y=oy+r*s,w=s-22;g.strokeRect(x,y,w,w);const v=(r*7+k*3)%11;if(v===0){g.fillStyle=INK;g.fillRect(x,y,w,w);}else if(v===4){g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y+w);g.moveTo(x+w,y);g.lineTo(x,y+w);g.stroke();}}
+  g.fillStyle=INK;g.fontStretch='expanded';g.font='expanded 800 120px Archivo';g.fillText('--dry-run',230,1420);g.fontStretch='normal';label(g,'atomico · idempotente · reversibile',1060,1408,34);
+  out['art-dati']=c;}
+ // Opera 3 — Interfacce
+ {const [c,g]=cv(1600,2000);g.fillStyle=PAPER;g.fillRect(0,0,1600,2000);g.strokeStyle=INK;g.lineWidth=7;
+  g.strokeRect(190,250,1220,830);g.fillStyle='#2b2b2a';g.fillRect(190,250,240,830);g.lineWidth=5;
+  for(let i=0;i<7;i++){g.beginPath();g.moveTo(510,350+i*95);g.lineTo(510+190+((i*157)%480),350+i*95);g.stroke();}
+  g.lineWidth=7;g.beginPath();g.arc(800,1560,330,Math.PI,0);g.stroke();g.lineWidth=10;g.beginPath();g.moveTo(800,1560);g.lineTo(1030,1360);g.stroke();
+  g.fillStyle=INK;g.beginPath();g.arc(800,1560,20,0,Math.PI*2);g.fill();
+  for(let i=0;i<=10;i++){const a=Math.PI+i*Math.PI/10;g.lineWidth=4;g.beginPath();g.moveTo(800+Math.cos(a)*290,1560+Math.sin(a)*290);g.lineTo(800+Math.cos(a)*330,1560+Math.sin(a)*330);g.stroke();}
+  out['art-interfacce']=c;}
+ // Didascalie
+ const labels={
+  'label-enterprise':['Piattaforma enterprise','2025 — oggi','Spring Boot, Angular / single-spa,','Oracle, Liquibase.','Collezione Deloitte'],
+  'label-dati':['Tooling dati','2025','CLI per la bonifica dei dati','in collaudo, con dry-run e logging.','Collezione Deloitte'],
+  'label-interfacce':['Interfacce','2023 — 2025','Frontend React e Angular per','i settori automotive e industriale.','Collezione Capgemini Engineering'],
+  'label-kiosk':['Kiosk','Installazione interattiva, 2025','Totem touch e dashboard di gestione.','Spring Boot, React, PostgreSQL.','Avvicinati per avviare →'],
+ };
+ for(const [k,[title,date,l1,l2,coll]] of Object.entries(labels)){const [c,g]=cv(1200,660);g.fillStyle='#ffffff';g.fillRect(0,0,1200,660);g.fillStyle=INK;
+  g.font='700 54px Archivo';g.fillText('Pierluigi Sfregola',70,120);
+  g.font='italic 400 62px Newsreader';g.fillText(title,70,205);g.font='400 44px Archivo';g.fillStyle=SOFT;g.fillText(date,70,272);
+  g.fillStyle=INK;g.font='400 40px Archivo';g.fillText(l1,70,380);g.fillText(l2,70,436);label(g,coll,70,575,30);out[k]=c;}
+ // Testo di sala (parete) — sfondo trasparente
+ {const [c,g]=cv(2400,1500);g.fillStyle=INK;label(g,'Sala 02',6,70,44);g.fontStretch='expanded';g.font='expanded 800 280px Archivo';g.fillText('Progetti',0,380);g.fontStretch='normal';
+  g.font='italic 400 150px Newsreader';g.fillStyle=SOFT;g.fillText('In evidenza.',8,560);g.fillStyle=INK;g.font='400 56px Archivo';
+  ['Interfacce, servizi e dati collegati a esigenze','operative concrete. Al centro della sala,','l’installazione Kiosk: avvicinati per avviarla.'].forEach((l,i)=>g.fillText(l,8,760+i*82));out['wall-progetti']=c;}
+ {const [c,g]=cv(900,200);g.fillStyle='#f1f0ea';g.fillRect(0,0,900,200);g.fillStyle=INK;label(g,'Sala 03 · Archivio →',40,118,52);out['sign-archivio']=c;}
+ window.__out=Object.fromEntries(Object.entries(out).map(([k,c])=>[k,c.toDataURL('image/png')]));
+}
+run().then(()=>window.__done=true);
+</script></body></html>

@@ -105,3 +105,7 @@ button { font: inherit; color: inherit; }
   .drag-hint { display: none; }
   .plan li { grid-template-columns: 44px minmax(0, 1fr); }
 }
+
+.rooms { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip[aria-pressed='true'] { background: var(--ink); color: var(--sheet); }
+.hud-bottom { align-items: flex-end; }

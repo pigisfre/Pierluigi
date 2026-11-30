@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ui, type Lang } from '../content/i18n';
+import type { RoomId } from '../content/rooms';
 
 type Props = {
   lang: Lang;
@@ -7,6 +8,8 @@ type Props = {
   simple: boolean;
   canUseMuseum: boolean;
   onToggleSimple: () => void;
+  room: RoomId;
+  onRoom: (r: RoomId) => void;
 };
 
 function useBariClock() {
@@ -19,7 +22,7 @@ function useBariClock() {
   return time;
 }
 
-export function Hud({ lang, onToggleLang, simple, canUseMuseum, onToggleSimple }: Props) {
+export function Hud({ lang, onToggleLang, simple, canUseMuseum, onToggleSimple, room, onRoom }: Props) {
   const t = ui[lang];
   const time = useBariClock();
   return (
@@ -37,6 +40,12 @@ export function Hud({ lang, onToggleLang, simple, canUseMuseum, onToggleSimple }
 
       <div className="hud hud-bottom">
         <p className="building"><strong className="label">{t.building}</strong> — {t.buildingNote}</p>
+        {canUseMuseum && !simple && (
+          <nav className="rooms" aria-label={t.map}>
+            <button type="button" className="chip label" aria-pressed={room === 'atrio'} onClick={() => onRoom('atrio')}>{t.roomLobby}</button>
+            <button type="button" className="chip label" aria-pressed={room === 'progetti'} onClick={() => onRoom('progetti')}>{t.roomProjects}</button>
+          </nav>
+        )}
         {canUseMuseum && (
           <button type="button" className="chip label" onClick={onToggleSimple}>
             {simple ? t.museumMode : t.simpleMode}

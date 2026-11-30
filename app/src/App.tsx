@@ -3,6 +3,7 @@ import { ui, type Lang } from './content/i18n';
 import { Hud } from './components/Hud';
 import { SimpleMode } from './components/SimpleMode';
 import { Loader } from './components/Loader';
+import type { RoomId } from './content/rooms';
 
 const Museum = lazy(() => import('./scene/Museum'));
 
@@ -28,7 +29,12 @@ export default function App() {
   const webgl = useMemo(hasWebGL, []);
   const reducedMotion = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const [simple, setSimple] = useState(!webgl || reducedMotion);
+  const [room, setRoom] = useState<RoomId>(() => (location.hash === '#progetti' ? 'progetti' : 'atrio'));
   const t = ui[lang];
+
+  useEffect(() => {
+    history.replaceState(null, '', room === 'atrio' ? location.pathname : `#${room}`);
+  }, [room]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -41,7 +47,7 @@ export default function App() {
         <SimpleMode lang={lang} note={!webgl ? t.noWebgl : undefined} />
       ) : (
         <Suspense fallback={<Loader label={t.loading} />}>
-          <Museum lang={lang} />
+          <Museum lang={lang} room={room} />
         </Suspense>
       )}
       <Hud
@@ -50,6 +56,8 @@ export default function App() {
         simple={simple}
         canUseMuseum={webgl}
         onToggleSimple={() => setSimple(!simple)}
+        room={room}
+        onRoom={setRoom}
       />
     </>
   );

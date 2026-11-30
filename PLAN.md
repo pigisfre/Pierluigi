@@ -182,24 +182,26 @@ _Esclusi per scelta: numeri/risultati, livello di inglese, voto di laurea, foto.
 
 ---
 
-## 8. Fase 2 — risultato del test di realismo (30/11/2026)
+## 8. Fase 2 — test di realismo (30/11/2026)
 
-| Render Blender (riferimento) | Nel browser (sito) |
+| Render Blender (riferimento) | Nel browser, stessa inquadratura |
 |---|---|
 | ![Blender](docs/v2-fase2-blender.png) | ![Browser](docs/v2-fase2-browser.png) |
 
-**Pipeline** (cartella `blender/`, Blender 4.2 LTS):
-1. `artworks.html` → opere, didascalie, testo di sala (sistema tipografico del museo).
-2. `build_sala_progetti.py` → geometria con bevel, materiali, 6 faretti + luce d'ambiente, bake della luce (lightmap 2048 px, 64 campioni, ~14 min su CPU), export GLB.
-3. `denoise_lightmap.py` → OpenImageDenoise sulla lightmap.
-4. `finalize_lightmap.py` → bilanciamento del bianco parziale + WebP (83 KB).
-   Tutto in sequenza con `BLENDER=blender42 ./bake.sh`.
+Vista della visita: ![Sala 02](docs/v2-fase2-sala.png)
 
-**Peso della sala:** GLB 0,7 MB + lightmap 83 KB + cemento 100 KB.
+**Pipeline** (cartella `blender/`, Blender 4.2 LTS) — tutto con `BLENDER=blender42 ./bake.sh` (~30 min su CPU):
+1. `prepare_textures.py` → texture CC0 Poly Haven (garage_floor, white_plaster_02, asphalt_floor) portate a toni neutri da galleria.
+2. `artworks.html` → opere, didascalie, testo di sala, schermo del totem (sistema tipografico del museo).
+3. `build_sala_progetti.py` → geometria con bevel, 6 faretti + luce d'ambiente, **due lightmap** (stanza / oggetti, 2048 px, 96 campioni), panorama HDR a 360° per i riflessi, export GLB.
+4. `denoise_lightmap.py` → OpenImageDenoise. `finalize_lightmap.py` → stesso bilanciamento del bianco per le due lightmap, WebP.
 
-**Limiti noti / da migliorare nelle fasi successive:**
-- niente riflessi (pavimento lucido, vetro, metallo) → aggiungere riflessi in tempo reale leggeri sul pavimento;
-- risoluzione della lightmap bassa su oggetti piccoli (pedana, camion) → più texel per gli oggetti in primo piano o lightmap separata;
-- camion, totem e sbarra sono volumi semplici → modelli dettagliati e animabili in fase 5;
-- esposizione/tono del browser leggermente più scuri del render Blender → taratura fine.
+**Nel browser:** materiali PBR (MeshStandard/Physical) con texture reali, luce diffusa dalla lightmap, solo riflessi dall'HDR della sala, AgX + leggero contrasto, MSAA e bloom sullo schermo del totem.
+Esposizione tarata **sui numeri** confrontando la luminosità con il render di Blender (parametri di sviluppo: `?cam=blender&exp=&spec=&tm=`).
 
+**Peso della sala:** ~2 MB (modello 0,7 MB, lightmap 140 KB, HDR 1 MB, texture ~1 MB).
+
+**Da migliorare più avanti:**
+- camion, totem e sbarra sono volumi semplici → modelli dettagliati e animati in fase 5;
+- riflessi planari veri sul pavimento (oggi il riflesso viene dall'HDR, non dagli oggetti vicini);
+- sui telefoni: verificare prestazioni reali (riflessi e post-processing sono già disattivati sui dispositivi touch).

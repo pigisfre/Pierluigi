@@ -64,10 +64,10 @@ Un **plastico in scala** su una pedana al centro della Sala Progetti. Avvicinand
 1. Il mezzo arriva e si ferma davanti al **totem**.
 2. Sullo schermo compare l'interfaccia (React) → **scansione del QR**.
 3. Verifica: i dati viaggiano totem → backend Spring Boot → PostgreSQL.
-4. La sbarra si alza → il mezzo **entra nel TMV**.
+4. La sbarra si alza → il mezzo **entra nel TMV (termovalorizzatore)** per conferire i rifiuti.
 5. Dietro le quinte: la **dashboard web** di gestione vede l'ingresso in tempo reale.
 
-> ⚠️ Da chiarire: cosa significa **TMV**, che tipo di mezzo, se si può nominare il cliente.
+> TMV = **termovalorizzatore**. Da chiarire: tipo di mezzo (compattatore rifiuti?), chi mostra il QR, se c'è la pesa, se si può nominare il cliente.
 
 ---
 
@@ -116,7 +116,7 @@ Ogni fase finisce con **qualcosa da vedere online** in un'anteprima, e la tua ap
 
 ## 8. Domande per te (fase 0)
 
-1. **TMV**: cosa significa? Che mezzo entra (camion, auto, persona)? Possiamo dire il nome del cliente?
+1. ~~TMV~~ → **termovalorizzatore** ✅. Resta: tipo di mezzo, chi mostra il QR, pesa sì/no, nome del cliente sì/no.
 2. ~~Direzione visiva~~ → **A, galleria contemporanea** ✅
 3. ~~Concept~~ → **museo con visita guidata** ✅ (il diorama è stato scartato)
 4. **Suono**: un sottofondo/suoni leggeri attivabili (come Adrien)? Sì / no.

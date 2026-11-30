@@ -46,6 +46,16 @@ async function run(){
   g.font='italic 400 150px Newsreader';g.fillStyle=SOFT;g.fillText('In evidenza.',8,560);g.fillStyle=INK;g.font='400 56px Archivo';
   ['Interfacce, servizi e dati collegati a esigenze','operative concrete. Al centro della sala,','l’installazione Kiosk: avvicinati per avviarla.'].forEach((l,i)=>g.fillText(l,8,760+i*82));out['wall-progetti']=c;}
  {const [c,g]=cv(900,200);g.fillStyle='#f1f0ea';g.fillRect(0,0,900,200);g.fillStyle=INK;label(g,'Sala 03 · Archivio →',40,118,52);out['sign-archivio']=c;}
+ // Schermo del totem: interfaccia di scansione (nessun cliente nominato)
+ {const [c,g]=cv(480,720);g.fillStyle='#141414';g.fillRect(0,0,480,720);g.fillStyle='#f2f1ec';
+  g.save();g.letterSpacing='3px';g.font='500 22px Archivo';g.fillText('INGRESSO IMPIANTO',40,70);g.restore();
+  g.font='700 40px Archivo';g.fillText('Mostra il QR',40,140);g.fillText('al lettore',40,188);
+  g.strokeStyle='#f2f1ec';g.lineWidth=6;const x=110,y=250,s=260,k=50;
+  [[x,y,1,1],[x+s,y,-1,1],[x,y+s,1,-1],[x+s,y+s,-1,-1]].forEach(([px,py,dx,dy])=>{g.beginPath();g.moveTo(px,py+dy*k);g.lineTo(px,py);g.lineTo(px+dx*k,py);g.stroke();});
+  g.fillStyle='#f2f1ec';g.globalAlpha=.9;g.fillRect(x+16,y+s*0.55,s-32,5);g.globalAlpha=1;
+  g.font='400 24px Archivo';g.fillStyle='#bdbcb6';g.fillText('Verifica mezzo · Pesa · Accesso',40,610);
+  [0,1,2].forEach(i=>{g.fillStyle=i===0?'#f2f1ec':'#55534e';g.fillRect(40+i*60,650,44,6);});
+  out['totem-ui']=c;}
  window.__out=Object.fromEntries(Object.entries(out).map(([k,c])=>[k,c.toDataURL('image/png')]));
 }
 run().then(()=>window.__done=true);

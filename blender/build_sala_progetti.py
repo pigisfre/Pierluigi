@@ -26,6 +26,7 @@ os.makedirs(OUT_MODELS, exist_ok=True); os.makedirs(OUT_RENDERS, exist_ok=True)
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 PREVIEW = '--preview' in argv
 BAKE = '--bake' in argv
+ENV = '--env' in argv
 def arg(name, default):
     return type(default)(argv[argv.index(name) + 1]) if name in argv else default
 SAMPLES = arg('--samples', 128)
@@ -266,6 +267,9 @@ box('totem', (0.32, 0.95, 0.2), (0.2, 0.9 + 0.475 + 0.05, -2.25), M_TOTEM, bevel
 box('totem_base', (0.42, 0.05, 0.28), (0.2, 0.925, -2.25), M_CAB, bevel=0.005)
 box('totem_screen', (0.24, 0.36, 0.01), (0.2, 1.62, -2.145), M_SCREEN, bevel=0.002)
 box('totem_reader', (0.16, 0.06, 0.03), (0.2, 1.35, -2.14), M_BLACK, bevel=0.004)
+quad('totem_ui', [(0.2 - 0.11, 1.62 - 0.165, -2.1385), (0.2 + 0.11, 1.62 - 0.165, -2.1385),
+                  (0.2 + 0.11, 1.62 + 0.165, -2.1385), (0.2 - 0.11, 1.62 + 0.165, -2.1385)],
+     mat('totem-ui', image='totem-ui.png', rough=0.2))
 # sbarra
 box('barrier_post', (0.1, 0.42, 0.1), (0.62, 1.11, -2.15), M_CAB, bevel=0.01)
 arm = box('barrier_arm', (1.5, 0.05, 0.05), (0.62 + 0.75 * math.cos(0.32), 1.3 + 0.75 * math.sin(0.32), -2.15), mat('barrier', '#e9e8e2', 0.5), bevel=0.006)
@@ -289,7 +293,10 @@ box('bench_leg_b', (0.08, 0.42, 0.5), (0.35, 0.21, 2.1), M_BLACK)
 box('lectern', (0.08, 0.9, 0.08), (1.55, 0.45, -0.36), M_BLACK)
 label('kiosk', (1.55, 0.98, -0.28), rot_y=-0.35)
 
-print(f'[sala] {len(STATIC)} oggetti statici')
+SHELL_NAMES = ('floor', 'ceiling', 'wall_', 'corr_', 'skirt_', 'walltext', 'sign')
+SHELL = [o for o in STATIC if o.name.startswith(SHELL_NAMES)]
+PROPS = [o for o in STATIC if o not in SHELL]
+print(f'[sala] {len(STATIC)} oggetti statici: {len(SHELL)} stanza, {len(PROPS)} oggetti')
 
 # ---------------------------------------------------------------- camera di controllo
 cam_d = bpy.data.cameras.new('cam'); cam_d.lens_unit = 'FOV'; cam_d.angle = math.radians(62)
@@ -305,54 +312,46 @@ if PREVIEW:
     print(f'[sala] preview in {time.time() - t:.0f}s')
 
 # ---------------------------------------------------------------- lightmap
-if BAKE:
-    # 1) secondo set di UV "Lightmap" e impacchettamento unico per tutti gli oggetti
-    for o in STATIC:
+def bake_group(objs, tag):
+    """Lightmap dedicata a un gruppo di oggetti: UV 'Lightmap', bake, salvataggio grezzo."""
+    import numpy as np
+    for o in objs:
         uvs = o.data.uv_layers
-        if 'UVMap' not in uvs:
-            uvs.new(name='UVMap')
-        lm = uvs.new(name='Lightmap')
-        uvs.active = lm
+        if 'UVMap' not in uvs: uvs.new(name='UVMap')
+        uvs.active = uvs.new(name='Lightmap')
     bpy.ops.object.select_all(action='DESELECT')
-    for o in STATIC: o.select_set(True)
-    bpy.context.view_layer.objects.active = STATIC[0]
+    for o in objs: o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, scale_to_bounds=False)
-    bpy.ops.uv.pack_islands(rotate=True, margin=0.004)
+    bpy.ops.uv.pack_islands(rotate=True, margin=0.003)
     bpy.ops.object.mode_set(mode='OBJECT')
-    # 2) immagine di destinazione condivisa
-    img = bpy.data.images.new('lightmap', LM_SIZE, LM_SIZE, float_buffer=True)
+    img = bpy.data.images.new(f'lightmap_{tag}', LM_SIZE, LM_SIZE, float_buffer=True)
     for m in bpy.data.materials:
-        nt = m.node_tree
-        n = nt.nodes.new('ShaderNodeTexImage'); n.image = img; n.name = 'BAKE'
-        nt.nodes.active = n
+        n = m.node_tree.nodes.get('BAKE') or m.node_tree.nodes.new('ShaderNodeTexImage')
+        n.name = 'BAKE'; n.image = img; m.node_tree.nodes.active = n
+    t = time.time()
+    bpy.ops.object.bake(type='DIFFUSE')
+    print(f'[sala] bake {tag}: {LM_SIZE}px / {SAMPLES} campioni in {time.time() - t:.0f}s')
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
+    print(f'[sala] {tag} luce p99 / media:', float(np.percentile(px[:, :3], 99)), float(px[:, :3].mean()))
+    lin = np.clip(px[:, :3] / LM_SCALE, 0, 1)
+    px[:, :3] = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
+    px[:, 3] = 1.0
+    out = bpy.data.images.new(f'lightmap_{tag}_srgb', LM_SIZE, LM_SIZE, float_buffer=False)
+    out.pixels = px.ravel().tolist()
+    out.filepath_raw = os.path.join(OUT_RENDERS, f'light-{tag}-raw.png'); out.file_format = 'PNG'; out.save()
+
+if BAKE:
     scene.cycles.bake_type = 'DIFFUSE'
     scene.render.bake.use_pass_direct = True
     scene.render.bake.use_pass_indirect = True
     scene.render.bake.use_pass_color = False
-    scene.render.bake.margin = 6
+    scene.render.bake.margin = 8
     scene.cycles.samples = SAMPLES
-    t = time.time()
-    bpy.ops.object.bake(type='DIFFUSE')
-    print(f'[sala] bake {LM_SIZE}px / {SAMPLES} campioni in {time.time() - t:.0f}s')
-    # 3) (il denoise si fa dopo, con denoise_lightmap.py: vedi bake.sh)
-    import numpy as np
-    px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
-    # 4) scala la luce e salva in sRGB 8 bit
-    print('[sala] luce max / p99 / media:', float(px[:, :3].max()), float(np.percentile(px[:, :3], 99)), float(px[:, :3].mean()))
-    px[:, :3] = np.clip(px[:, :3] / LM_SCALE, 0, 1)
-    px[:, 3] = 1.0
-    out = bpy.data.images.new('lightmap_srgb', LM_SIZE, LM_SIZE, float_buffer=False)
-    out.colorspace_settings.name = 'sRGB'
-    # i pixel di un'immagine non-float sono in sRGB: converto lineare -> sRGB
-    lin = px[:, :3]
-    srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
-    px[:, :3] = srgb
-    out.pixels = px.ravel().tolist()
-    out.filepath_raw = os.path.join(HERE, 'renders', 'sala-progetti-light-raw.png'); out.file_format = 'PNG'
-    out.save()
-    # 5) rimuove i nodi di bake ed esporta il glTF (UV0 albedo, UV1 lightmap)
+    bake_group(SHELL, 'shell')
+    bake_group(PROPS, 'props')
     for m in bpy.data.materials:
         n = m.node_tree.nodes.get('BAKE')
         if n: m.node_tree.nodes.remove(n)
@@ -366,3 +365,22 @@ if BAKE:
                               export_texcoords=True, export_normals=True, export_apply=True,
                               export_image_format='WEBP')
     print('[sala] esportato', OUT_MODELS)
+
+if ENV:
+    # foto a 360° della sala dal centro, per i riflessi nel browser (HDR)
+    pano = bpy.data.cameras.new('pano'); pano.type = 'PANO'
+    try:
+        pano.panorama_type = 'EQUIRECTANGULAR'
+    except AttributeError:
+        pano.cycles.panorama_type = 'EQUIRECTANGULAR'
+    po = bpy.data.objects.new('pano', pano); bpy.context.collection.objects.link(po)
+    po.location = B(0.0, 1.6, 0.6)
+    po.rotation_euler = (math.pi / 2, 0, -math.pi / 2)  # guarda lungo -Z three = +Y Blender
+    scene.camera = po
+    scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = 1024, 512, 100
+    scene.cycles.samples = 96; scene.cycles.use_denoising = True
+    scene.view_settings.view_transform = 'Standard'; scene.view_settings.look = 'None'
+    scene.render.image_settings.file_format = 'HDR'
+    scene.render.filepath = os.path.join(OUT_MODELS, 'sala-progetti-env.hdr')
+    t = time.time(); bpy.ops.render.render(write_still=True)
+    print(f'[sala] panorama in {time.time() - t:.0f}s')

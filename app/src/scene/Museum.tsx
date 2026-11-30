@@ -1,5 +1,7 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, OrbitControls } from '@react-three/drei';
+import { Bloom, EffectComposer, ToneMapping } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
 import { Suspense, useEffect } from 'react';
 import * as THREE from 'three';
 import type { PerspectiveCamera } from 'three';
@@ -30,6 +32,8 @@ function CameraRig({ room }: { room: 'atrio' | 'progetti' }) {
 
 export default function Museum({ lang, room }: { lang: Lang; room: RoomId }) {
   const shown = room === 'progetti' ? 'progetti' : 'atrio';
+  // riflessi planari e post-processing solo dove c'è potenza (non sui dispositivi touch)
+  const highQuality = typeof matchMedia !== 'undefined' && matchMedia('(pointer: fine)').matches;
   return (
     <>
       <Canvas
@@ -37,14 +41,22 @@ export default function Museum({ lang, room }: { lang: Lang; room: RoomId }) {
         shadows
         dpr={[1, 2]}
         camera={{ position: VIEWS[shown].cam, fov: 55, near: 0.1, far: 80 }}
-        gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.85 }}
+        gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: shown === 'progetti' ? 1 : 1.85 }}
         aria-label={ui[lang].drag}
       >
         <color attach="background" args={['#e9e8e3']} />
         <CameraRig room={shown} />
         <Suspense fallback={null}>
           {shown === 'progetti' ? (
-            <SalaProgetti />
+            <>
+              <SalaProgetti reflections={highQuality} />
+              {highQuality && (
+                <EffectComposer multisampling={4}>
+                  <Bloom mipmapBlur luminanceThreshold={0.98} intensity={0.35} />
+                  <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+                </EffectComposer>
+              )}
+            </>
           ) : (
             <>
               <Lobby lang={lang} />

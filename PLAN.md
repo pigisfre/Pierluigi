@@ -1,7 +1,7 @@
 # PS / CV — Il Museo · Piano v2
 
 > Documento di lavoro, aggiornato a ogni decisione.
-> Stato: **fase 1 — setup completato** (in attesa di attivare GitHub Actions su Pages) · ultima modifica: 30/11/2026
+> Stato: **fase 2 — test di realismo pubblicato** (Sala 02 su /v2/#progetti), in attesa di approvazione · ultima modifica: 30/11/2026
 
 ---
 
@@ -143,7 +143,7 @@ Ogni fase finisce con **qualcosa da vedere online** (anteprima) e la tua approva
 |---|---|---|---|
 | **0** | **Decisioni e materiali** | Sezione 7 compilata, contenuti raccolti | ✅ risposte |
 | 1 ✅ | **Setup** | Progetto React + R3F, build e deploy automatici, sito attuale archiviato come `v1` | — |
-| 2 | **Test di realismo** | Una sala (Progetti) in Blender con luce cotta, vista nel browser. Valida pipeline e resa | approvazione resa |
+| 2 ✅ | **Test di realismo** | Una sala (Progetti) in Blender con luce cotta, vista nel browser. Valida pipeline e resa | approvazione resa |
 | 3 | **Prototipo navigabile** | Tutte le sale in versione grezza, visita guidata, piantina, didascalie, linguetta CV | feedback |
 | 4 | **Sale definitive** | Modellazione, materiali e bake di tutte le sale, opere d'arte | feedback opere |
 | 5 | **Installazione Kiosk** | Storyboard (6 riquadri) → camion, totem, sbarra, impianto → animazione | dettagli progetto |
@@ -179,3 +179,27 @@ _Esclusi per scelta: numeri/risultati, livello di inglese, voto di laurea, foto.
 | M3 | Kiosk: camion per trasporto rifiuti · il QR lo mostra l'autista · c'è la pesa · cliente **mai** nominato | ✅ |
 | M4 | Kiosk: cosa mostra lo schermo del totem (passi dell'interfaccia) e cosa mostra la dashboard | ⏳ |
 | M5 | Piattaforma enterprise: cosa si può dire (settore generico, senza clienti) | ⏳ |
+
+---
+
+## 8. Fase 2 — risultato del test di realismo (30/11/2026)
+
+| Render Blender (riferimento) | Nel browser (sito) |
+|---|---|
+| ![Blender](docs/v2-fase2-blender.png) | ![Browser](docs/v2-fase2-browser.png) |
+
+**Pipeline** (cartella `blender/`, Blender 4.2 LTS):
+1. `artworks.html` → opere, didascalie, testo di sala (sistema tipografico del museo).
+2. `build_sala_progetti.py` → geometria con bevel, materiali, 6 faretti + luce d'ambiente, bake della luce (lightmap 2048 px, 64 campioni, ~14 min su CPU), export GLB.
+3. `denoise_lightmap.py` → OpenImageDenoise sulla lightmap.
+4. `finalize_lightmap.py` → bilanciamento del bianco parziale + WebP (83 KB).
+   Tutto in sequenza con `BLENDER=blender42 ./bake.sh`.
+
+**Peso della sala:** GLB 0,7 MB + lightmap 83 KB + cemento 100 KB.
+
+**Limiti noti / da migliorare nelle fasi successive:**
+- niente riflessi (pavimento lucido, vetro, metallo) → aggiungere riflessi in tempo reale leggeri sul pavimento;
+- risoluzione della lightmap bassa su oggetti piccoli (pedana, camion) → più texel per gli oggetti in primo piano o lightmap separata;
+- camion, totem e sbarra sono volumi semplici → modelli dettagliati e animabili in fase 5;
+- esposizione/tono del browser leggermente più scuri del render Blender → taratura fine.
+

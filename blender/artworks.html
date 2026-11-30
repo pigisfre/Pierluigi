@@ -42,7 +42,7 @@ async function run(){
   g.font='italic 400 62px Newsreader';g.fillText(title,70,205);g.font='400 44px Archivo';g.fillStyle=SOFT;g.fillText(date,70,272);
   g.fillStyle=INK;g.font='400 40px Archivo';g.fillText(l1,70,380);g.fillText(l2,70,436);label(g,coll,70,575,30);out[k]=c;}
  // Testo di sala (parete) — sfondo trasparente
- {const [c,g]=cv(2400,1500);g.fillStyle=INK;label(g,'Sala 02',6,70,44);g.fontStretch='expanded';g.font='expanded 800 280px Archivo';g.fillText('Progetti',0,380);g.fontStretch='normal';
+ {const [c,g]=cv(2400,1500);g.fillStyle='#efeee8';g.fillRect(0,0,2400,1500);g.fillStyle=INK;label(g,'Sala 02',6,70,44);g.fontStretch='expanded';g.font='expanded 800 280px Archivo';g.fillText('Progetti',0,380);g.fontStretch='normal';
   g.font='italic 400 150px Newsreader';g.fillStyle=SOFT;g.fillText('In evidenza.',8,560);g.fillStyle=INK;g.font='400 56px Archivo';
   ['Interfacce, servizi e dati collegati a esigenze','operative concrete. Al centro della sala,','l’installazione Kiosk: avvicinati per avviarla.'].forEach((l,i)=>g.fillText(l,8,760+i*82));out['wall-progetti']=c;}
  {const [c,g]=cv(900,200);g.fillStyle='#f1f0ea';g.fillRect(0,0,900,200);g.fillStyle=INK;label(g,'Sala 03 · Archivio →',40,118,52);out['sign-archivio']=c;}

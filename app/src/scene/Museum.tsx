@@ -37,7 +37,7 @@ export default function Museum({ lang, room }: { lang: Lang; room: RoomId }) {
         shadows
         dpr={[1, 2]}
         camera={{ position: VIEWS[shown].cam, fov: 55, near: 0.1, far: 80 }}
-        gl={{ antialias: true, toneMapping: THREE.AgXToneMapping, toneMappingExposure: 1.0 }}
+        gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.85 }}
         aria-label={ui[lang].drag}
       >
         <color attach="background" args={['#e9e8e3']} />

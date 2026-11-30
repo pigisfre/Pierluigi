@@ -10,7 +10,8 @@ riconverte in Y-up, quindi nel browser le posizioni coincidono.
 
 Uscite:
   ../app/public/models/sala-progetti.glb         geometria + materiali (UV0 = albedo, UV1 = lightmap)
-  ../app/public/models/sala-progetti-light.png   lightmap (solo luce, sRGB, scalata di LM_SCALE)
+  renders/sala-progetti-light-raw.png            lightmap grezza (solo luce, sRGB, scalata di LM_SCALE)
+  ../app/public/models/sala-progetti-light.webp  lightmap pulita, prodotta da bake.sh
   renders/preview.png                            render di controllo dalla camera della visita
 """
 import bpy, bmesh, math, os, sys, time
@@ -335,32 +336,9 @@ if BAKE:
     t = time.time()
     bpy.ops.object.bake(type='DIFFUSE')
     print(f'[sala] bake {LM_SIZE}px / {SAMPLES} campioni in {time.time() - t:.0f}s')
-    # 3) denoise della lightmap con OpenImageDenoise (via compositor, su un render "vuoto" a 1 campione)
+    # 3) (il denoise si fa dopo, con denoise_lightmap.py: vedi bake.sh)
     import numpy as np
-    scene.use_nodes = True
-    ct = scene.node_tree
-    for n in list(ct.nodes): ct.nodes.remove(n)
-    n_img = ct.nodes.new('CompositorNodeImage'); n_img.image = img
-    n_dn = ct.nodes.new('CompositorNodeDenoise'); n_dn.use_hdr = True; n_dn.prefilter = 'NONE'
-    n_view = ct.nodes.new('CompositorNodeViewer'); n_comp = ct.nodes.new('CompositorNodeComposite')
-    ct.links.new(n_img.outputs['Image'], n_dn.inputs['Image'])
-    ct.links.new(n_dn.outputs['Image'], n_view.inputs['Image'])
-    ct.links.new(n_dn.outputs['Image'], n_comp.inputs['Image'])
-    scene.render.resolution_x = scene.render.resolution_y = LM_SIZE
-    scene.render.resolution_percentage = 100
-    scene.cycles.samples = 1
-    scene.cycles.use_denoising = False
-    for o in bpy.data.objects: o.hide_render = True
-    t = time.time(); bpy.ops.render.render(write_still=False)
-    viewer = bpy.data.images['Viewer Node']
-    px = np.array(viewer.pixels[:], dtype=np.float32).reshape(-1, 4)
-    raw = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
-    # tiene il denoise solo dove c'è luce cotta (i margini restano quelli del bake)
-    if px.shape == raw.shape:
-        px[:, 3] = raw[:, 3]
-    else:
-        print('[sala] denoise saltato: dimensioni diverse', px.shape, raw.shape); px = raw
-    print(f'[sala] denoise in {time.time() - t:.0f}s')
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
     # 4) scala la luce e salva in sRGB 8 bit
     print('[sala] luce max / p99 / media:', float(px[:, :3].max()), float(np.percentile(px[:, :3], 99)), float(px[:, :3].mean()))
     px[:, :3] = np.clip(px[:, :3] / LM_SCALE, 0, 1)
@@ -372,13 +350,12 @@ if BAKE:
     srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
     px[:, :3] = srgb
     out.pixels = px.ravel().tolist()
-    out.filepath_raw = os.path.join(OUT_MODELS, 'sala-progetti-light.png'); out.file_format = 'PNG'
+    out.filepath_raw = os.path.join(HERE, 'renders', 'sala-progetti-light-raw.png'); out.file_format = 'PNG'
     out.save()
     # 5) rimuove i nodi di bake ed esporta il glTF (UV0 albedo, UV1 lightmap)
     for m in bpy.data.materials:
         n = m.node_tree.nodes.get('BAKE')
         if n: m.node_tree.nodes.remove(n)
-    for o in bpy.data.objects: o.hide_render = False
     for o in STATIC:
         o.data.uv_layers.active = o.data.uv_layers['UVMap']
         o.data.uv_layers['UVMap'].active_render = True

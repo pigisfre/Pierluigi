@@ -4,7 +4,7 @@ Due versioni convivono in questa repo:
 
 | Versione | Dove | Online |
 |---|---|---|
-| **v1** — universo a inchiostro (sito attuale) | radice della repo (`index.html`, `assets/`) · tag git `v1` | https://pigisfre.github.io/Pierluigi/ |
+| **v1** — universo a inchiostro (sito attuale) | radice della repo (`index.html`, `assets/`) · istantanea nel branch `v1` | https://pigisfre.github.io/Pierluigi/ |
 | **v2** — **Il Museo** (in costruzione) | cartella `app/` (Vite + React + Three.js) | https://pigisfre.github.io/Pierluigi/v2/ |
 
 Il piano completo è in [`PLAN.md`](PLAN.md).

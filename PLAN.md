@@ -135,14 +135,14 @@ Ogni fase finisce con **qualcosa da vedere online** (anteprima) e la tua approva
 - Resa: **realistica** (sale con luce cotta + oggetti PBR).
 - TMV = **termovalorizzatore**.
 
-### Da decidere
-| # | Domanda | Proposta |
+### Decise il 30/11/2026 ✅
+| # | Domanda | Decisione |
 |---|---|---|
-| D1 | Lingue | IT + EN |
-| D2 | Suono (ambiente del museo, click, scena Kiosk) | Sì, spento di default, attivabile |
-| D3 | Dominio | Intanto GitHub Pages; dominio proprio al lancio |
-| D4 | Ritratto in Sala 1 | Busto/statua stilizzata oppure tua foto in cornice |
-| D5 | Libro dei visitatori (messaggi pubblici) | Più avanti, fase 7 |
+| D1 | Lingue | **IT + EN** con selettore |
+| D2 | Suono | **Sì, spento di default**, pulsante audio |
+| D3 | Dominio | **GitHub Pages ora**, dominio proprio al lancio |
+| D4 | Ritratto in Sala 1 | **Busto/statua stilizzata** |
+| D5 | Libro dei visitatori | Rimandato alla fase 7 |
 
 ### Materiali da raccogliere
 | # | Cosa | Stato |

@@ -16,6 +16,8 @@ Un portfolio che funzioni per **due pubblici**:
 
 Regola d'oro: **l'esperienza è il "wow", ma il contenuto non resta mai prigioniero del 3D.**
 
+> 🔒 **Regola di riservatezza: non nominare MAI i clienti** dei progetti fatti a lavoro (né nei testi, né nelle didascalie, né nelle opere, né nei file). Si nominano solo i datori di lavoro (Deloitte, Capgemini Engineering) e il settore in modo generico.
+
 ---
 
 ## 2. Il concept: il museo
@@ -58,10 +60,10 @@ Ogni **sala è una sezione**, ogni **opera è un punto importante**, ogni opera 
 
 Plastico in scala su una pedana al centro della Sala Progetti. Avvicinandosi parte la scena, a passi (pulsanti o scroll):
 
-1. Il **camion** arriva all'ingresso del **termovalorizzatore (TMV)** e si ferma al **totem**.
-2. Scansione del **QR** → sullo schermo del totem compare l'interfaccia (React).
+1. Il **camion per il trasporto dei rifiuti** arriva all'ingresso del **termovalorizzatore (TMV)** e si ferma al **totem**.
+2. L'**autista mostra il QR** al lettore del totem → sullo schermo compare l'interfaccia (React).
 3. Verifica: i dati viaggiano totem → backend Spring Boot → PostgreSQL.
-4. *(se presente)* passaggio sulla **pesa**.
+4. Il camion passa sulla **pesa**: il peso viene registrato.
 5. La **sbarra si alza** → il camion entra nell'impianto per il conferimento.
 6. Dietro le quinte: la **dashboard web** registra l'ingresso in tempo reale.
 
@@ -145,13 +147,11 @@ Ogni fase finisce con **qualcosa da vedere online** (anteprima) e la tua approva
 | D5 | Libro dei visitatori | Rimandato alla fase 7 |
 
 ### Materiali da raccogliere
+_Esclusi per scelta: numeri/risultati, livello di inglese, voto di laurea, foto._
 | # | Cosa | Stato |
 |---|---|---|
 | M1 | Deloitte: titolo esatto e data di inizio | ⏳ |
 | M2 | Link LinkedIn | ⏳ |
-| M3 | Kiosk: tipo di mezzo (compattatore?), chi mostra il QR e su cosa, pesa sì/no, cliente nominabile sì/no | ⏳ |
+| M3 | Kiosk: camion per trasporto rifiuti · il QR lo mostra l'autista · c'è la pesa · cliente **mai** nominato | ✅ |
 | M4 | Kiosk: cosa mostra lo schermo del totem (passi dell'interfaccia) e cosa mostra la dashboard | ⏳ |
-| M5 | Piattaforma enterprise: cosa si può dire (settore, scala, numeri) | ⏳ |
-| M6 | Numeri/risultati da mettere nelle didascalie (utenti, totem installati, tempi ridotti…) | ⏳ |
-| M7 | Foto per il ritratto (se scegli la foto) | ⏳ |
-| M8 | Livello inglese (es. B2/C1) e voto di laurea (se vuoi mostrarlo) | ⏳ |
+| M5 | Piattaforma enterprise: cosa si può dire (settore generico, senza clienti) | ⏳ |

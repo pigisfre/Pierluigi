@@ -1,7 +1,7 @@
 # PS / CV — Personal Universe v2 · Piano
 
 > Documento di lavoro: lo aggiorniamo man mano che decidiamo.
-> Stato: **bozza da approvare** · ultima modifica: 30/11/2026
+> Stato: **concept scelto: il museo** · ultima modifica: 30/11/2026
 
 ---
 
@@ -29,57 +29,51 @@ Regola d'oro: **l'esperienza è il "wow", ma il contenuto non resta mai prigioni
 
 ---
 
-## 3. Il concept: "il diorama di carta"
+## 3. Il concept: il museo (scelto il 30/11/2026)
 
-Un **piccolo mondo 3D** visto dall'alto in leggera prospettiva (isometrica), costruito come un **diorama di carta**:
-gli oggetti e il personaggio sono **illustrazioni a inchiostro ritagliate** (come le sagome di carta) messe in piedi in uno spazio 3D vero, con luci, ombre e profondità.
+Il sito è un **museo contemporaneo** (galleria "white cube": muri chiari, pavimento in cemento, faretti su binario).
+Ogni **sala è una sezione**, ogni **opera è un punto importante**: nella Sala Progetti ogni opera è un progetto.
+Ogni opera ha la sua **didascalia museale** (titolo, anno, tecnica = tecnologie, descrizione breve, "collezione" = azienda).
 
-Perché così:
-- è **coerente** con lo stile inchiostro/carta che già hai (e con gli asset disegnati);
-- è **realizzabile bene**: un personaggio 3D realistico richiede un modellatore/animatore, una sagoma illustrata animata invece no;
-- è **originale**: unisce il gioco di Josh Kern (WASD) con un vero spazio 3D.
+| Sala | Contenuto |
+|---|---|
+| **Atrio** | Nome come titolo della mostra, piantina, biglietteria = **CV** sempre a portata |
+| **Sala 1 · La persona** | Ritratto/statua su piedistallo, testo a parete sull'approccio, timeline del percorso |
+| **Sala 2 · Progetti** | Opere = progetti. Al centro l'**installazione Kiosk** (scena 3D interattiva). Piattaforma enterprise come scultura di nodi, tooling dati e interfacce come opere a parete |
+| **Sala 3 · Archivio** | Esperienze e formazione come reperti nelle **vetrine** |
+| **Sala 4 · Collezione privata** | Hobby come opere (vinile, manga, sport, cinema); il **memory** è il gioco del museo |
+| **Bookshop / uscita** | Contatti, CV scaricabile, libro dei visitatori |
 
-### Come si gioca
-1. **Loader** — barra 0–100%, "BOOTING PERSONAL UNIVERSE…".
-2. **Il mondo** — il tuo personaggio al centro di una piccola isola/scrivania. Intorno, **5 stazioni**:
+### Come ci si muove: visita guidata
+- Clic su un'opera → la camera ci va davanti da sola; frecce "opera precedente / successiva".
+- **Piantina** sempre disponibile per saltare tra le sale (è anche la base della modalità semplice).
+- Trascinando ci si guarda intorno; niente WASD obbligatorio.
+- Tastiera: ← → tra le opere, Invio per avvicinarsi/aprire, Esc per tornare.
 
-| Stazione | Oggetto nel mondo | Contenuto |
-|---|---|---|
-| 01 La persona | Scrivania con laptop | Profilo, approccio, percorso |
-| 02 Progetti | **Il totem Kiosk** | Scena 3D del Kiosk + piattaforma enterprise |
-| 03 Contatti | Cassetta della posta | Email, LinkedIn, GitHub |
-| 04 Fuori schermo | Angolo con vinile, manubri, manga | Hobby + memory |
-| 05 Archivio | Schedario | Curriculum completo |
-
-3. **Muoversi** — WASD / frecce (desktop), tocco per "vai lì" (telefono), oppure clic su una stazione. Avvicinandosi compare l'etichetta, **Invio** apre la sezione.
-4. **Sempre disponibili**: menu, linguetta **CV**, tasto "modalità semplice" (niente 3D, pagina classica).
+### Stile: galleria contemporanea (A)
+Palette grigio carta / bianco caldo / nero inchiostro, luce morbida con ombre vere, tipografia Space Grotesk + corsivo Georgia + mono per le didascalie.
+Le opere dei progetti sono **poster/illustrazioni** che rappresentano il progetto (niente screenshot aziendali riservati).
+Prima immagine di riferimento: ![Sala 2 · Progetti](docs/v2-sala-progetti.png)
 
 ---
 
-## 4. Il pezzo forte: il Kiosk in 3D
+## 4. Il pezzo forte: l'installazione Kiosk
 
-Una **mini-animazione 3D interattiva** che racconta il progetto, in 4–5 passi (con scroll o pulsanti avanti/indietro):
+Un **plastico in scala** su una pedana al centro della Sala Progetti. Avvicinandosi parte la scena (passi con pulsanti o scroll):
 
-1. Un mezzo arriva e si ferma davanti al **totem**.
-2. Sullo schermo del totem compare l'interfaccia (React) → **scansione del QR**.
-3. Il sistema verifica (animazione dei dati che viaggiano: totem → backend Spring Boot → PostgreSQL).
+1. Il mezzo arriva e si ferma davanti al **totem**.
+2. Sullo schermo compare l'interfaccia (React) → **scansione del QR**.
+3. Verifica: i dati viaggiano totem → backend Spring Boot → PostgreSQL.
 4. La sbarra si alza → il mezzo **entra nel TMV**.
-5. Dietro le quinte: la **dashboard web** di gestione che vede l'ingresso in tempo reale.
+5. Dietro le quinte: la **dashboard web** di gestione vede l'ingresso in tempo reale.
 
-Ogni passo ha una didascalia breve: *cosa succede* + *cosa ho costruito io*.
-Così un recruiter capisce il progetto senza leggere un muro di testo, e un cliente vede che sai raccontare un sistema.
-
-> ⚠️ Da chiarire con te: cosa significa **TMV**, che tipo di mezzo (camion? auto?), se si può nominare il cliente o va anonimizzato.
+> ⚠️ Da chiarire: cosa significa **TMV**, che tipo di mezzo, se si può nominare il cliente.
 
 ---
 
-## 5. Direzione visiva — da scegliere
+## 5. Direzione visiva
 
-**A. Inchiostro su carta (consigliata)** — grigio carta #c8c8c3, nero inchiostro, bianco sporco; contorni disegnati a mano anche sul 3D (shader "toon + outline"); tipografia Space Grotesk + corsivo Georgia. Continuità con l'identità attuale.
-
-**B. Monitor notturno** — fondo quasi nero, interfaccia mono da terminale/CRT (stile Arc), il mondo 3D come "simulazione" sullo schermo. Più tech, meno personale.
-
-**C. Ibrido** — mondo inchiostro/carta, ma le sezioni si aprono come finestre di un "sistema operativo" scuro (HUD, terminale, cartelle). Il contrasto carta/schermo racconta "oltre il codice".
+Scelta: **A — galleria contemporanea**, con qualche dettaglio a inchiostro (didascalie, cornici, opere).
 
 ---
 
@@ -111,8 +105,8 @@ Ogni fase finisce con **qualcosa da vedere online** in un'anteprima, e la tua ap
 |---|---|---|---|
 | 0 | **Decisioni** | Risposte alle domande sotto, materiali raccolti | ✅ sì |
 | 1 | **Setup** | Nuovo progetto, build e pubblicazione automatica; il sito attuale salvato come `v1` | — |
-| 2 | **Prototipo "grigio"** | Mondo con forme semplici: camera, personaggio che si muove, 5 stazioni, pannelli che si aprono. Serve a capire se *è divertente* | feedback |
-| 3 | **Stile** | Shader inchiostro, sagome di carta, loader, tipografia, HUD, linguetta CV | scelta A/B/C |
+| 2 | **Prototipo "grigio"** | Museo con forme semplici: sale, visita guidata tra le opere, piantina, didascalie che si aprono. Serve a capire se *funziona e piace* | feedback |
+| 3 | **Stile** | Luci, materiali, opere, didascalie, loader, tipografia, HUD, linguetta CV | — |
 | 4 | **Contenuti** | Tutte le sezioni con i testi veri, pagina `/cv`, PDF, SEO, anteprima LinkedIn | testi/dati |
 | 5 | **Kiosk 3D** | Prima uno storyboard (5 riquadri), poi la scena animata | dettagli progetto |
 | 6 | **Fuori schermo e chicche** | Hobby, memory, easter egg (es. un terminale nascosto) | idee |
@@ -123,8 +117,8 @@ Ogni fase finisce con **qualcosa da vedere online** in un'anteprima, e la tua ap
 ## 8. Domande per te (fase 0)
 
 1. **TMV**: cosa significa? Che mezzo entra (camion, auto, persona)? Possiamo dire il nome del cliente?
-2. **Direzione visiva**: A, B o C?
-3. **Personaggio**: va bene la sagoma illustrata (diorama di carta)? Oppure vuoi un vero modello 3D (in quel caso serve un modello fatto da un 3D artist o generato con strumenti dedicati)?
+2. ~~Direzione visiva~~ → **A, galleria contemporanea** ✅
+3. ~~Concept~~ → **museo con visita guidata** ✅ (il diorama è stato scartato)
 4. **Suono**: un sottofondo/suoni leggeri attivabili (come Adrien)? Sì / no.
 5. **Lingue**: solo italiano o anche inglese?
 6. **Dominio**: vuoi un dominio tuo (es. `pierluigisfregola.dev`)?

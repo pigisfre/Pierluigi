@@ -1,7 +1,7 @@
 # PS / CV — Il Museo · Piano v2
 
 > Documento di lavoro, aggiornato a ogni decisione.
-> Stato: **fase 0 — decisioni** · ultima modifica: 30/11/2026
+> Stato: **fase 1 — setup completato** (in attesa di attivare GitHub Actions su Pages) · ultima modifica: 30/11/2026
 
 ---
 
@@ -118,7 +118,7 @@ Ogni fase finisce con **qualcosa da vedere online** (anteprima) e la tua approva
 | # | Fase | Output | Serve da te |
 |---|---|---|---|
 | **0** | **Decisioni e materiali** | Sezione 7 compilata, contenuti raccolti | ✅ risposte |
-| 1 | **Setup** | Progetto React + R3F, build e deploy automatici, sito attuale archiviato come `v1` | — |
+| 1 ✅ | **Setup** | Progetto React + R3F, build e deploy automatici, sito attuale archiviato come `v1` | — |
 | 2 | **Test di realismo** | Una sala (Progetti) in Blender con luce cotta, vista nel browser. Valida pipeline e resa | approvazione resa |
 | 3 | **Prototipo navigabile** | Tutte le sale in versione grezza, visita guidata, piantina, didascalie, linguetta CV | feedback |
 | 4 | **Sale definitive** | Modellazione, materiali e bake di tutte le sale, opere d'arte | feedback opere |

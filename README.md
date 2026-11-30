@@ -1,21 +1,27 @@
-# Pierluigi Sfregola — CV interattivo
+# Pierluigi Sfregola — portfolio
 
-Sito personale/portfolio: un piccolo universo "a inchiostro" con quattro oggetti da esplorare
-(La persona, Progetti, Fuori schermo, Contatti) e una vista curriculum stampabile.
+Due versioni convivono in questa repo:
 
-**Online:** https://pigisfre.github.io/Pierluigi/
+| Versione | Dove | Online |
+|---|---|---|
+| **v1** — universo a inchiostro (sito attuale) | radice della repo (`index.html`, `assets/`) · tag git `v1` | https://pigisfre.github.io/Pierluigi/ |
+| **v2** — **Il Museo** (in costruzione) | cartella `app/` (Vite + React + Three.js) | https://pigisfre.github.io/Pierluigi/v2/ |
 
-## Struttura
-- `index.html` — tutto il contenuto (leggibile anche senza JavaScript, da Google e dai sistemi di selezione).
-- `assets/style.css` — stile, layout responsive e versione di stampa (solo curriculum).
-- `assets/app.js` — esplorazione a pannelli, animazioni, interruttori degli hobby e memory.
-- `assets/og-cover.png` — anteprima per LinkedIn/WhatsApp. `assets/favicon.svg` — icona.
+Il piano completo è in [`PLAN.md`](PLAN.md).
 
-## Provarlo in locale
+## Sviluppo del museo
 ```bash
-python3 -m http.server 8000
+cd app
+npm install
+npm run dev
 ```
-poi apri http://localhost:8000
 
 ## Pubblicazione
-GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
+A ogni push su `main`, GitHub Actions (`.github/workflows/deploy.yml`) esegue `scripts/build-site.sh`:
+mette v1 nella radice e il museo in `/v2/`, poi pubblica su GitHub Pages.
+Richiede **Settings → Pages → Source: GitHub Actions**.
+
+Per provare in locale la stessa build:
+```bash
+./scripts/build-site.sh   # risultato in _site/
+```

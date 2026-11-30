@@ -1,0 +1,38 @@
+export type Lang = 'it' | 'en';
+
+export const ui = {
+  it: {
+    title: 'Il Museo',
+    subtitle: 'Pierluigi Sfregola · Full Stack Developer',
+    building: 'Cantiere · fase 1',
+    buildingNote: 'Anteprima di lavoro: la sala è grezza, la resa realistica arriva nella fase 2.',
+    cv: 'CV',
+    map: 'Piantina',
+    sound: 'Audio',
+    soundSoon: 'Audio (presto)',
+    simpleMode: 'Modalità semplice',
+    museumMode: 'Torna al museo',
+    simpleIntro: 'Il museo in versione testuale: tutte le sale, senza 3D.',
+    noWebgl: 'Il tuo browser non supporta il 3D: ecco la versione semplice del museo.',
+    loading: 'Apertura del museo',
+    drag: 'Trascina per guardarti intorno',
+    switchLang: 'English',
+  },
+  en: {
+    title: 'The Museum',
+    subtitle: 'Pierluigi Sfregola · Full Stack Developer',
+    building: 'Under construction · phase 1',
+    buildingNote: 'Work-in-progress preview: the room is rough, the realistic look arrives in phase 2.',
+    cv: 'CV',
+    map: 'Floor plan',
+    sound: 'Sound',
+    soundSoon: 'Sound (soon)',
+    simpleMode: 'Simple mode',
+    museumMode: 'Back to the museum',
+    simpleIntro: 'The museum as text: every room, no 3D.',
+    noWebgl: 'Your browser does not support 3D: here is the simple version of the museum.',
+    loading: 'Opening the museum',
+    drag: 'Drag to look around',
+    switchLang: 'Italiano',
+  },
+} satisfies Record<Lang, Record<string, string>>;

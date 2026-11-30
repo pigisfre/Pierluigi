@@ -28,7 +28,7 @@ def neutral(src, dst, target_rgb, contrast, size, hp=0):
 def copy(src, dst, size):
     Image.open(os.path.join(PH, src)).resize((size, size), Image.LANCZOS).save(os.path.join(OUT, dst), quality=90)
 
-neutral('garage_floor_diff_2k.jpg', 'floor_diff.jpg', (203, 201, 195), 0.07, 1024, hp=60)
+neutral('garage_floor_diff_2k.jpg', 'floor_diff.jpg', (203, 201, 195), 0.045, 1024, hp=60)
 copy('garage_floor_nor_2k.jpg', 'floor_nor.jpg', 1024)
 copy('garage_floor_rough_2k.jpg', 'floor_rough.jpg', 1024)
 neutral('white_plaster_02_diff_2k.jpg', 'wall_diff.jpg', (238, 237, 231), 0.025, 1024, hp=12)

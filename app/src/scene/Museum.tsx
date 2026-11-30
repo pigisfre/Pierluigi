@@ -51,7 +51,7 @@ export default function Museum({ lang }: { lang: Lang }) {
         />
       </Canvas>
       <CanvasLoader label={ui[lang].loading} />
-      <p className="drag-hint" aria-hidden="true">{ui[lang].drag}</p>
+      <p className="drag-hint label" aria-hidden="true">{ui[lang].drag}</p>
     </>
   );
 }

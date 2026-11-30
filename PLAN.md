@@ -87,7 +87,31 @@ Obiettivo: **qualità da render architettonico**, fluido anche su telefono.
 | Asset | Texture/HDRI da **Poly Haven** (CC0); modelli da librerie con licenza libera o modellati apposta |
 | Peso | Modelli compressi (Draco/Meshopt), texture KTX2, **una sala alla volta** |
 
-Palette: bianco caldo, cemento, nero; tipografia Space Grotesk + corsivo Georgia + mono per le didascalie.
+Palette: bianco caldo, cemento, nero. Tipografia: vedi § 4.1.
+
+### 4.1 Tipografia — regole
+
+Ispirata alla grafica dei musei contemporanei (scuola svizzera: un solo grottesco, gerarchia data da peso e larghezza).
+
+| Regola | Dettaglio |
+|---|---|
+| **Due famiglie, non di più** | **Archivo** (grottesco con asse di larghezza) per tutto; **Newsreader** solo in **corsivo** e solo per i **titoli delle opere** (convenzione reale delle didascalie museali) |
+| **Larghezza come gerarchia** | Archivo **largo** (wdth 125, peso 800) per titoli a parete, nome della mostra, marchio; larghezza normale per testi e interfaccia |
+| **Scala modulare 1.333** (base 16 px) | 12 · 16 · 21 · 28 · 38 · 50 · 90 px. Nessuna dimensione fuori scala |
+| **Pesi limitati** | 400 testo, 500 etichette, 700 titoli di sezione, 800 titoli a parete |
+| **Maiuscolo** | Solo etichette brevi (≤ 4 parole), sempre con tracking +0.08em; mai frasi intere |
+| **Tracking** | −0.02em solo sopra i 38 px; 0 sul testo corrente |
+| **Numeri** | Cifre tabellari per date, orari, numeri di sala e di catalogo |
+| **Misura** | Testo corrente 60–70 caratteri per riga, interlinea 1.5; titoli interlinea ~1.0 |
+| **Niente monospace decorativo** | Il "look terminale" è vietato salvo dove si mostra davvero del codice |
+| **Coerenza nel 3D** | Testi a parete e didascalie nelle sale usano lo stesso sistema |
+
+Didascalia tipo:
+
+> **Pierluigi Sfregola** (Archivo 700)
+> *Kiosk* (Newsreader corsivo), 2025 (cifre tabellari)
+> Java, Spring Boot, React, PostgreSQL su totem touch (Archivo 400)
+> COLLEZIONE DELOITTE (etichetta, maiuscolo +0.08em)
 
 ---
 

@@ -6,29 +6,43 @@ const ROOM = { w: 14, d: 12, h: 5 };
 const WALL = '#f1f0ea';
 const INK = '#171717';
 
+// Titolo a parete: stesso sistema tipografico del sito (Archivo largo per la parete,
+// Newsreader corsivo solo per i titoli di opere, etichette maiuscole con tracking).
 function useWallTitle(lang: Lang) {
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
-    document.fonts.ready.then(() => setFontsReady(true));
+    Promise.all([
+      document.fonts.load('expanded 800 100px Archivo'),
+      document.fonts.load('400 40px Archivo'),
+      document.fonts.load('500 40px Archivo'),
+    ]).finally(() => setFontsReady(true));
   }, []);
   return useMemo(() => {
     const c = document.createElement('canvas');
     c.width = 2048; c.height = 1024;
-    const g = c.getContext('2d')!;
+    const g = c.getContext('2d')! as CanvasRenderingContext2D & { letterSpacing?: string; fontStretch?: string };
     g.clearRect(0, 0, c.width, c.height);
     g.fillStyle = INK;
-    g.font = '500 44px "JetBrains Mono", monospace';
-    g.fillText(lang === 'it' ? 'MOSTRA PERMANENTE · 2026' : 'PERMANENT EXHIBITION · 2026', 8, 70);
-    g.font = '700 230px "Space Grotesk", Arial, sans-serif';
-    g.fillText('Pierluigi', 0, 330);
-    g.font = 'italic 400 230px Georgia, serif';
-    g.fillStyle = '#4a4a47';
-    g.fillText('Sfregola', 4, 560);
+    const label = (text: string, y: number) => {
+      g.fontStretch = 'normal';
+      g.letterSpacing = '4px';
+      g.font = '500 40px Archivo, Arial, sans-serif';
+      g.fillText(text.toUpperCase(), 8, y);
+      g.letterSpacing = '0px';
+    };
+    label(lang === 'it' ? 'Mostra permanente · 2026' : 'Permanent exhibition · 2026', 70);
+    g.fontStretch = 'expanded';
+    g.letterSpacing = '-5px';
+    g.font = 'expanded 800 200px Archivo, Arial, sans-serif';
+    g.fillText('Pierluigi', 0, 320);
+    g.fillText('Sfregola', 0, 540);
+    g.letterSpacing = '0px';
+    g.fontStretch = 'normal';
+    g.font = '400 56px Archivo, Arial, sans-serif';
+    g.fillStyle = '#55534e';
+    g.fillText('Full Stack Developer — Java, Spring Boot, React, Angular', 8, 700);
     g.fillStyle = INK;
-    g.font = '400 58px "DM Sans", Arial, sans-serif';
-    g.fillText(lang === 'it' ? 'Full Stack Developer — Java, Spring Boot, React, Angular' : 'Full Stack Developer — Java, Spring Boot, React, Angular', 8, 720);
-    g.font = '500 40px "JetBrains Mono", monospace';
-    g.fillText(lang === 'it' ? 'INGRESSO →  SALA 01 · LA PERSONA' : 'ENTRANCE →  ROOM 01 · THE PERSON', 8, 880);
+    label(lang === 'it' ? 'Ingresso → Sala 01 · La persona' : 'Entrance → Room 01 · The person', 880);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;

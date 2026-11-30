@@ -26,19 +26,19 @@ export function Hud({ lang, onToggleLang, simple, canUseMuseum, onToggleSimple }
     <>
       <header className="hud hud-top">
         <a className="brand" href="./" aria-label="PS / CV">
-          PS<span>/</span>CV <small>{t.title}</small>
+          <span className="brand-mark">PS<span>/</span>CV</span> <small className="label">{t.title}</small>
         </a>
         <div className="hud-right">
-          <span className="clock">BARI {time}</span>
-          <button type="button" className="chip" onClick={onToggleLang}>{t.switchLang}</button>
-          <button type="button" className="chip" disabled title={t.soundSoon}>{t.sound}</button>
+          <span className="clock label">BARI {time}</span>
+          <button type="button" className="chip label" onClick={onToggleLang}>{t.switchLang}</button>
+          <button type="button" className="chip label" disabled title={t.soundSoon}>{t.sound}</button>
         </div>
       </header>
 
       <div className="hud hud-bottom">
-        <p className="building"><strong>{t.building}</strong> — {t.buildingNote}</p>
+        <p className="building"><strong className="label">{t.building}</strong> — {t.buildingNote}</p>
         {canUseMuseum && (
-          <button type="button" className="chip" onClick={onToggleSimple}>
+          <button type="button" className="chip label" onClick={onToggleSimple}>
             {simple ? t.museumMode : t.simpleMode}
           </button>
         )}

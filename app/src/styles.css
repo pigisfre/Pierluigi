@@ -1,66 +1,107 @@
+/* ==========================================================
+   Il Museo — sistema tipografico (regole in PLAN.md § Tipografia)
+   - 2 famiglie: Archivo (grottesco, con asse di larghezza) e
+     Newsreader (solo corsivo, solo per i titoli delle opere).
+   - Scala modulare 1.333 (quarta giusta), base 16px.
+   - Maiuscolo solo per etichette brevi, sempre con tracking +0.08em.
+   - Cifre tabellari per date, orari e numeri di catalogo.
+   ========================================================== */
 :root {
   --wall: #e9e8e3;
   --sheet: #f6f5f0;
   --ink: #171717;
-  --ink-soft: #4a4a47;
+  --ink-soft: #55534e;
   --line: rgba(23, 23, 23, 0.22);
-  --display: 'Space Grotesk', Arial, sans-serif;
-  --body: 'DM Sans', Arial, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  --sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+
+  /* scala 1.333 */
+  --t-label: 0.75rem;   /* 12 */
+  --t-body: 1rem;       /* 16 */
+  --t-lead: 1.333rem;   /* 21 */
+  --t-h3: 1.777rem;     /* 28 */
+  --t-h2: 2.369rem;     /* 38 */
+  --t-h1: 3.157rem;     /* 50 */
+  --t-wall: 5.61rem;    /* 90: titoli a parete */
+
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-bold: 700;
+  --w-wall: 800;
+
+  --track-label: 0.08em;
+  --track-display: -0.02em;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
-body { margin: 0; background: var(--wall); color: var(--ink); font-family: var(--body); }
+body {
+  margin: 0; background: var(--wall); color: var(--ink);
+  font-family: var(--sans); font-size: var(--t-body); line-height: 1.5;
+  font-weight: var(--w-regular); font-variation-settings: 'wdth' 100;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
 a { color: inherit; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* --- Ruoli tipografici riutilizzabili --- */
+.label {
+  font-family: var(--sans); font-size: var(--t-label); font-weight: var(--w-medium);
+  letter-spacing: var(--track-label); text-transform: uppercase; line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.work-title { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
 
 .stage { position: fixed !important; inset: 0; }
 
+/* --- HUD --- */
 .hud { position: fixed; z-index: 10; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); pointer-events: none; }
 .hud > * { pointer-events: auto; }
 .hud-top { top: 0; padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
 .hud-bottom { bottom: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-.brand { font: 700 24px/1 var(--display); letter-spacing: -1.4px; text-decoration: none; display: flex; align-items: baseline; gap: 2px; }
-.brand span { font-weight: 400; margin: 0 2px; }
-.brand small { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; margin-left: 10px; }
+
+.brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; }
+.brand-mark { font-size: var(--t-lead); font-weight: var(--w-wall); font-variation-settings: 'wdth' 125; letter-spacing: var(--track-display); line-height: 1; }
+.brand-mark span { font-weight: var(--w-regular); }
 .hud-right { display: flex; align-items: center; gap: 8px; }
-.clock { font: 500 11px var(--mono); letter-spacing: 0.08em; margin-right: 6px; }
-.chip { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; background: var(--sheet); border: 1px solid var(--ink);
-  padding: 10px 12px; min-height: 40px; cursor: pointer; }
+.clock { margin-right: 6px; }
+.chip { background: var(--sheet); border: 1px solid var(--ink); padding: 10px 12px; min-height: 40px; cursor: pointer; }
 .chip:hover:not(:disabled) { background: var(--ink); color: var(--sheet); }
 .chip:disabled { opacity: 0.45; cursor: not-allowed; }
-.building { margin: 0; max-width: 560px; font: 400 12px/1.5 var(--body); background: var(--sheet); border: 1px solid var(--line); padding: 10px 12px; }
-.building strong { font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.building { margin: 0; max-width: 34rem; font-size: var(--t-label); line-height: 1.5; background: var(--sheet); border: 1px solid var(--line); padding: 10px 12px; }
+.building strong { margin-right: 6px; }
 
 .cv-tab { position: fixed; z-index: 11; right: 0; top: 38%; transform: translateX(14px) rotate(-4deg); background: var(--sheet); border: 1px solid var(--ink);
   border-right: 0; padding: 18px 26px 18px 16px; text-decoration: none; box-shadow: -4px 4px 0 var(--ink); transition: transform 0.25s; }
-.cv-tab span { font: 700 18px var(--display); letter-spacing: -0.5px; }
+.cv-tab span { font-size: var(--t-lead); font-weight: var(--w-wall); font-variation-settings: 'wdth' 125; letter-spacing: var(--track-display); }
 .cv-tab:hover, .cv-tab:focus-visible { transform: translateX(0) rotate(0deg); }
 
-.drag-hint { position: fixed; z-index: 5; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); margin: 0;
-  font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; pointer-events: none; }
+.drag-hint { position: fixed; z-index: 5; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); margin: 0; opacity: 0.6; pointer-events: none; }
 
+/* --- Caricamento --- */
 .loader { position: fixed; inset: 0; z-index: 20; background: var(--wall); display: grid; place-items: center; }
-.loader > div { width: min(280px, 70vw); font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
-.bar { height: 8px; border: 1px solid var(--ink); margin: 10px 0 6px; }
+.loader > div { width: min(280px, 70vw); }
+.bar { height: 6px; border: 1px solid var(--ink); margin: 10px 0 6px; }
 .bar i { display: block; height: 100%; background: var(--ink); transition: width 0.2s; }
 
-.simple { max-width: 880px; margin: 0 auto; padding: calc(110px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 140px max(20px, env(safe-area-inset-left, 0px)); }
-.simple .eyebrow { font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
-.simple h1 { font: 700 clamp(56px, 10vw, 112px)/0.95 var(--display); letter-spacing: -0.06em; margin: 12px 0 20px; }
-.simple h1 em { font: italic 400 1em Georgia, serif; }
-.simple .lead { font-size: 18px; line-height: 1.55; max-width: 60ch; }
-.plan { list-style: none; padding: 0; margin: 40px 0 0; border-top: 1px solid var(--ink); }
-.plan li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 22px 0; border-bottom: 1px solid var(--line); }
-.plan .num { font: 500 12px/2.2 var(--mono); }
-.plan h2 { font: 500 28px/1.15 var(--display); letter-spacing: -0.04em; margin: 0 0 6px; }
-.plan p { margin: 0; line-height: 1.6; max-width: 60ch; }
+/* --- Modalità semplice --- */
+.simple { max-width: 880px; margin: 0 auto; padding: calc(120px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 140px max(20px, env(safe-area-inset-left, 0px)); }
+.simple h1 {
+  font-size: clamp(var(--t-h1), 9vw, var(--t-wall)); font-weight: var(--w-wall); font-variation-settings: 'wdth' 125;
+  line-height: 1.0; letter-spacing: var(--track-display); margin: 16px 0 24px; text-wrap: balance;
+}
+.simple .lead { font-size: var(--t-lead); line-height: 1.45; max-width: 36ch; color: var(--ink-soft); margin: 0; }
+.plan { list-style: none; padding: 0; margin: 48px 0 0; border-top: 2px solid var(--ink); }
+.plan li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.plan .num { padding-top: 8px; }
+.plan h2 { font-size: var(--t-h3); font-weight: var(--w-bold); line-height: 1.15; letter-spacing: var(--track-display); margin: 0 0 6px; }
+.plan p { margin: 0; max-width: 62ch; color: var(--ink-soft); }
 
 @media (max-width: 640px) {
   .clock { display: none; }
-  .building { font-size: 11px; }
   .drag-hint { display: none; }
+  .plan li { grid-template-columns: 44px minmax(0, 1fr); }
 }

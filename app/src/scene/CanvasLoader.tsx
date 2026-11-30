@@ -6,7 +6,7 @@ export function CanvasLoader({ label }: { label: string }) {
   const pct = Math.round(progress);
   return (
     <div className="loader" role="status">
-      <div>
+      <div className="label">
         {label}…
         <div className="bar"><i style={{ width: `${pct}%` }} /></div>
         <span>{pct}%</span>

@@ -1,4 +1,4 @@
-import { Environment, MeshReflectorMaterial, useGLTF, useTexture } from '@react-three/drei';
+import { Environment, useGLTF, useTexture } from '@react-three/drei';
 import { useMemo } from 'react';
 import * as THREE from 'three';
 
@@ -10,7 +10,7 @@ import * as THREE from 'three';
     una per la stanza, una per gli oggetti;
   - i materiali sono PBR (MeshStandard/Physical) con texture reali Poly Haven (UV0);
   - i riflessi vengono da una foto HDR a 360° della sala stessa, renderizzata in Blender;
-  - il pavimento riflette davvero la scena (riflesso planare sfocato).
+  - il pavimento è un cemento lucido che riflette l'ambiente.
   La luce d'ambiente "diffusa" dell'HDR viene esclusa dallo shader, perché la luce diffusa
   è già nella lightmap: dall'ambiente prendiamo solo i riflessi.
 */
@@ -32,7 +32,10 @@ const TEX = {
 };
 
 const LM_SCALE = 4;          // = LM_SCALE nello script Blender
-const EXPOSURE = 1.25;       // taratura sul render di riferimento di Blender
+// Taratura (sovrascrivibile in sviluppo con ?exp=&spec= nell'URL)
+const QS = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+const EXPOSURE = Number(QS.get('exp') ?? 0.9);
+const SPEC = Number(QS.get('spec') ?? 0.45);   // moltiplicatore dei riflessi
 const SHELL = ['floor', 'ceiling', 'wall_', 'corr_', 'skirt_', 'walltext', 'sign'];
 
 type Look = {
@@ -91,7 +94,7 @@ export function SalaProgetti({ reflections = true }: { reflections?: boolean }) 
   const gltf = useGLTF(MODEL);
   const tex = useTexture(TEX);
 
-  const { scene, floor } = useMemo(() => {
+  const scene = useMemo(() => {
     for (const lm of [tex.lightShell, tex.lightProps]) {
       lm.channel = 1;
       lm.flipY = false;
@@ -106,7 +109,6 @@ export function SalaProgetti({ reflections = true }: { reflections?: boolean }) 
     tiled(tex.asphaltDiff, true, 1); tiled(tex.asphaltNor, false, 1);
 
     const root = gltf.scene.clone(true);
-    let floorMesh: THREE.Mesh | null = null;
 
     root.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
@@ -114,7 +116,24 @@ export function SalaProgetti({ reflections = true }: { reflections?: boolean }) 
       const src = mesh.material as THREE.MeshStandardMaterial;
       const shell = SHELL.some((p) => mesh.name.startsWith(p));
       const lightMap = shell ? tex.lightShell : tex.lightProps;
-      if (src.name === 'floor') { floorMesh = mesh; return; }
+      if (src.name === 'floor') {
+        // cemento lucidato: texture reale, lightmap della stanza, riflessi dall'HDR
+        const floorMat = new THREE.MeshStandardMaterial({
+          name: 'floor',
+          map: tex.floorDiff,
+          normalMap: tex.floorNor,
+          normalScale: new THREE.Vector2(0.2, 0.2),
+          roughnessMap: tex.floorRough,
+          roughness: reflections ? 0.4 : 0.5,
+          lightMap,
+          lightMapIntensity: LM_SCALE * Math.PI * EXPOSURE,
+          envMapIntensity: 0.9 * EXPOSURE * SPEC,
+          side: THREE.DoubleSide,
+        });
+        onlySpecularIBL(floorMat);
+        mesh.material = floorMat;
+        return;
+      }
 
       const look = LOOKS[src.name] ?? PAPER;
       const params: THREE.MeshPhysicalMaterialParameters = {
@@ -125,14 +144,18 @@ export function SalaProgetti({ reflections = true }: { reflections?: boolean }) 
         metalness: look.metal ?? 0,
         lightMap,
         lightMapIntensity: LM_SCALE * Math.PI * EXPOSURE,
-        envMapIntensity: (look.env ?? 0.4) * EXPOSURE,
+        envMapIntensity: (look.env ?? 0.4) * EXPOSURE * SPEC,
         side: THREE.DoubleSide,
       };
       if (look.surface === 'wall') {
         Object.assign(params, { color: new THREE.Color('#ffffff'), map: tex.wallDiff, normalMap: tex.wallNor,
-          normalScale: new THREE.Vector2(0.35, 0.35), roughnessMap: tex.wallRough });
+          normalScale: new THREE.Vector2(0.15, 0.15), roughnessMap: tex.wallRough });
       }
-      if (src.name === 'wall-progetti') Object.assign(params, { color: new THREE.Color('#ffffff'), map: tex.wallText });
+      if (src.name === 'wall-progetti') {
+        // decal: lettere trasparenti sopra l'intonaco della parete (stessa luce della parete)
+        Object.assign(params, { color: new THREE.Color('#ffffff'), map: tex.wallText, alphaTest: 0.35,
+          polygonOffset: true, polygonOffsetFactor: -2, lightMap: tex.lightShell });
+      }
       if (look.surface === 'asphalt') {
         Object.assign(params, { color: new THREE.Color('#ffffff'), map: tex.asphaltDiff, normalMap: tex.asphaltNor,
           normalScale: new THREE.Vector2(0.6, 0.6) });
@@ -147,49 +170,13 @@ export function SalaProgetti({ reflections = true }: { reflections?: boolean }) 
       mesh.material = mat;
     });
 
-    if (floorMesh) (floorMesh as THREE.Mesh).visible = false;
-    return { scene: root, floor: floorMesh as THREE.Mesh | null };
-  }, [gltf, tex]);
+    return root;
+  }, [gltf, tex, reflections]);
 
   return (
     <>
       <Environment files={ENV} environmentIntensity={1} />
       <primitive object={scene} />
-      {floor && (
-        <mesh geometry={floor.geometry} position={floor.position} quaternion={floor.quaternion} scale={floor.scale}>
-          {reflections ? (
-            <MeshReflectorMaterial
-              map={tex.floorDiff}
-              normalMap={tex.floorNor}
-              normalScale={new THREE.Vector2(0.25, 0.25)}
-              roughnessMap={tex.floorRough}
-              roughness={0.55}
-              metalness={0}
-              lightMap={tex.lightShell}
-              lightMapIntensity={LM_SCALE * Math.PI * EXPOSURE}
-              envMapIntensity={0.05}
-              mirror={0}
-              mixStrength={0.55}
-              mixBlur={1}
-              mixContrast={1}
-              blur={[600, 200]}
-              resolution={1024}
-              depthScale={0}
-            />
-          ) : (
-            <meshStandardMaterial
-              map={tex.floorDiff}
-              normalMap={tex.floorNor}
-              roughnessMap={tex.floorRough}
-              roughness={0.5}
-              lightMap={tex.lightShell}
-              lightMapIntensity={LM_SCALE * Math.PI * EXPOSURE}
-              envMapIntensity={0.5}
-              onUpdate={(m) => onlySpecularIBL(m)}
-            />
-          )}
-        </mesh>
-      )}
     </>
   );
 }

@@ -248,6 +248,9 @@ tw, th = 4.4, 2.75
 quad('walltext', [(x1 - 0.002, 2.4 - th/2, -1.2 - tw/2), (x1 - 0.002, 2.4 - th/2, -1.2 + tw/2),
                   (x1 - 0.002, 2.4 + th/2, -1.2 + tw/2), (x1 - 0.002, 2.4 + th/2, -1.2 - tw/2)],
      mat('wall-progetti', '#efeee8', 0.92, image='wall-progetti.png', mix_wall='#efeee8'))
+# il testo è un adesivo: non deve fare ombra né bloccare la luce sulla parete
+wt = bpy.data.objects['walltext']
+wt.visible_shadow = False; wt.visible_diffuse = False; wt.visible_glossy = False; wt.visible_transmission = False
 # cartello sopra il varco
 quad('sign', [(x0 + 0.003, 3.2, dz1 + 0.2), (x0 + 0.003, 3.2, dz0 - 0.2 + 0.4),
               (x0 + 0.003, 3.55, dz0 - 0.2 + 0.4), (x0 + 0.003, 3.55, dz1 + 0.2)],

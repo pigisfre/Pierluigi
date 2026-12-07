@@ -10,6 +10,8 @@ export const S = {
   chapters: new Map<string, Rect>(),
   /** 0 luce fredda da studio (giostra, finale), 1 tramonto (capitoli) */
   heat: 0,
+  /** 0..1 momento manifesto (scritta gigante + fumo) */
+  mani: 0,
 };
 
 export type ChapterState = { enter: number; p: number; leave: number; step: number; n: number };
@@ -60,13 +62,9 @@ function update() {
     const t = Math.min(1, Math.max(0, (c.p * c.n - (c.n - 1)) / 0.6));
     const m = t * t * (3 - 2 * t) * (1 - c.leave);
     mani = Math.max(mani, m);
-    const el = document.querySelector<HTMLElement>(`[data-manifesto="${id}"]`);
-    if (el) {
-      el.style.opacity = m.toFixed(3);
-      el.style.transform = `translate(-50%, -50%) scale(${(0.9 + 0.1 * m + 0.04 * c.leave).toFixed(4)})`;
-    }
   }
   S.heat = heat;
+  S.mani = mani;
   root.style.setProperty('--heat', heat.toFixed(3));
   root.style.setProperty('--mani', mani.toFixed(3));
   root.style.setProperty('--fin', chapter('finale').enter.toFixed(3));

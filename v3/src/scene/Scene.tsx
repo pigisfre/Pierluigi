@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei';
+import { ContactShadows, Environment, Lightformer, MeshReflectorMaterial, useTexture } from '@react-three/drei';
+import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { BlendFunction, ToneMappingMode } from 'postprocessing';
+import { Backdrop, Manifesto } from './Backdrop';
 import * as THREE from 'three';
 import { Laptop } from './Laptop';
 import { Avatar } from './Avatar';
@@ -93,47 +96,92 @@ function radialTexture(inner: string, outer: string) {
   return new THREE.CanvasTexture(c);
 }
 
-/** pedana luminosa sotto l'oggetto davanti, con anello-lampada sopra */
+/** profilo della pedana: base larga con smusso, gradino, piano superiore */
+function pedestalProfile() {
+  const p: [number, number][] = [
+    [0, 0],
+    [1.3, 0],
+    [1.32, 0.015],
+    [1.32, 0.07],
+    [1.29, 0.095],
+    [1.17, 0.1],
+    [1.16, 0.11],
+    [1.13, 0.115],
+    [1.13, pedH - 0.02],
+    [1.11, pedH],
+    [0, pedH],
+  ];
+  return new THREE.LatheGeometry(
+    p.map(([x, y]) => new THREE.Vector2(x, y)),
+    128,
+  );
+}
+
+/** cono di luce "volumetrico": più chiaro vicino alla lampada e al centro del fascio */
+const beamVert = /* glsl */ `
+varying vec3 vN; varying vec3 vV; varying float vY;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal);
+  vV = normalize(-mv.xyz);
+  vY = uv.y;
+  gl_Position = projectionMatrix * mv;
+}`;
+const beamFrag = /* glsl */ `
+varying vec3 vN; varying vec3 vV; varying float vY;
+uniform vec3 uColor; uniform float uOpacity;
+void main() {
+  float rim = pow(abs(dot(vN, vV)), 2.5);
+  float fall = pow(vY, 1.6);
+  gl_FragColor = vec4(uColor, rim * fall * uOpacity);
+}`;
+
+/** pedana luminosa sotto l'oggetto davanti, con lampada ad anello e fascio di luce */
 function Pedestal() {
   const group = useRef<THREE.Group>(null!);
   const lamp = useRef<THREE.Group>(null!);
   const size = useThree((s) => s.size);
   const color = useMemo(() => new THREE.Color(CHAPTERS[0].accent), []);
   const target = useMemo(() => new THREE.Color(), []);
+  const geo = useMemo(() => pedestalProfile(), []);
   const glowTex = useMemo(() => radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)'), []);
+  const shadowTex = useMemo(() => radialTexture('rgba(0,0,0,0.75)', 'rgba(0,0,0,0)'), []);
   const m = useMemo(
     () => ({
       body: new THREE.MeshPhysicalMaterial({
-        color: '#20242c',
-        roughness: 0.25,
-        metalness: 0.6,
+        color: '#14171d',
+        roughness: 0.3,
+        metalness: 0.85,
         clearcoat: 1,
-        clearcoatRoughness: 0.15,
+        clearcoatRoughness: 0.08,
         transparent: true,
       }),
-      ring: new THREE.MeshBasicMaterial({ color, toneMapped: false, transparent: true }),
+      strip: new THREE.MeshBasicMaterial({ color: new THREE.Color(), toneMapped: false, transparent: true }),
+      edge: new THREE.MeshBasicMaterial({ color: new THREE.Color(), toneMapped: false, transparent: true }),
       glow: new THREE.MeshBasicMaterial({
         map: glowTex,
-        color,
+        color: new THREE.Color(),
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-        toneMapped: false,
       }),
-      lamp: new THREE.MeshBasicMaterial({ color: '#eaf2ff', toneMapped: false, transparent: true }),
-      beam: new THREE.MeshBasicMaterial({
-        color: '#cfe0ff',
+      shadow: new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
+      housing: new THREE.MeshStandardMaterial({ color: '#1b1e24', metalness: 0.9, roughness: 0.35, transparent: true }),
+      tube: new THREE.MeshBasicMaterial({ color: new THREE.Color('#f4f8ff').multiplyScalar(6), toneMapped: false, transparent: true }),
+      beam: new THREE.ShaderMaterial({
+        vertexShader: beamVert,
+        fragmentShader: beamFrag,
+        uniforms: { uColor: { value: new THREE.Color('#dfe9ff') }, uOpacity: { value: 0.22 } },
         transparent: true,
-        opacity: 0.05,
-        blending: THREE.AdditiveBlending,
         depthWrite: false,
+        blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide,
       }),
     }),
-    [color, glowTex],
+    [glowTex, shadowTex],
   );
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const mobile = isMobile(size.width, size.height);
     const io = introOut();
     const a = Math.max(0, 1 - io * 1.8);
@@ -146,68 +194,113 @@ function Pedestal() {
     lamp.current.position.y = (mobile ? 2.5 : 2.9) / s;
     target.set(ACCENT[CHAPTERS[carSel()].id]);
     color.lerp(target, 1 - Math.exp(-dt * 4));
-    m.body.opacity = a;
-    m.ring.opacity = a;
-    m.glow.opacity = a * 0.9;
-    m.lamp.opacity = a;
-    m.beam.opacity = a * 0.05;
+    // valori oltre 1: il bloom li fa "brillare" come veri LED
+    const pulse = 1 + Math.sin(state.clock.elapsedTime * 2) * 0.06;
+    m.strip.color.copy(color).multiplyScalar(5 * pulse);
+    m.edge.color.copy(color).multiplyScalar(2.2);
+    m.glow.color.copy(color).multiplyScalar(0.22);
+    for (const k of ['body', 'strip', 'edge', 'housing', 'tube'] as const) m[k].opacity = a;
+    m.glow.opacity = a;
+    m.shadow.opacity = a;
+    m.beam.uniforms.uOpacity.value = 0.22 * a;
   });
 
   return (
     <group ref={group}>
-      <mesh position={[0, pedH / 2, 0]} material={m.body}>
-        <cylinderGeometry args={[1.05, 1.12, pedH, 64]} />
+      <mesh geometry={geo} material={m.body} />
+      {/* striscia LED nel gradino e filo luminoso sul bordo superiore */}
+      <mesh position={[0, 0.105, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.strip}>
+        <torusGeometry args={[1.165, 0.012, 10, 128]} />
       </mesh>
-      <mesh position={[0, pedH, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.ring}>
-        <torusGeometry args={[1.05, 0.028, 12, 96]} />
+      <mesh position={[0, pedH - 0.004, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.edge}>
+        <torusGeometry args={[1.105, 0.006, 8, 128]} />
       </mesh>
-      <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} material={m.glow}>
-        <planeGeometry args={[5, 5]} />
+      {/* ombra morbida dell'oggetto sul piano */}
+      <mesh position={[0, pedH + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} material={m.shadow}>
+        <circleGeometry args={[0.85, 48]} />
+      </mesh>
+      {/* luce colorata che si spande sul pavimento */}
+      <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} material={m.glow}>
+        <planeGeometry args={[6.5, 6.5]} />
       </mesh>
       <group ref={lamp}>
-        <mesh rotation={[Math.PI / 2 - 0.3, 0, 0]} material={m.lamp}>
-          <torusGeometry args={[0.75, 0.025, 12, 96]} />
+        <mesh rotation={[Math.PI / 2, 0, 0]} material={m.housing}>
+          <torusGeometry args={[0.78, 0.07, 16, 96]} />
         </mesh>
-        <mesh position={[0, -1.4, 0]} material={m.beam}>
-          <cylinderGeometry args={[0.75, 1.15, 2.8, 48, 1, true]} />
+        <mesh position={[0, -0.05, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.tube}>
+          <torusGeometry args={[0.78, 0.022, 10, 96]} />
+        </mesh>
+        <mesh position={[0, -1.45, 0]} material={m.beam}>
+          <cylinderGeometry args={[0.74, 1.2, 2.8, 64, 1, true]} />
         </mesh>
       </group>
     </group>
   );
 }
 
-/** pavimento lucido che riflette gli oggetti, sfumato ai bordi: giostra e finale */
+/** pavimento lucido (cemento levigato, texture CC0 di Poly Haven) sfumato ai bordi */
 function Floor() {
   const mesh = useRef<THREE.Mesh>(null!);
   const size = useThree((s) => s.size);
+  const mobile = isMobile(size.width, size.height);
   const alpha = useMemo(() => radialTexture('#fff', '#000'), []);
+  const [rough, nor] = useTexture([
+    `${import.meta.env.BASE_URL}tex/floor_rough.jpg`,
+    `${import.meta.env.BASE_URL}tex/floor_nor.jpg`,
+  ]);
+  useMemo(() => {
+    for (const t of [rough, nor]) {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(5, 5);
+      t.anisotropy = 8;
+    }
+  }, [rough, nor]);
+  const [shadows, setShadows] = useState(true);
   useFrame(() => {
-    const mobile = isMobile(size.width, size.height);
     const a = Math.max(1 - introOut() * 1.6, chapter('finale').enter);
-    mesh.current.visible = a > 0.01;
+    const vis = a > 0.01;
+    mesh.current.visible = vis;
     mesh.current.position.y = floorY(mobile);
     (mesh.current.material as THREE.Material).opacity = a;
+    if (vis !== shadows) setShadows(vis);
   });
   return (
-    <mesh ref={mesh} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, -2]}>
-      <planeGeometry args={[22, 22]} />
-      <MeshReflectorMaterial
-        blur={[400, 120]}
-        resolution={512}
-        mixBlur={1}
-        mixStrength={2.2}
-        mixContrast={1}
-        roughness={0.85}
-        depthScale={1}
-        minDepthThreshold={0.4}
-        maxDepthThreshold={1.4}
-        mirror={0.6}
-        color="#1a1e26"
-        metalness={0.5}
-        alphaMap={alpha}
-        transparent
-      />
-    </mesh>
+    <>
+      <mesh ref={mesh} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, -2]}>
+        <planeGeometry args={[24, 24]} />
+        <MeshReflectorMaterial
+          blur={[300, 80]}
+          resolution={mobile ? 512 : 1024}
+          mixBlur={0.9}
+          mixStrength={4}
+          mixContrast={1.1}
+          roughness={1}
+          roughnessMap={rough}
+          normalMap={nor}
+          normalScale={new THREE.Vector2(0.35, 0.35)}
+          depthScale={1.1}
+          minDepthThreshold={0.35}
+          maxDepthThreshold={1.3}
+          mirror={0.75}
+          color="#2a2f38"
+          metalness={0.6}
+          alphaMap={alpha}
+          transparent
+        />
+      </mesh>
+      {/* ombre di contatto: solo quando il pavimento si vede */}
+      {shadows && (
+        <ContactShadows
+          position={[0, floorY(mobile) + 0.004, -1.5]}
+          scale={14}
+          resolution={512}
+          far={3}
+          blur={2.4}
+          opacity={0.7}
+          color="#000000"
+        />
+      )}
+    </>
   );
 }
 
@@ -215,12 +308,14 @@ function Floor() {
 function Lights() {
   const warm = useRef<THREE.DirectionalLight>(null!);
   const cool = useRef<THREE.DirectionalLight>(null!);
+  const cool2 = useRef<THREE.DirectionalLight>(null!);
   const spot = useRef<THREE.SpotLight>(null!);
   const size = useThree((s) => s.size);
   useFrame(() => {
     const h = S.heat;
     warm.current.intensity = 2.4 * h;
     cool.current.intensity = 2.6 * (1 - h);
+    cool2.current.intensity = 1.6 * (1 - h);
     const mobile = isMobile(size.width, size.height);
     spot.current.intensity = 40 * Math.max(0, 1 - introOut() * 1.8);
     spot.current.position.set(0, floorY(mobile) + 4, 0.6);
@@ -233,6 +328,7 @@ function Lights() {
       <directionalLight position={[-4, 6, 5]} intensity={1.4} />
       <directionalLight ref={warm} position={[5, 1.5, -3]} intensity={0} color="#ffb98a" />
       <directionalLight ref={cool} position={[-5, 3, -4]} intensity={2.6} color="#9fc3ff" />
+      <directionalLight ref={cool2} position={[5, 4, -3]} intensity={1.6} color="#cfe0ff" />
       <spotLight ref={spot} angle={0.42} penumbra={0.8} decay={1.5} distance={12} color="#eef4ff" />
     </>
   );
@@ -241,6 +337,8 @@ function Lights() {
 export function Scene() {
   return (
     <>
+      <Backdrop />
+      <Manifesto />
       <CameraRig />
       <CarouselDirector />
       <Lights />
@@ -258,6 +356,21 @@ export function Scene() {
       {GHOSTS.map((g) => (
         <Ghost key={g.id} {...g} accent={ACCENT[g.id]} />
       ))}
+      <Post />
     </>
+  );
+}
+
+/** "pellicola": bagliore sulle luci forti, vignettatura, grana, tone mapping che non altera i colori */
+function Post() {
+  const size = useThree((s) => s.size);
+  const mobile = isMobile(size.width, size.height);
+  return (
+    <EffectComposer multisampling={mobile ? 0 : 4}>
+      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.9} radius={0.75} />
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+      <Vignette offset={0.28} darkness={0.62} />
+      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.35} />
+    </EffectComposer>
   );
 }

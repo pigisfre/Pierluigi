@@ -49,7 +49,7 @@ export function carStep(d: number) {
 }
 
 export const floorY = (mobile: boolean) => (mobile ? -1.75 : -0.95);
-export const pedH = 0.24;
+export const pedH = 0.28;
 
 /* ---------------- pose ---------------- */
 

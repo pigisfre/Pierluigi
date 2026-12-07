@@ -250,9 +250,14 @@ con lo scroll → scritta gigante dietro l'oggetto). Le versioni v1 e v2 restano
 - ✅ Laptop 3D: arriva girando, si mostra chiuso con il monogramma PS, si apre;
   lo schermo cambia con lo scroll (avvio → Kiosk → piattaforma enterprise → codice).
   Clic: nella fila porta alla sezione, da protagonista apre il pannello dei progetti.
-- ✅ Avatar (generato da Pierluigi con il prompt concordato, scontornato con `v3/tools/cutout.py`
-  → `v3/public/img/avatar.webp`): nella fila e protagonista de "La persona", con fluttuazione,
-  leggere inclinazioni e parallasse col mouse (è una sagoma 2D: niente giri completi).
+- ✅ **Personaggio 3D** (`v3/src/scene/Character.tsx`, al posto dell'immagine scontornata, che a
+  Pierluigi non piaceva): figura originale costruita in codice, proporzioni da giocattolo, ricci,
+  viso dipinto su texture (occhi chiari, sopracciglia folte, barba corta, sorriso), felpa nera,
+  cargo, sneakers e cordino arancioni, badge senza scritte. Respira e gira la testa verso il mouse.
+- ✅ **Studio più realistico:** sfondo e fumo in shader dentro la scena, scritta del manifesto in 3D
+  nella nebbia, pedana a gradini con LED, lampada ad anello con fascio volumetrico, pavimento
+  in cemento lucido (texture CC0 Poly Haven in `v3/public/tex/`), ombre di contatto, post-processing
+  (bloom, vignettatura, grana, tone mapping neutro).
 - ⏳ Contatti, Fuori schermo, Curriculum, Memory: segnaposto traslucidi con la forma finale.
 - ⏳ Pannelli delle altre sezioni: per ora rimandano alla versione classica.
 - ⏳ Inglese (deciso IT+EN in fase 0) da aggiungere.

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, type CSSProperties } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { CHAPTERS, type Chapter } from './content';
 import { Scene } from './scene/Scene';
@@ -74,23 +74,13 @@ export default function App() {
 
   return (
     <>
-      <div className="backdrop" aria-hidden="true">
-        <div className="backdrop-warm" />
-        <div className="smoke" />
-        {CHAPTERS.map((c) => (
-          <p
-            key={c.id}
-            className="manifesto"
-            data-manifesto={c.id}
-            style={{ '--len': c.manifesto.length } as CSSProperties}
-          >
-            {c.manifesto}
-          </p>
-        ))}
-      </div>
-
       <div className="stage">
-        <Canvas dpr={[1, 2]} camera={{ fov: 35, position: [0, 0.35, 8] }} gl={{ antialias: true, alpha: true }} style={{ touchAction: 'pan-y' }}>
+        <Canvas
+          dpr={[1, 1.75]}
+          camera={{ fov: 35, position: [0, 0.35, 8] }}
+          gl={{ antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' }}
+          style={{ touchAction: 'pan-y' }}
+        >
           <Suspense fallback={null}>
             <Scene />
           </Suspense>

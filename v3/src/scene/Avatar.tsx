@@ -1,43 +1,33 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { goTo } from '../scroll';
+import { Character } from './Character';
 import { applyPose, CAR, carTo, isMobile, newPose, objectPose, type ObjCfg } from './poses';
 
-// Avatar de "La persona": immagine stile videogioco già scontornata (tools/cutout.py).
-// È una sagoma 2D: niente giri completi, solo leggere inclinazioni, fluttuazione
-// e parallasse con il mouse, così resta credibile.
+// "La persona": personaggio 3D costruito in codice (Character.tsx).
+// Essendo un vero 3D può girare sulla giostra come gli altri oggetti.
 
-const SRC = `${import.meta.env.BASE_URL}img/avatar.webp`;
-const ASPECT = 480 / 1400;
 const SLOT = 0;
-// l'altezza è la scala: il piano è alto 1
+// la scala è l'altezza: il personaggio è alto 1 con l'origine al centro
 const CFG: ObjCfg = {
-  car: 2.1,
-  hero: 5.0,
-  heroM: 3.6,
-  mani: 3.4,
-  fin: 1.6,
-  yaw: [0.25, -0.2, 0.12],
-  pitch: 0,
-  roll: -0.05,
-  flat: true,
+  car: 2.0,
+  hero: 4.6,
+  heroM: 3.3,
+  mani: 3.1,
+  fin: 1.5,
+  yaw: [0.35, -0.3, 0.15],
+  pitch: 0.04,
+  roll: -0.06,
   base: 0.5,
-  heroOff: [0.2, -0.5, 0],
+  heroOff: [0.25, -0.35, 0],
 };
 
 export function Avatar() {
   const group = useRef<THREE.Group>(null!);
-  const tex = useTexture(SRC);
   const size = useThree((s) => s.size);
   const st = useRef({ hover: false });
   const pose = useMemo(() => newPose(), []);
-
-  useMemo(() => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-  }, [tex]);
 
   useFrame((state, dt) => {
     const mobile = isMobile(size.width, size.height);
@@ -69,10 +59,7 @@ export function Avatar() {
         document.body.style.cursor = '';
       }}
     >
-      <mesh>
-        <planeGeometry args={[ASPECT, 1]} />
-        <meshBasicMaterial map={tex} transparent alphaTest={0.02} toneMapped={false} side={THREE.DoubleSide} />
-      </mesh>
+      <Character />
     </group>
   );
 }

@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { Laptop } from './Laptop';
+import { Avatar } from './Avatar';
 import { Ghost, type GhostKind } from './Ghost';
 import type { ChapterId } from '../content';
 import { ORDER } from '../content';
@@ -10,7 +11,6 @@ import { chapter, introOut } from '../scroll';
 import { isMobile, lineupSlot, smooth } from './poses';
 
 const GHOSTS: { id: ChapterId; slot: number; kind: GhostKind }[] = [
-  { id: 'persona', slot: 0, kind: 'figure' },
   { id: 'contatti', slot: 2, kind: 'card' },
   { id: 'fuori-schermo', slot: 3, kind: 'vinyl' },
   { id: 'curriculum', slot: 4, kind: 'sheet' },
@@ -73,6 +73,7 @@ export function Scene() {
         <Lightformer form="rect" intensity={3} position={[6, 1, -1]} scale={[2, 6, 1]} color="#a9c8ff" target={[0, 0, 0]} />
         <Lightformer form="ring" intensity={1.5} position={[0, 6, 0]} scale={4} color="#ffe3cf" target={[0, 0, 0]} />
       </Environment>
+      <Avatar />
       <Laptop />
       {GHOSTS.map((g) => (
         <Ghost key={g.id} {...g} />

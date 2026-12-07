@@ -28,7 +28,6 @@ export const CHAPTERS: Chapter[] = [
     n: '01',
     label: 'La persona',
     legacy: 'profilo',
-    pending: 'Avatar in arrivo',
     steps: [
       {
         kicker: '01 / La persona',

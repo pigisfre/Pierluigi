@@ -9,13 +9,11 @@ import { heroPos, isMobile, lerp, lineupSlot, reducedMotion, smooth } from './po
 // Segnaposto traslucidi per gli oggetti non ancora realizzati.
 // Hanno già la forma dell'oggetto finale e lo stesso comportamento del laptop.
 
-export type GhostKind = 'figure' | 'card' | 'vinyl' | 'sheet' | 'cards';
+export type GhostKind = 'card' | 'vinyl' | 'sheet' | 'cards';
 
 function Shape({ kind, mat }: { kind: GhostKind; mat: THREE.Material }) {
   const geo = useMemo(() => {
     switch (kind) {
-      case 'card':
-        return [new RoundedBoxGeometry(1.7, 1.05, 0.05, 3, 0.04)];
       case 'sheet':
         return [new RoundedBoxGeometry(1.25, 1.7, 0.03, 3, 0.012)];
       case 'cards':
@@ -23,17 +21,10 @@ function Shape({ kind, mat }: { kind: GhostKind; mat: THREE.Material }) {
       case 'vinyl':
         return [new THREE.CylinderGeometry(0.85, 0.85, 0.04, 64), new THREE.CylinderGeometry(0.3, 0.3, 0.05, 48)];
       default:
-        return [new THREE.CapsuleGeometry(0.42, 0.75, 8, 24), new THREE.SphereGeometry(0.3, 32, 16)];
+        return [new RoundedBoxGeometry(1.7, 1.05, 0.05, 3, 0.04)];
     }
   }, [kind]);
 
-  if (kind === 'figure')
-    return (
-      <group position={[0, -0.25, 0]}>
-        <mesh geometry={geo[0]} material={mat} />
-        <mesh geometry={geo[1]} material={mat} position={[0, 0.98, 0]} />
-      </group>
-    );
   if (kind === 'vinyl')
     return (
       <group rotation={[Math.PI / 2, 0, 0]}>

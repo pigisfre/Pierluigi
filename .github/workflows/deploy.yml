@@ -23,8 +23,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: app/package-lock.json
-      - name: Assembla v1 + museo (v2)
+          cache-dependency-path: |
+            app/package-lock.json
+            v3/package-lock.json
+      - name: Assembla v1 + museo (v2) + v3
         run: ./scripts/build-site.sh
       - uses: actions/upload-pages-artifact@v3
         with:

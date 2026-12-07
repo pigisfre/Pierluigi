@@ -205,3 +205,36 @@ Esposizione tarata **sui numeri** confrontando la luminosità con il render di B
 - camion, totem e sbarra sono volumi semplici → modelli dettagliati e animati in fase 5;
 - riflessi planari veri sul pavimento (oggi il riflesso viene dall'HDR, non dagli oggetti vicini);
 - sui telefoni: verificare prestazioni reali (riflessi e post-processing sono già disattivati sui dispositivi touch).
+
+---
+
+## 9. V3 — "un oggetto per sezione" (dal 07/12/2026)
+
+Nuova direzione proposta da Pierluigi, ispirata a un video TikTok di un sito per una bibita
+(lattine in fila → una lattina protagonista su sfondo "tramonto" → testi brevi che cambiano
+con lo scroll → scritta gigante dietro l'oggetto). Le versioni v1 e v2 restano intatte.
+
+- **Codice:** `v3/` (Vite + React + three.js / R3F). Anteprima su `/Pierluigi/v3/`.
+- **Struttura:** le stesse sezioni del sito attuale, ognuna è **un oggetto**:
+  01 La persona → avatar stile videogioco (con badge al collo, senza loghi) ·
+  02 Progetti → **laptop** ✅ · 03 Contatti → biglietto da visita ·
+  04 Fuori schermo → vinile, manga, manubrio, ciak · 05 Curriculum → foglio del CV ·
+  06 Memory → carte. In apertura tutti gli oggetti in fila, già cliccabili.
+- **Stile:** "videogioco" (forme morbide, colori pieni, luce di contorno); atmosfera come nel
+  video: scuro → tramonto arancione quando un oggetto è protagonista.
+- **Avatar:** Higgsfield da questa sessione non genera con il piano gratuito (ogni modello
+  richiede un piano a pagamento; nessun credito speso). Pierluigi lo genera gratis con
+  Gemini/ChatGPT con il prompt concordato; lo scontorno lo facciamo noi.
+  Decisione: l'avatar stilizzato è ammesso (eccezione alla regola "niente foto");
+  le foto originali non si pubblicano.
+- **Gli altri oggetti** si fanno in 3D in codice (gratis), così ruotano davvero con lo scroll.
+- **Regole invariate:** mai i clienti; niente numeri/risultati, livello di inglese, voto.
+
+**Stato:**
+- ✅ Struttura, scroll a capitoli, sfondo che si scalda, scritta gigante, fila iniziale.
+- ✅ Laptop 3D: arriva girando, si mostra chiuso con il monogramma PS, si apre;
+  lo schermo cambia con lo scroll (avvio → Kiosk → piattaforma enterprise → codice).
+  Clic: nella fila porta alla sezione, da protagonista apre il pannello dei progetti.
+- ⏳ Gli altri oggetti sono segnaposto traslucidi con la forma finale.
+- ⏳ Pannelli delle altre sezioni: per ora rimandano alla versione classica.
+- ⏳ Inglese (deciso IT+EN in fase 0) da aggiungere.

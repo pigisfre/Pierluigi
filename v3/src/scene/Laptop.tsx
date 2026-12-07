@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { chapter, goTo, introOut } from '../scroll';
+import { goTo } from '../scroll';
 import { makeEmblem, makeScreens, SCREEN_ORDER, type ScreenKind } from './screens';
-import { clamp01, heroPos, isMobile, keyAt, lerp, lineupSlot, reducedMotion, smooth } from './poses';
+import { applyPose, carTo, CAR, isMobile, lerp, newPose, objectPose, reducedMotion, smooth, type ObjCfg } from './poses';
 
 // Laptop dei Progetti. Stile "videogioco": forme morbide e smussate, colori pieni,
 // luce di contorno. Si muove con lo scroll: nella fila iniziale → protagonista → esce.
@@ -19,11 +19,22 @@ const HINGE_Z = -D / 2 + 0.05;
 const OPEN = -0.3;
 const CLOSED = Math.PI / 2 - 0.015;
 
-// pose per passo: 0 chiuso (si vede il monogramma), 1 Kiosk, 2 Enterprise, 3 stack
-const YAW = [-0.55, -0.42, -0.18, -0.6];
-const PITCH = [0.95, 0.2, 0.16, 0.26];
+const SLOT = 1; // posizione nella giostra (dopo "La persona")
 
-const SLOT = 1; // posizione nella fila (dopo "La persona")
+// passi: 0 chiuso (si vede il monogramma), 1 Kiosk, 2 Enterprise, 3 stack, poi manifesto
+const CFG: ObjCfg = {
+  car: 0.5,
+  hero: 1.36,
+  heroM: 0.92,
+  mani: 0.95,
+  fin: 0.42,
+  yaw: [-0.95, -0.5, -0.22, 0.45],
+  byStep: true,
+  pitch: 0.28,
+  roll: -0.2,
+  base: T / 2,
+  heroOff: [0, -0.7, 0],
+};
 
 const COLORS = {
   body: '#4b5468',
@@ -40,11 +51,8 @@ export function Laptop() {
   const size = useThree((s) => s.size);
   const screens = useMemo(() => makeScreens(), []);
   const emblem = useMemo(() => makeEmblem(), []);
-  const st = useRef({ kind: 'boot' as ScreenKind, flash: 0, hover: false, hero: false });
-  const v = useMemo(
-    () => ({ slot: new THREE.Vector3(), hero: new THREE.Vector3(), start: new THREE.Vector3(), pos: new THREE.Vector3() }),
-    [],
-  );
+  const st = useRef({ kind: 'boot' as ScreenKind, flash: 0, hover: false });
+  const pose = useMemo(() => newPose(), []);
 
   const geo = useMemo(() => {
     const base = new RoundedBoxGeometry(W, T, D, 4, 0.065);
@@ -118,57 +126,26 @@ export function Laptop() {
   }, [keys]);
 
   useFrame((state, dt) => {
-    const g = group.current;
     const mobile = isMobile(size.width, size.height);
     const t = state.clock.elapsedTime;
-    const c = chapter('progetti');
-    const io = introOut();
-    lineupSlot(SLOT, mobile, v.slot);
-    heroPos(mobile, v.hero);
+    objectPose(SLOT, 'progetti', mobile, t, state.pointer, CFG, pose);
 
-    let yaw: number;
-    let pitch: number;
-    let scale: number;
-    let lidA: number;
-    let visible: boolean;
-
-    if (c.enter > 0) {
-      const e = smooth(c.enter);
-      v.start.set(mobile ? 0 : 3.6, -4.2, 0);
-      v.pos.lerpVectors(v.start, v.hero, e);
-      // mentre arriva fa un mezzo giro e si chiude, poi si apre al passo "Kiosk"
-      yaw = keyAt(c.p, c.n, YAW) + (1 - e) * 2.4;
-      pitch = keyAt(c.p, c.n, PITCH);
-      scale = mobile ? 0.74 : 1;
-      lidA = c.p <= 0 ? lerp(OPEN, CLOSED, e) : lerp(CLOSED, OPEN, smooth((c.p - 0.14) / 0.16));
-      const l = smooth(c.leave);
-      v.pos.y += l * 4.8;
-      yaw += l * 1.4;
-      scale *= 1 - 0.25 * l;
-      visible = c.leave < 1;
-      st.current.hero = c.enter > 0.6 && c.leave < 0.4;
-    } else {
-      v.pos.copy(v.slot);
-      v.pos.y -= smooth(io) * 3.6;
-      yaw = -0.55 + Math.sin(t * 0.6) * 0.3;
-      pitch = 0.3;
-      scale = 0.32 * (st.current.hover ? 1.12 : 1);
-      lidA = OPEN;
-      visible = io < 1;
-      st.current.hero = false;
+    // coperchio: chiuso mentre arriva e al passo 0, si apre al passo "Kiosk"
+    let closed = 0;
+    if (pose.mode === 'hero') {
+      closed = pose.ps < 0.8 ? pose.e : 1 - smooth((pose.ps - 0.8) / 0.5);
     }
-    v.pos.y += Math.sin(t * 1.3) * 0.04;
-
+    if (pose.mode === 'hero' || pose.mode === 'car') {
+      // da chiuso si inclina verso di noi per mostrare il monogramma
+      pose.pitch += closed * 0.7;
+    }
+    if (st.current.hover && pose.mode !== 'hero') pose.scale *= 1.08;
+    applyPose(group.current, pose, dt);
     const k = reducedMotion() ? 1 : 1 - Math.exp(-dt * 7);
-    g.visible = visible;
-    g.position.lerp(v.pos, k);
-    g.rotation.y = lerp(g.rotation.y, yaw, k);
-    g.rotation.x = lerp(g.rotation.x, pitch, k);
-    g.scale.setScalar(lerp(g.scale.x, scale, k));
-    lid.current.rotation.x = lerp(lid.current.rotation.x, lidA, k);
+    lid.current.rotation.x = lerp(lid.current.rotation.x, lerp(OPEN, CLOSED, closed), k);
 
     // schermo: cambia schermata a ogni passo, con un breve lampo
-    const kind = SCREEN_ORDER[Math.min(SCREEN_ORDER.length - 1, c.step)];
+    const kind = pose.mode === 'hero' ? SCREEN_ORDER[Math.min(SCREEN_ORDER.length - 1, pose.step)] : 'boot';
     if (kind !== st.current.kind) {
       st.current.kind = kind;
       st.current.flash = 1;
@@ -176,22 +153,25 @@ export function Laptop() {
       screenMat.current.needsUpdate = true;
     }
     st.current.flash = Math.max(0, st.current.flash - dt * 3.5);
-    screenMat.current.color.setScalar(1 - 0.75 * st.current.flash * clamp01(1));
+    screenMat.current.color.setScalar(1 - 0.75 * st.current.flash);
   });
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (!group.current.visible) return;
-    if (st.current.hero) window.dispatchEvent(new Event('open-projects'));
+    if (pose.mode === 'hero' && pose.e > 0.6) window.dispatchEvent(new Event('open-projects'));
+    else if (pose.mode === 'car' && pose.front < 0.9) carTo(SLOT);
     else goTo('progetti');
   };
   const onOver = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     st.current.hover = true;
+    CAR.hover = true;
     document.body.style.cursor = 'pointer';
   };
   const onOut = () => {
     st.current.hover = false;
+    CAR.hover = false;
     document.body.style.cursor = '';
   };
 

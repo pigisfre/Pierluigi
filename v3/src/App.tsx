@@ -1,8 +1,9 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, type CSSProperties } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { CHAPTERS, type Chapter } from './content';
 import { Scene } from './scene/Scene';
 import { goTo, initScroll } from './scroll';
+import { carStep, carTo } from './scene/poses';
 import { ProjectsDialog } from './ProjectsDialog';
 
 function ChapterSection({ c }: { c: Chapter }) {
@@ -11,9 +12,9 @@ function ChapterSection({ c }: { c: Chapter }) {
       id={c.id}
       className="chapter"
       data-chapter={c.id}
-      data-steps={c.steps.length}
+      data-steps={c.steps.length + 1 /* + il passo "manifesto" */}
       data-step="0"
-      style={{ height: `${c.steps.length * 100 + 60}vh` }}
+      style={{ height: `${(c.steps.length + 1) * 100 + 40}vh` }}
       aria-labelledby={`${c.id}-t0`}
     >
       <div className="pin">
@@ -75,8 +76,14 @@ export default function App() {
     <>
       <div className="backdrop" aria-hidden="true">
         <div className="backdrop-warm" />
-        {CHAPTERS.filter((c) => c.manifesto).map((c) => (
-          <p key={c.id} className="manifesto" data-manifesto={c.id}>
+        <div className="smoke" />
+        {CHAPTERS.map((c) => (
+          <p
+            key={c.id}
+            className="manifesto"
+            data-manifesto={c.id}
+            style={{ '--len': c.manifesto.length } as CSSProperties}
+          >
             {c.manifesto}
           </p>
         ))}
@@ -90,12 +97,22 @@ export default function App() {
         </Canvas>
       </div>
 
-      <div className="lineup" aria-label="Oggetti">
-        {CHAPTERS.map((c, i) => (
-          <button key={c.id} type="button" className="lineup-label" data-lineup={i} onClick={() => goTo(c.id)}>
-            {c.n} {c.label}
-          </button>
-        ))}
+      {/* nome dell'oggetto sulla pedana + frecce per far girare la giostra */}
+      <div className="picker" aria-label="Scegli un oggetto">
+        <button type="button" className="pick-arrow" aria-label="Oggetto precedente" onClick={() => carStep(-1)}>
+          <span aria-hidden="true">←</span>
+        </button>
+        <button
+          type="button"
+          className="pick-name"
+          data-car-name
+          onClick={(e) => goTo((e.currentTarget.dataset.id as string) || CHAPTERS[0].id)}
+        >
+          {CHAPTERS[0].n} {CHAPTERS[0].label}
+        </button>
+        <button type="button" className="pick-arrow" aria-label="Oggetto successivo" onClick={() => carStep(1)}>
+          <span aria-hidden="true">→</span>
+        </button>
       </div>
 
       <header className="topbar">
@@ -111,6 +128,7 @@ export default function App() {
                   href={`#${c.id}`}
                   onClick={(e) => {
                     e.preventDefault();
+                    carTo(CHAPTERS.indexOf(c));
                     goTo(c.id);
                   }}
                 >
@@ -133,7 +151,7 @@ export default function App() {
             <br />
             <em>il codice.</em>
           </h1>
-          <p>Ogni oggetto racconta una parte di me. Scorri per esplorarli, oppure scegline uno.</p>
+          <p>Sei oggetti, sei parti di me. Scorri per esplorarli, oppure scegline uno dalla pedana.</p>
           <span className="scroll-cue" aria-hidden="true">
             Scorri
           </span>
@@ -142,6 +160,28 @@ export default function App() {
         {CHAPTERS.map((c) => (
           <ChapterSection key={c.id} c={c} />
         ))}
+
+        <section id="finale" className="chapter finale" data-chapter="finale" data-steps="1" data-step="0" aria-labelledby="finale-t">
+          <div className="pin">
+            <div className="finale-copy">
+              <span className="label">Fine del giro</span>
+              <h2 id="finale-t">
+                Una persona,
+                <br />
+                <em>più prospettive.</em>
+              </h2>
+              <p>Tocca un oggetto per tornarci, oppure scrivimi.</p>
+              <div className="finale-cta">
+                <a className="cta" href="mailto:pigisfre@gmail.com">
+                  Scrivimi <span aria-hidden="true">↗</span>
+                </a>
+                <a className="cta cta-ghost" href="../">
+                  Versione classica
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <footer className="foot">
           <span>Pierluigi Sfregola © 2026</span>

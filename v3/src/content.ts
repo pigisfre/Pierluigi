@@ -18,7 +18,10 @@ export type Chapter = {
   legacy: string;
   /** l'oggetto 3D definitivo non è ancora pronto */
   pending?: string;
-  manifesto?: string;
+  /** scritta gigante dietro l'oggetto, nell'ultimo passo del capitolo */
+  manifesto: string;
+  /** colore della pedana nella giostra iniziale */
+  accent: string;
   steps: Step[];
 };
 
@@ -28,6 +31,8 @@ export const CHAPTERS: Chapter[] = [
     n: '01',
     label: 'La persona',
     legacy: 'profilo',
+    manifesto: 'FULL STACK',
+    accent: '#ff7a3d',
     steps: [
       {
         kicker: '01 / La persona',
@@ -53,6 +58,7 @@ export const CHAPTERS: Chapter[] = [
     label: 'Progetti',
     legacy: 'lavoro',
     manifesto: 'OLTRE IL CODICE',
+    accent: '#3fd0ff',
     steps: [
       {
         kicker: '02 / Progetti',
@@ -83,6 +89,8 @@ export const CHAPTERS: Chapter[] = [
     n: '03',
     label: 'Contatti',
     legacy: 'contatti',
+    manifesto: 'PARLIAMONE',
+    accent: '#3ddc97',
     pending: 'Biglietto da visita in arrivo',
     steps: [
       {
@@ -97,6 +105,8 @@ export const CHAPTERS: Chapter[] = [
     n: '04',
     label: 'Fuori schermo',
     legacy: 'fuori-schermo',
+    manifesto: 'VOLUME SU',
+    accent: '#ff4fa3',
     pending: 'Oggetti degli hobby in arrivo',
     steps: [
       {
@@ -112,6 +122,8 @@ export const CHAPTERS: Chapter[] = [
     n: '05',
     label: 'Curriculum',
     legacy: 'curriculum',
+    manifesto: 'IN CHIARO',
+    accent: '#ffc247',
     pending: 'Foglio del CV in arrivo',
     steps: [
       {
@@ -126,6 +138,8 @@ export const CHAPTERS: Chapter[] = [
     n: '06',
     label: 'Memory',
     legacy: 'memory',
+    manifesto: 'TROVA IL MATCH',
+    accent: '#9b7bff',
     pending: 'Carte in arrivo',
     steps: [
       {

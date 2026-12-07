@@ -2,9 +2,11 @@ import { useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { chapter, goTo, introOut } from '../scroll';
+import { goTo } from '../scroll';
 import type { ChapterId } from '../content';
-import { heroPos, isMobile, lerp, lineupSlot, reducedMotion, smooth } from './poses';
+import { applyPose, CAR, carTo, isMobile, newPose, objectPose, type ObjCfg } from './poses';
+
+const BASE: Record<GhostKind, number> = { card: 0.53, vinyl: 0.86, sheet: 0.86, cards: 0.62 };
 
 // Segnaposto traslucidi per gli oggetti non ancora realizzati.
 // Hanno già la forma dell'oggetto finale e lo stesso comportamento del laptop.
@@ -42,11 +44,25 @@ function Shape({ kind, mat }: { kind: GhostKind; mat: THREE.Material }) {
   return <mesh geometry={geo[0]} material={mat} />;
 }
 
-export function Ghost({ id, slot, kind }: { id: ChapterId; slot: number; kind: GhostKind }) {
+export function Ghost({ id, slot, kind, accent }: { id: ChapterId; slot: number; kind: GhostKind; accent: string }) {
   const group = useRef<THREE.Group>(null!);
   const size = useThree((s) => s.size);
   const st = useRef({ hover: false });
-  const v = useMemo(() => ({ pos: new THREE.Vector3(), hero: new THREE.Vector3(), start: new THREE.Vector3() }), []);
+  const pose = useMemo(() => newPose(), []);
+  const cfg = useMemo<ObjCfg>(
+    () => ({
+      car: 0.85,
+      hero: 1.6,
+      heroM: 1.0,
+      mani: 1.1,
+      fin: 0.55,
+      yaw: [-0.7, 0.7],
+      pitch: 0.15,
+      roll: -0.15,
+      base: BASE[kind],
+    }),
+    [kind],
+  );
   const mat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
@@ -56,51 +72,26 @@ export function Ghost({ id, slot, kind }: { id: ChapterId; slot: number; kind: G
         transmission: 0,
         transparent: true,
         opacity: 0.34,
-        emissive: '#ff8a4c',
-        emissiveIntensity: 0.06,
+        emissive: accent,
+        emissiveIntensity: 0.18,
         depthWrite: false,
       }),
-    [],
+    [accent],
   );
 
   useFrame((state, dt) => {
-    const g = group.current;
     const mobile = isMobile(size.width, size.height);
-    const t = state.clock.elapsedTime;
-    const c = chapter(id);
-    const io = introOut();
-    let scale: number;
-    let yaw: number;
-    let visible: boolean;
-    if (c.enter > 0) {
-      const e = smooth(c.enter);
-      heroPos(mobile, v.hero);
-      v.start.set(mobile ? 0 : 3.6, -4.2, 0);
-      v.pos.lerpVectors(v.start, v.hero, e);
-      const l = smooth(c.leave);
-      v.pos.y += l * 4.8;
-      scale = (mobile ? 0.95 : 1.35) * (1 - 0.25 * l);
-      yaw = t * 0.45 + (1 - e) * 2.4;
-      visible = c.leave < 1;
-    } else {
-      lineupSlot(slot, mobile, v.pos);
-      v.pos.y -= smooth(io) * 3.6;
-      scale = 0.52 * (st.current.hover ? 1.12 : 1);
-      yaw = Math.sin(t * 0.6 + slot) * 0.35;
-      visible = io < 1;
-    }
-    v.pos.y += Math.sin(t * 1.3 + slot * 0.7) * 0.05;
-    const k = reducedMotion() ? 1 : 1 - Math.exp(-dt * 7);
-    g.visible = visible;
-    g.position.lerp(v.pos, k);
-    g.rotation.y = lerp(g.rotation.y, yaw, k);
-    g.scale.setScalar(lerp(g.scale.x, scale, k));
-    mat.opacity = st.current.hover ? 0.5 : 0.34;
+    objectPose(slot, id, mobile, state.clock.elapsedTime, state.pointer, cfg, pose);
+    if (st.current.hover && pose.mode !== 'hero') pose.scale *= 1.08;
+    applyPose(group.current, pose, dt);
+    mat.opacity = st.current.hover ? 0.55 : 0.4;
   });
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (group.current.visible) goTo(id);
+    if (!group.current.visible || pose.mode === 'hero') return;
+    if (pose.mode === 'car' && pose.front < 0.9) carTo(slot);
+    else goTo(id);
   };
 
   return (
@@ -110,10 +101,12 @@ export function Ghost({ id, slot, kind }: { id: ChapterId; slot: number; kind: G
       onPointerOver={(e) => {
         e.stopPropagation();
         st.current.hover = true;
+        CAR.hover = true;
         document.body.style.cursor = 'pointer';
       }}
       onPointerOut={() => {
         st.current.hover = false;
+        CAR.hover = false;
         document.body.style.cursor = '';
       }}
     >

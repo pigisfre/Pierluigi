@@ -231,7 +231,22 @@ con lo scroll → scritta gigante dietro l'oggetto). Le versioni v1 e v2 restano
 - **Regole invariate:** mai i clienti; niente numeri/risultati, livello di inglese, voto.
 
 **Stato:**
-- ✅ Struttura, scroll a capitoli, sfondo che si scalda, scritta gigante, fila iniziale.
+- ✅ Struttura, scroll a capitoli, sfondo che si scalda, scritta gigante.
+- ✅ **Regia del video** (rifatta dopo il feedback "non hai creato l'effetto del video"),
+  tutta in `v3/src/scene/poses.ts`:
+  1. apertura a **giostra**: gli oggetti girano su un anello, quello davanti sta su una
+     **pedana luminosa** (colore per sezione) con anello-lampada sopra, **pavimento lucido**
+     che riflette, luce fredda da studio; gira da sola, frecce e nome sotto la pedana;
+  2. scorrendo, l'oggetto davanti **si alza dalla pedana**, gli altri volano via, lo sfondo
+     diventa tramonto;
+  3. da protagonista è **enorme, inclinato in diagonale, tagliato dai bordi**, ruota a ogni
+     passo; testi compatti a sinistra;
+  4. ultimo passo di ogni capitolo = **manifesto**: oggetto dritto al centro, scritta gigante
+     dietro (FULL STACK, OLTRE IL CODICE, …) e fumo;
+  5. esce di lato, il prossimo arriva dal fondo; **finale** con tutti in fila diagonale sul
+     pavimento lucido ("Una persona, più prospettive.").
+  Limite onesto: il video è un filmato pre-renderizzato fotorealistico; qui è 3D in tempo
+  reale, stessa coreografia ma resa meno "cinematografica".
 - ✅ Laptop 3D: arriva girando, si mostra chiuso con il monogramma PS, si apre;
   lo schermo cambia con lo scroll (avvio → Kiosk → piattaforma enterprise → codice).
   Clic: nella fila porta alla sezione, da protagonista apre il pannello dei progetti.

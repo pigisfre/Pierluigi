@@ -3,7 +3,7 @@
 import { SECTIONS, EMAIL } from '../content';
 import { G } from './state';
 import { drawSprite, CARD_COLORS, CARD_NAMES } from './sprites';
-import { MINI, KIOSK, GOAL, LAYERS, done, now, kioskCursor, deployMarker, stackMove } from './minigames';
+import { MINI, KIOSK, GOAL, LAYERS, MISSION_INFO, done, now, started, kioskCursor, deployMarker, stackMove } from './minigames';
 
 export const W = 320;
 export const H = 240;
@@ -66,11 +66,11 @@ function wrap(c: C, s: string, max: number, size = 10): string[] {
 
 const blink = (t: number, hz = 1.6) => Math.floor(t * hz * 2) % 2 === 0;
 
-function frame(c: C, accent: string, t: number) {
+function frame(c: C, accent: string, t: number, title?: string) {
   const s = SECTIONS[G.section];
   c.fillStyle = accent;
   c.fillRect(0, 0, W, 18);
-  text(c, s.game.toUpperCase(), 8, 4, 10, BG, 'left', 700);
+  text(c, (title ?? s.game).toUpperCase(), 8, 4, 10, BG, 'left', 700);
   if (blink(t, 0.8)) text(c, 'G1', W - 8, 4, 10, BG, 'right', 700);
   const n = s.pages.length;
   if (n > 1)
@@ -256,10 +256,25 @@ function feedback(c: C, f: { at: number; ok: boolean }) {
 }
 
 function missionDone(c: C, accent: string) {
-  c.fillStyle = 'rgba(5,4,11,.82)';
-  c.fillRect(0, 96, W, 52);
-  glowText(c, 'MISSIONE COMPIUTA!', W / 2, 106, 16, accent);
-  text(c, 'A: GIOCA ANCORA', W / 2, 130, 9, INK, 'center', 700);
+  const last = G.page === 3;
+  c.fillStyle = 'rgba(5,4,11,.86)';
+  c.fillRect(0, 90, W, 64);
+  glowText(c, 'MISSIONE COMPIUTA!', W / 2, 100, 16, accent);
+  if (blink(now())) text(c, last ? 'A: VAI AI RECORD' : 'A: PROSSIMA MISSIONE', W / 2, 128, 9, '#ffffff', 'center', 700);
+}
+
+/** scheda iniziale: quale missione è, che gioco è, qual è l'obiettivo */
+function missionIntro(c: C, i: number, accent: string) {
+  const m = MISSION_INFO[i];
+  c.fillStyle = BG;
+  c.fillRect(0, 18, W, H - 18);
+  text(c, `MISSIONE ${i + 1} DI 3`, W / 2, 40, 9, MUTED, 'center', 700);
+  glowText(c, m.name, W / 2, 58, 24, accent);
+  text(c, 'IL GIOCO', W / 2, 100, 9, MUTED, 'center');
+  text(c, m.game, W / 2, 114, 10, '#ffffff', 'center', 700);
+  text(c, 'OBIETTIVO', W / 2, 140, 9, MUTED, 'center');
+  text(c, m.goal, W / 2, 154, 10, accent, 'center', 700);
+  if (blink(now())) plate(c, 'PREMI A PER INIZIARE', W / 2, 190, 10, '#ffffff');
 }
 
 function kiosk(c: C, t: number, accent: string) {
@@ -354,7 +369,6 @@ function stacker(c: C, t: number, accent: string) {
     c.fillRect(x, y, top.w, 18);
     text(c, LAYERS[s.layers.length], x + top.w / 2, y + 5, 9, BG, 'center', 700);
   }
-  text(c, 'IMPILA LO STACK', 14, 30, 9, accent, 'left', 700);
   text(c, 'PREMI A PER FAR', 14, 44, 9, MUTED);
   text(c, 'CADERE IL BLOCCO', 14, 56, 9, MUTED);
   feedback(c, s.f);
@@ -365,9 +379,21 @@ function stacker(c: C, t: number, accent: string) {
 const GAMES = [kiosk, deploy, stacker];
 
 function progetti(c: C, t: number, accent: string) {
-  frame(c, accent, t);
   const p = G.page;
-  if (p > 0) return GAMES[p - 1](c, t, accent);
+  if (p > 0) {
+    const i = p - 1;
+    const m = MISSION_INFO[i];
+    frame(c, accent, t, `MISSIONE ${p}/3 · ${m.name}`);
+    GAMES[i](c, t, accent);
+    if (!started(i) && !done()[i]) missionIntro(c, i, accent);
+    else {
+      c.fillStyle = BG;
+      c.fillRect(0, 18, W, 12);
+      text(c, `${m.game} · ${m.goal}`, W / 2, 21, 8, accent, 'center');
+    }
+    return;
+  }
+  frame(c, accent, t);
   const d = done();
   MISSIONS.forEach((name, i) => {
     const x = 14 + i * 100;

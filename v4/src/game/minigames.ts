@@ -11,10 +11,26 @@ type Flash = { at: number; ok: boolean };
 const flash = (): Flash => ({ at: -9, ok: true });
 
 export const MINI = {
-  kiosk: { hits: 0, done: false, target: 2, f: flash() },
-  deploy: { hits: 0, done: false, zone: 0.6, width: 0.24, f: flash() },
-  stack: { done: false, layers: [{ x: 100, w: 120 }], t0: now(), f: flash() },
+  kiosk: { started: false, hits: 0, done: false, target: 2, f: flash() },
+  deploy: { started: false, hits: 0, done: false, zone: 0.6, width: 0.24, f: flash() },
+  stack: { started: false, done: false, layers: [{ x: 100, w: 120 }], t0: now(), f: flash() },
 };
+const list = () => [MINI.kiosk, MINI.deploy, MINI.stack];
+
+/** nome del progetto, nome del giochino e obiettivo, per la scheda iniziale di ogni missione */
+export const MISSION_INFO = [
+  { name: 'KIOSK', game: 'IL TOTEM DEGLI ORDINI', goal: 'PRENDI 5 ORDINI DAL TOTEM' },
+  { name: 'ENTERPRISE', game: 'RILASCIA I MICROSERVIZI', goal: 'METTI ONLINE 5 SERVIZI' },
+  { name: 'STRUMENTI', game: 'IMPILA LO STACK', goal: 'COSTRUISCI LO STACK COMPLETO' },
+];
+export const started = (i: number) => list()[i].started;
+
+/** etichetta del pulsante A nella didascalia, secondo lo stato della missione */
+export function missionLabel(i: number) {
+  const m = list()[i];
+  if (m.done) return i < 2 ? 'Prossima missione' : 'Vai ai record';
+  return m.started ? 'Gioca' : 'Inizia';
+}
 export const done = () => [MINI.kiosk.done, MINI.deploy.done, MINI.stack.done];
 
 function hit(f: Flash, ok: boolean) {
@@ -97,31 +113,31 @@ function stackPress() {
   s.t0 = now();
 }
 
-function reset(i: number) {
-  if (i === 0) Object.assign(MINI.kiosk, { hits: 0, done: false, f: flash() });
-  if (i === 1) Object.assign(MINI.deploy, { hits: 0, done: false, zone: 0.6, width: 0.24, f: flash() });
-  if (i === 2) Object.assign(MINI.stack, { done: false, layers: [{ x: 100, w: 120 }], t0: now(), f: flash() });
-  sfx.select();
-}
-
-/** pulsante A durante una missione */
-export function missionPress(i: number) {
-  const d = done()[i];
-  if (d) reset(i);
-  else if (i === 0) kioskPress(kioskCursor());
+/** pulsante A durante una missione: inizia, gioca, oppure (a missione compiuta) chiede di andare avanti */
+export function missionPress(i: number): 'next' | void {
+  const m = list()[i];
+  if (m.done) return 'next';
+  if (!m.started) {
+    m.started = true;
+    MINI.stack.t0 = now();
+    sfx.coin();
+    emit();
+    return;
+  }
+  if (i === 0) kioskPress(kioskCursor());
   else if (i === 1) deployPress();
   else stackPress();
   emit();
 }
 
 /** tocco sullo schermo durante una missione: nel Kiosk conta il pulsante toccato */
-export function missionTap(i: number, lx: number, ly: number) {
-  if (i === 0 && !MINI.kiosk.done) {
+export function missionTap(i: number, lx: number, ly: number): 'next' | void {
+  if (i === 0 && MINI.kiosk.started && !MINI.kiosk.done) {
     const t = kioskTile(lx, ly);
     if (t >= 0) {
       kioskPress(t);
       return emit();
     }
   }
-  missionPress(i);
+  return missionPress(i);
 }

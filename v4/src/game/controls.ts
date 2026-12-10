@@ -123,7 +123,10 @@ export function actionA() {
   }
   const s = SECTIONS[G.section];
   if (s.id === 'bonus') return flip(G.cursor);
-  if (s.id === 'progetti' && G.page > 0) return missionPress(G.page - 1);
+  if (s.id === 'progetti' && G.page > 0) {
+    if (missionPress(G.page - 1) === 'next') next();
+    return;
+  }
   if (s.id === 'curriculum') {
     sfx.select();
     G.cv = true;
@@ -154,7 +157,10 @@ export function tapScreen(lx: number, ly: number) {
     if (G.memory.won) return flip(0);
     return;
   }
-  if (SECTIONS[G.section].id === 'progetti' && G.page > 0 && G.outro < 0.5) return missionTap(G.page - 1, lx, ly);
+  if (SECTIONS[G.section].id === 'progetti' && G.page > 0 && G.outro < 0.5) {
+    if (missionTap(G.page - 1, lx, ly) === 'next') next();
+    return;
+  }
   actionA();
 }
 

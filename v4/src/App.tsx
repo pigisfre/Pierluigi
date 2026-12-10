@@ -7,10 +7,11 @@ import { screenCanvas } from './game/loop';
 import { W, H } from './game/screens';
 import { setSound, soundOn, sfx } from './game/audio';
 import { buildLabel } from './version';
+import { missionLabel } from './game/minigames';
 
 const Stage3D = lazy(() => import('./scene/Stage3D'));
 
-const snapshot = () => `${G.section}:${G.page}`;
+const snapshot = () => `${G.section}:${G.page}:${G.page > 0 ? missionLabel(G.page - 1) : ''}`;
 const useGame = () => useSyncExternalStore(onChange, snapshot);
 
 function hasWebGL() {
@@ -83,7 +84,7 @@ function Caption() {
           ◀
         </button>
         <button type="button" className="pad-a" tabIndex={-1} onClick={actionA}>
-          <span className="pad-key">A</span> {p.actionLabel ?? s.action?.label ?? 'Avanti'}
+          <span className="pad-key">A</span> {s.id === 'progetti' && G.page > 0 ? missionLabel(G.page - 1) : p.actionLabel ?? s.action?.label ?? 'Avanti'}
         </button>
         <button type="button" className="pad-btn" tabIndex={-1} onClick={next} aria-label="Avanti">
           ▶

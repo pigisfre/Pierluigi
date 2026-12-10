@@ -60,6 +60,8 @@ html[data-played='1'][data-over='0'] .caption { pointer-events: auto; }
 .cap-kicker { font-family: var(--pixel); font-size: 15px; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
 .cap-title { margin: 0 0 14px; font-size: clamp(28px, 3vw, 38px); line-height: 1.04; font-weight: 800; font-stretch: 125%; letter-spacing: -0.01em; }
 .cap-body { margin: 0 0 16px; font-size: 16px; line-height: 1.55; color: #d9d4f2; }
+.cap-howto { margin: 0 0 16px; padding: 10px 12px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.04); font-size: 14px; line-height: 1.45; color: #e4e0f7; }
+.cap-howto span { display: block; margin-bottom: 4px; font-family: var(--pixel); font-size: 11px; text-transform: uppercase; color: var(--accent); }
 .cap-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
 .cap-tags li { font-family: var(--pixel); font-size: 12px; text-transform: uppercase; padding: 5px 8px; border: 1px solid var(--border); color: #d9d4f2; }
 .pad { display: flex; gap: 8px; align-items: stretch; }

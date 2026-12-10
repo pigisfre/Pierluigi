@@ -3,6 +3,7 @@
 import { SECTIONS, EMAIL } from '../content';
 import { G } from './state';
 import { drawSprite, CARD_COLORS, CARD_NAMES } from './sprites';
+import { MINI, KIOSK, GOAL, LAYERS, done, now, kioskCursor, deployMarker, stackMove } from './minigames';
 
 export const W = 320;
 export const H = 240;
@@ -115,23 +116,6 @@ function synthGrid(c: C, t: number, horizon: number, color: string) {
     c.lineTo(W, Math.round(y) + 0.5);
   }
   c.stroke();
-}
-
-function chips(c: C, tags: string[], x: number, y: number, maxX: number, color: string) {
-  let cx = x;
-  let cy = y;
-  for (const tag of tags) {
-    const s = tag.toUpperCase();
-    const w = width(c, s, 9) + 10;
-    if (cx + w > maxX) {
-      cx = x;
-      cy += 17;
-    }
-    c.strokeStyle = color;
-    c.strokeRect(cx + 0.5, cy + 0.5, w, 13);
-    text(c, s, cx + 5, cy + 2, 9, color);
-    cx += w + 5;
-  }
 }
 
 /** stemma con le iniziali, al posto di un personaggio */
@@ -254,49 +238,172 @@ function missionIcon(c: C, i: number, x: number, y: number, color: string) {
   }
 }
 
+/** riga di quadratini che si riempiono a ogni colpo riuscito */
+function progress(c: C, n: number, x: number, y: number, accent: string) {
+  for (let i = 0; i < GOAL; i++) {
+    c.strokeStyle = accent;
+    c.strokeRect(x + i * 14 + 0.5, y + 0.5, 10, 10);
+    if (i < n) {
+      c.fillStyle = accent;
+      c.fillRect(x + i * 14 + 2, y + 2, 7, 7);
+    }
+  }
+}
+
+function feedback(c: C, f: { at: number; ok: boolean }) {
+  if (now() - f.at > 0.45) return;
+  plate(c, f.ok ? 'OK!' : 'RIPROVA!', W / 2, 30, 9, f.ok ? '#3ddc97' : '#ff4f6d');
+}
+
+function missionDone(c: C, accent: string) {
+  c.fillStyle = 'rgba(5,4,11,.82)';
+  c.fillRect(0, 96, W, 52);
+  glowText(c, 'MISSIONE COMPIUTA!', W / 2, 106, 16, accent);
+  text(c, 'A: GIOCA ANCORA', W / 2, 130, 9, INK, 'center', 700);
+}
+
+function kiosk(c: C, t: number, accent: string) {
+  const k = MINI.kiosk;
+  // il totem
+  c.fillStyle = '#120f22';
+  c.fillRect(108, 40, 104, 160);
+  c.strokeStyle = accent;
+  c.strokeRect(108.5, 40.5, 103, 159);
+  c.fillRect(150, 200, 20, 10);
+  c.fillRect(132, 208, 56, 4);
+  const cur = kioskCursor();
+  for (let i = 0; i < 6; i++) {
+    const x = KIOSK.x + (i % KIOSK.cols) * (KIOSK.w + KIOSK.gap);
+    const y = KIOSK.y + Math.floor(i / KIOSK.cols) * (KIOSK.h + KIOSK.gap);
+    const lit = i === k.target && !k.done;
+    c.fillStyle = lit ? accent : '#2a2547';
+    c.fillRect(x, y, KIOSK.w, KIOSK.h);
+    if (lit) text(c, '!', x + KIOSK.w / 2, y + 10, 9, BG, 'center', 700);
+    if (i === cur && !k.done) {
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 2;
+      c.strokeRect(x - 2, y - 2, KIOSK.w + 4, KIOSK.h + 4);
+      c.lineWidth = 1;
+    }
+  }
+  text(c, 'ORDINI', 160, 128, 9, MUTED, 'center');
+  progress(c, k.hits, 126, 142, accent);
+  text(c, 'TOCCA IL', 18, 70, 9, MUTED);
+  text(c, 'PULSANTE', 18, 82, 9, MUTED);
+  text(c, 'ACCESO', 18, 94, 9, accent, 'left', 700);
+  text(c, 'O PREMI A', 228, 70, 9, MUTED);
+  text(c, 'QUANDO IL', 228, 82, 9, MUTED);
+  text(c, 'CURSORE', 228, 94, 9, MUTED);
+  text(c, 'È SOPRA', 228, 106, 9, MUTED);
+  feedback(c, k.f);
+  if (k.done) missionDone(c, accent);
+  void t;
+}
+
+const SERVICES = ['UTENTI', 'ORDINI', 'API', 'DATI', 'UI'];
+const NODES = [[40, 60], [110, 44], [160, 84], [220, 44], [280, 60]];
+
+function deploy(c: C, t: number, accent: string) {
+  const d = MINI.deploy;
+  c.strokeStyle = DIM;
+  c.beginPath();
+  for (let i = 0; i < NODES.length - 1; i++) {
+    c.moveTo(NODES[i][0], NODES[i][1] + 6);
+    c.lineTo(NODES[i + 1][0], NODES[i + 1][1] + 6);
+  }
+  c.stroke();
+  NODES.forEach(([x, y], i) => {
+    const on = i < d.hits;
+    c.fillStyle = on ? accent : '#2a2547';
+    c.fillRect(x - 8, y, 16, 12);
+    text(c, SERVICES[i], x, y + 16, 9, on ? '#ffffff' : MUTED, 'center', on ? 700 : 400);
+  });
+  // la barra del rilascio
+  const bx = 30;
+  const bw = 260;
+  c.fillStyle = '#120f22';
+  c.fillRect(bx, 140, bw, 16);
+  c.fillStyle = '#3ddc97';
+  c.fillRect(bx + (d.zone - d.width / 2) * bw, 140, d.width * bw, 16);
+  const m = bx + deployMarker() * bw;
+  c.fillStyle = '#ffffff';
+  c.fillRect(Math.round(m) - 1, 134, 3, 28);
+  c.strokeStyle = accent;
+  c.strokeRect(bx + 0.5, 140.5, bw - 1, 15);
+  text(c, 'PREMI A QUANDO LA LINEA È NEL VERDE', W / 2, 170, 9, MUTED, 'center');
+  text(c, 'OGNI COLPO RILASCIA UN SERVIZIO', W / 2, 184, 9, MUTED, 'center');
+  feedback(c, d.f);
+  if (d.done) missionDone(c, accent);
+  void t;
+}
+
+function stacker(c: C, t: number, accent: string) {
+  const s = MINI.stack;
+  const base = 200;
+  s.layers.forEach((l, i) => {
+    const y = base - i * 22;
+    c.fillStyle = i === 0 ? '#3a3458' : accent;
+    c.fillRect(l.x, y, l.w, 18);
+    text(c, LAYERS[i], l.x + l.w / 2, y + 5, 9, i === 0 ? INK : BG, 'center', 700);
+  });
+  if (!s.done) {
+    const top = s.layers[s.layers.length - 1];
+    const y = base - s.layers.length * 22;
+    const x = stackMove();
+    c.fillStyle = '#ffffff';
+    c.fillRect(x, y, top.w, 18);
+    text(c, LAYERS[s.layers.length], x + top.w / 2, y + 5, 9, BG, 'center', 700);
+  }
+  text(c, 'IMPILA LO STACK', 14, 30, 9, accent, 'left', 700);
+  text(c, 'PREMI A PER FAR', 14, 44, 9, MUTED);
+  text(c, 'CADERE IL BLOCCO', 14, 56, 9, MUTED);
+  feedback(c, s.f);
+  if (s.done) missionDone(c, accent);
+  void t;
+}
+
+const GAMES = [kiosk, deploy, stacker];
+
 function progetti(c: C, t: number, accent: string) {
   frame(c, accent, t);
   const p = G.page;
+  if (p > 0) return GAMES[p - 1](c, t, accent);
+  const d = done();
   MISSIONS.forEach((name, i) => {
     const x = 14 + i * 100;
-    const sel = p === i + 1;
-    c.strokeStyle = sel ? accent : DIM;
-    c.lineWidth = sel ? 2 : 1;
-    c.strokeRect(x + 0.5, 28.5, 92, 70);
-    c.lineWidth = 1;
-    missionIcon(c, i, x + 26, 36, sel ? accent : '#8a80c8');
-    text(c, name, x + 46, 74, 10, sel ? '#ffffff' : MUTED, 'center', 700);
-    text(c, 'COMPLETATA', x + 46, 86, 8, sel ? '#3ddc97' : '#6b62a3', 'center');
-    if (sel && blink(t, 2)) text(c, '▶', x - 3, 56, 10, accent);
+    c.strokeStyle = d[i] ? '#3ddc97' : DIM;
+    c.strokeRect(x + 0.5, 34.5, 92, 76);
+    missionIcon(c, i, x + 26, 44, d[i] ? accent : '#8a80c8');
+    text(c, name, x + 46, 82, 10, '#ffffff', 'center', 700);
+    text(c, d[i] ? 'COMPIUTA' : 'DA GIOCARE', x + 46, 96, 8, d[i] ? '#3ddc97' : MUTED, 'center');
   });
-  if (p === 0) {
-    plate(c, 'SCEGLI UNA MISSIONE', W / 2, 126, 12, accent);
-    text(c, 'AVANZA CON LO SCROLL O IL JOYSTICK', W / 2, 152, 9, MUTED, 'center');
-    return;
-  }
-  const s = SECTIONS[2].pages[p];
-  text(c, 'MISSIONE ' + p, 14, 108, 9, MUTED);
-  glowText(c, s.title.toUpperCase().replace('’', "'"), 14, 120, 12, accent, 'left');
-  text(c, 'RICOMPENSE', 14, 142, 9, MUTED);
-  chips(c, s.tags ?? [], 14, 156, W - 10, INK);
+  plate(c, 'TRE MISSIONI, TRE GIOCHI', W / 2, 138, 9, accent);
+  text(c, 'AVANZA PER GIOCARLE', W / 2, 160, 9, MUTED, 'center');
 }
 
 function curriculum(c: C, t: number, accent: string) {
   frame(c, accent, t);
   const p = G.page;
   if (p === 0) {
-    drawSprite(c, 5, 22, 36, 5, accent);
-    text(c, 'ARCHIVIO DI', 104, 38, 9, MUTED);
-    text(c, 'PIERLUIGI SFREGOLA', 104, 50, 12, '#ffffff', 'left', 700);
-    text(c, 'FULL STACK DEVELOPER', 104, 66, 10, accent);
-    ['ESPERIENZE', 'COMPETENZE', 'FORMAZIONE', 'PROGETTI'].forEach((r, i) => {
-      const y = 108 + i * 18;
-      text(c, r, 28, y, 10, INK);
-      c.fillStyle = DIM;
-      for (let d = 0; d < 18; d++) c.fillRect(120 + d * 7, y + 7, 2, 2);
-      text(c, 'PRONTO', W - 26, y, 9, '#3ddc97', 'right', 700);
+    glowText(c, 'TABELLA DEI RECORD', W / 2, 30, 16, accent);
+    text(c, 'QUANDO', 22, 58, 9, MUTED);
+    text(c, 'DOVE', 100, 58, 9, MUTED);
+    text(c, 'RECORD', 206, 58, 9, MUTED);
+    const rows = [
+      ['OGGI', 'DELOITTE', 'FULL STACK'],
+      ['2023-25', 'CAPGEMINI', 'SOFTWARE ENG.'],
+      ['2023', 'CAPGEMINI', 'STAGE'],
+      ['2023', 'UNI BARI', 'LAUREA'],
+    ];
+    rows.forEach(([a, b, r], i) => {
+      const y = 76 + i * 20;
+      const col = i === 0 ? '#ffffff' : INK;
+      text(c, a, 22, y, 10, i === 0 ? accent : MUTED, 'left', 700);
+      text(c, b, 100, y, 10, col, 'left', 700);
+      text(c, r, 206, y, 10, col, 'left', i === 0 ? 700 : 400);
     });
-    if (blink(t)) plate(c, 'PREMI A: APRI IL CV COMPLETO', W / 2, 192, 10, accent);
+    if (blink(t, 1.2)) text(c, 'NUOVO!', W - 16, 62, 8, '#3ddc97', 'right', 700);
+    if (blink(t)) plate(c, 'PREMI A: APRI IL CV COMPLETO', W / 2, 172, 10, accent);
     return;
   }
   if (p === 1) {
@@ -386,9 +493,14 @@ function bonus(c: C, t: number, accent: string) {
   if (G.memory.won) {
     c.fillStyle = 'rgba(5,4,11,.9)';
     c.fillRect(0, 84, W, 64);
-    glowText(c, 'BONUS COMPLETATO!', W / 2, 98, 14, accent);
+    glowText(c, 'TUTTE LE MIE PASSIONI!', W / 2, 98, 16, accent);
     text(c, 'PREMI A PER RIGIOCARE', W / 2, 124, 10, INK, 'center');
-  } else text(c, 'TROVA LE COPPIE DI PASSIONI', W / 2, 206, 10, MUTED, 'center');
+  } else {
+    text(c, 'TROVA LE COPPIE DELLE MIE PASSIONI', W / 2, 206, 9, MUTED, 'center');
+    const last = G.memory.last;
+    if (performance.now() - last.at < 1400 && last.kind >= 0)
+      plate(c, 'PASSIONE TROVATA: ' + CARD_NAMES[last.kind], W / 2, 98, 10, CARD_COLORS[last.kind]);
+  }
 }
 
 function contatti(c: C, t: number, accent: string) {

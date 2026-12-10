@@ -280,10 +280,10 @@ Nessun codice, testo, immagine o suono del riferimento.
   sezione, accensione e spegnimento a riga.
 - **Il gioco "Full Stack"** (`game/screens.ts`, 320×240, font Silkscreen sulla sua griglia di 8px):
   schermata iniziale (solo "FULL STACK GAME"), Crea il giocatore (profilo come finta
-  creazione del personaggio, poi la sua storia), Livello 1 · Le missioni (progetti),
-  Livello 2 · L'archivio (CV in quattro schermate; A apre il CV completo
-  dentro il cabinato, stampabile), Livello bonus · Gli hobby (Memory giocabile), Livello
-  finale · Giocatore 2 (contatti), poi lo spegnimento.
+  creazione del personaggio, poi la sua storia), Le missioni (tre progetti, ognuno con un
+  giochino in `game/minigames.ts`: totem del Kiosk, rilascio dei microservizi, impila lo
+  stack), Record (il CV come tabella dei record; A apre il CV completo, stampabile), Gioco
+  bonus · Le mie passioni (Memory con gli hobby), Contatti, poi lo spegnimento.
 - **Originalità**: controllati i portfolio "arcade" esistenti; evitati i cliché del genere
   (font Press Start 2P, PRESS START, INSERT COIN, PLAYER SELECT, SAVE FILE, CONTINUE?).
   Nessun link alla v1.

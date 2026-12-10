@@ -66,6 +66,11 @@ function Caption() {
       <p className="cap-kicker">{p.kicker}</p>
       <h2 className="cap-title">{p.title}</h2>
       <p className="cap-body">{p.body}</p>
+      {p.howto && (
+        <p className="cap-howto">
+          <span>Come si gioca</span> {p.howto}
+        </p>
+      )}
       {p.tags && (
         <ul className="cap-tags">
           {p.tags.slice(0, 6).map((t) => (
@@ -78,7 +83,7 @@ function Caption() {
           ◀
         </button>
         <button type="button" className="pad-a" tabIndex={-1} onClick={actionA}>
-          <span className="pad-key">A</span> {s.action?.label ?? 'Avanti'}
+          <span className="pad-key">A</span> {p.actionLabel ?? s.action?.label ?? 'Avanti'}
         </button>
         <button type="button" className="pad-btn" tabIndex={-1} onClick={next} aria-label="Avanti">
           ▶
@@ -103,7 +108,7 @@ function CvDialog() {
   return createPortal(
     <dialog ref={ref} className="cv" aria-labelledby="cv-title" onClose={close}>
       <div className="cv-bar">
-        <span>Archivio · Curriculum</span>
+        <span>Record · Curriculum</span>
         <div>
           <button type="button" onClick={() => window.print()}>
             Stampa / PDF

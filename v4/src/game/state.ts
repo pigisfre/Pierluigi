@@ -36,6 +36,7 @@ export function newMemory() {
     cards: shuffle([0, 0, 1, 1, 2, 2, 3, 3]).map((kind): Card => ({ kind, open: false, done: false })),
     lock: false,
     won: false,
+    last: { kind: -1, at: -1e9 },
   };
 }
 

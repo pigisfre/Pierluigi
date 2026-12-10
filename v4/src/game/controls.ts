@@ -3,6 +3,7 @@ import { SECTIONS } from '../content';
 import { G, emit, newMemory } from './state';
 import { sfx } from './audio';
 import { cardAt, GRID } from './screens';
+import { missionPress, missionTap } from './minigames';
 
 export type Step = { section: number; page: number };
 
@@ -96,6 +97,7 @@ export function flip(i: number) {
   if (open.length < 2) return emit();
   if (open[0].kind === open[1].kind) {
     open.forEach((c) => (c.done = true));
+    m.last = { kind: open[0].kind, at: performance.now() };
     if (m.cards.every((c) => c.done)) {
       m.won = true;
       setTimeout(sfx.win, 200);
@@ -121,6 +123,7 @@ export function actionA() {
   }
   const s = SECTIONS[G.section];
   if (s.id === 'bonus') return flip(G.cursor);
+  if (s.id === 'progetti' && G.page > 0) return missionPress(G.page - 1);
   if (s.id === 'curriculum') {
     sfx.select();
     G.cv = true;
@@ -151,6 +154,7 @@ export function tapScreen(lx: number, ly: number) {
     if (G.memory.won) return flip(0);
     return;
   }
+  if (SECTIONS[G.section].id === 'progetti' && G.page > 0 && G.outro < 0.5) return missionTap(G.page - 1, lx, ly);
   actionA();
 }
 

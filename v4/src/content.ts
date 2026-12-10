@@ -9,6 +9,10 @@ export type Page = {
   title: string;
   body: string;
   tags?: string[];
+  /** come si gioca la schermata, se è un giochino */
+  howto?: string;
+  /** etichetta del pulsante A in questa pagina */
+  actionLabel?: string;
 };
 
 export type Section = {
@@ -66,58 +70,64 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'progetti',
-    game: 'Livello 1 · Le missioni',
+    game: 'Le missioni',
     label: 'Progetti',
     accent: '#3fd0ff',
     pages: [
       {
-        kicker: 'Mappa delle missioni',
-        title: 'Tre missioni completate.',
-        body: 'Interfacce, servizi e dati collegati a esigenze operative concrete. Avanza per aprire ogni missione.',
+        kicker: 'Le missioni',
+        title: 'Tre progetti, tre giochi.',
+        body: 'Interfacce, servizi e dati collegati a esigenze operative concrete. Ogni missione racconta un progetto e si gioca: avanza per provarle.',
       },
       {
         kicker: 'Missione 1 · Kiosk',
         title: 'Dal touch alla gestione.',
         body: 'Totem interattivo e dashboard web di gestione. Sviluppo full stack: dall’interfaccia touch del totem agli strumenti web e ai servizi backend.',
         tags: ['Java / Spring Boot', 'React', 'TypeScript', 'PostgreSQL'],
+        howto: 'Tocca il pulsante acceso del totem, o premi A quando il cursore è sopra.',
+        actionLabel: 'Gioca',
       },
       {
         kicker: 'Missione 2 · Enterprise',
         title: 'Complessità sotto controllo.',
         body: 'Evoluzione di una piattaforma enterprise a microservizi e micro-frontend: API REST, componenti Angular e tooling sicuro per la gestione dei dati.',
         tags: ['Spring Boot', 'Angular / single-spa', 'Oracle / SQL', 'Liquibase'],
+        howto: 'Premi A quando la linea è nella zona verde: ogni colpo rilascia un servizio.',
+        actionLabel: 'Gioca',
       },
       {
         kicker: 'Missione 3 · Equipaggiamento',
         title: 'Gli strumenti del mestiere.',
         body: 'React, Angular e TypeScript. Java e Spring Boot. PostgreSQL, Oracle e MongoDB. Docker e Kubernetes. Claude Code a supporto dello sviluppo.',
         tags: ['React', 'Angular', 'TypeScript', 'Java', 'Spring Boot', 'Docker'],
+        howto: 'Premi A per far cadere il blocco: impila dati, backend, API, frontend e deploy.',
+        actionLabel: 'Gioca',
       },
     ],
   },
   {
     id: 'curriculum',
-    game: 'Livello 2 · L’archivio',
+    game: 'Record',
     label: 'Curriculum',
     accent: '#ffc247',
     pages: [
       {
-        kicker: 'L’archivio',
-        title: 'Tutta la carriera, livello per livello.',
-        body: 'Il curriculum completo vive dentro il cabinato: esperienze, competenze e formazione. Premi A per aprirlo, stamparlo o salvarlo in PDF.',
+        kicker: 'Record',
+        title: 'La tabella dei record.',
+        body: 'Il curriculum, come la classifica di un cabinato: esperienze, competenze e formazione. Premi A per aprirlo completo, stamparlo o salvarlo in PDF.',
       },
       {
-        kicker: 'Archivio · Esperienze',
+        kicker: 'Record · Esperienze',
         title: 'Tre tappe, una direzione.',
         body: 'Dallo stage full stack in Capgemini Engineering allo sviluppo frontend per automotive e industria, fino alle piattaforme enterprise in Deloitte.',
       },
       {
-        kicker: 'Archivio · Competenze',
+        kicker: 'Record · Competenze',
         title: 'Frontend, backend, delivery.',
         body: 'React, Angular e TypeScript; Java 21, Spring Boot e microservizi; PostgreSQL, Oracle e MongoDB; Docker e Kubernetes; sviluppo assistito da AI.',
       },
       {
-        kicker: 'Archivio · Formazione',
+        kicker: 'Record · Formazione',
         title: 'Informatica, a Bari.',
         body: 'Laurea in Informatica e Tecnologie per la Produzione del Software all’Università degli Studi di Bari.',
       },
@@ -126,14 +136,15 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'bonus',
-    game: 'Livello bonus · Gli hobby',
+    game: 'Gioco bonus · Le mie passioni',
     label: 'Hobby',
     accent: '#9b7bff',
     pages: [
       {
-        kicker: 'Livello bonus',
-        title: 'Le passioni, a coppie.',
-        body: 'Musica, anime, sport, cinema e serie TV sono le carte di questo Memory. Tocca le carte sullo schermo, oppure usa le frecce e il pulsante A.',
+        kicker: 'Gioco bonus',
+        title: 'Le mie passioni, a coppie.',
+        body: 'Fuori dal codice ci sono musica, anime, sport, cinema e serie TV. Sono le mie passioni, e sono le carte di questo Memory: trova le coppie.',
+        howto: 'Tocca le carte sullo schermo, oppure usa le frecce e il pulsante A.',
         tags: ['Musica', 'Anime', 'Sport', 'Cinema & serie'],
       },
     ],
@@ -141,12 +152,12 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'contatti',
-    game: 'Livello finale · Giocatore 2',
+    game: 'Contatti',
     label: 'Contatti',
     accent: '#3ddc97',
     pages: [
       {
-        kicker: 'Cercasi giocatore 2',
+        kicker: 'Contatti',
         title: 'Giochiamo in due?',
         body: 'Per un progetto, un’opportunità o semplicemente per conoscerci: il secondo posto al cabinato è libero. Modugno (BA) · Bari.',
       },

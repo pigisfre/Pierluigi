@@ -105,7 +105,7 @@ export function Cabinet({ palette, screen, demo, main, crtRef, onScreen, onStick
       body: new THREE.MeshStandardMaterial({ color: '#0d0b14', roughness: 0.55, metalness: 0.1 }),
       side: new THREE.MeshStandardMaterial({ map: side, roughness: 0.42, metalness: 0.05 }),
       trim: new THREE.MeshStandardMaterial({ color: trim, emissive: trim, emissiveIntensity: main ? 2.2 : 1.4, roughness: 0.4, toneMapped: false }),
-      marquee: new THREE.MeshBasicMaterial({ map: demo ? marquee(palette, demo, 'SALA GIOCHI') : marquee(palette), toneMapped: false, color: new THREE.Color(1.35, 1.35, 1.35) }),
+      marquee: new THREE.MeshBasicMaterial({ map: demo ? marquee(palette, demo) : marquee(palette), toneMapped: false, color: new THREE.Color(1.35, 1.35, 1.35) }),
       deck: new THREE.MeshStandardMaterial({ map: deckArt(palette), roughness: 0.35, metalness: 0.1 }),
       coin: new THREE.MeshStandardMaterial({ map: coinDoor(), roughness: 0.35, metalness: 0.7 }),
       slot: new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.6, 0.25), toneMapped: false }),

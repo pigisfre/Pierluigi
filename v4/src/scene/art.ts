@@ -68,7 +68,7 @@ export function sideArt(p: Palette) {
 }
 
 /** Insegna in alto, retroilluminata. */
-export function marquee(p: Palette, title = 'FULL STACK', sub = 'CON PIERLUIGI SFREGOLA') {
+export function marquee(p: Palette, title = 'FULL STACK') {
   return canvas(1024, 384, (c) => {
     const g = c.createLinearGradient(0, 0, 0, 384);
     g.addColorStop(0, '#1a0b3a');
@@ -88,18 +88,15 @@ export function marquee(p: Palette, title = 'FULL STACK', sub = 'CON PIERLUIGI S
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.font = `700 104px ${PIXEL}`;
-    const tg = c.createLinearGradient(0, 110, 0, 220);
+    const tg = c.createLinearGradient(0, 140, 0, 245);
     tg.addColorStop(0, '#fff6d8');
     tg.addColorStop(0.45, p.a);
     tg.addColorStop(0.55, p.b);
     tg.addColorStop(1, p.c);
     c.fillStyle = '#07060d';
-    c.fillText(title, 512 + 8, 172 + 8);
+    c.fillText(title, 512 + 8, 192 + 8);
     c.fillStyle = tg;
-    c.fillText(title, 512, 172);
-    c.font = `600 40px ${PIXEL}`;
-    c.fillStyle = '#ffffff';
-    c.fillText(sub, 512, 290);
+    c.fillText(title, 512, 192);
     c.strokeStyle = p.trim;
     c.lineWidth = 6;
     c.strokeRect(14, 14, 996, 356);
@@ -174,29 +171,45 @@ export function bezel(p: Palette) {
 
 /** Insegna al neon sulla parete. */
 export function neonSign() {
+  // solo forme al neon, nessuna scritta: un sole al tramonto sull'orizzonte
   return canvas(1024, 512, (c) => {
     c.clearRect(0, 0, 1024, 512);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    const tube = (s: string, y: number, size: number, col: string) => {
-      c.font = `italic 800 ${size}px Archivo, sans-serif`;
-      c.lineJoin = 'round';
+    c.lineJoin = c.lineCap = 'round';
+    const tube = (draw: () => void, col: string) => {
       c.shadowColor = col;
       for (const [w, blur, a] of [[18, 40, 0.35], [10, 18, 0.6], [5, 6, 1]] as const) {
         c.globalAlpha = a;
         c.shadowBlur = blur;
         c.strokeStyle = col;
         c.lineWidth = w;
-        c.strokeText(s, 512, y);
+        c.beginPath();
+        draw();
+        c.stroke();
       }
       c.globalAlpha = 1;
       c.shadowBlur = 0;
       c.strokeStyle = '#ffffff';
       c.lineWidth = 2.5;
-      c.strokeText(s, 512, y);
+      c.beginPath();
+      draw();
+      c.stroke();
     };
-    tube('SALA GIOCHI', 200, 132, '#ff3fa4');
-    tube('aperta da Pierluigi', 360, 58, '#2de2ff');
+    tube(() => c.arc(512, 330, 170, Math.PI, 0), '#ff3fa4');
+    [290, 250, 210].forEach((y, i) => {
+      const half = Math.sqrt(170 * 170 - (330 - y) ** 2) - 18 - i * 4;
+      tube(() => {
+        c.moveTo(512 - half, y);
+        c.lineTo(512 + half, y);
+      }, '#ffc247');
+    });
+    tube(() => {
+      c.moveTo(150, 330);
+      c.lineTo(874, 330);
+    }, '#2de2ff');
+    tube(() => {
+      c.moveTo(300, 400);
+      c.lineTo(724, 400);
+    }, '#2de2ff');
   }, true);
 }
 

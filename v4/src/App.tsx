@@ -303,7 +303,7 @@ export function App() {
 
       <header className="hud">
         <a className="brand" href="#top" title={`Versione v4 · aggiornata il ${buildLabel()}`} onClick={(e) => (e.preventDefault(), goToStep(0))}>
-          PS<span>SALA GIOCHI</span>
+          PS
         </a>
         <nav className="hud-nav" aria-label="Impostazioni">
           <button type="button" onClick={toggleSound} aria-pressed={sound}>

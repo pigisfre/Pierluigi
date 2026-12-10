@@ -48,7 +48,7 @@ void main() {
     vec3 mask = tri < 1.0 ? vec3(1.08, 0.94, 0.94) : tri < 2.0 ? vec3(0.94, 1.08, 0.94) : vec3(0.94, 0.94, 1.08);
     col *= sl * mask;
     // fosfori: un po' di bagliore anche sul nero
-    col += vec3(0.012, 0.010, 0.022);
+    col += vec3(0.004, 0.003, 0.008);
     float n = hash(floor(q * vec2(320.0, 240.0)) + floor(uTime * 30.0));
     col = mix(col, vec3(n * 0.9), uStatic * 0.85);
     // la riga luminosa dell'accensione/spegnimento
@@ -58,7 +58,7 @@ void main() {
   col *= mix(0.55, 1.0, vig);
   col *= (0.975 + 0.025 * sin(uTime * 110.0)) * uBright;
   // vetro spento: un velo grigio-blu
-  col += vec3(0.010, 0.012, 0.018);
+  col += vec3(0.003, 0.004, 0.006);
   gl_FragColor = vec4(col, 1.0);
 }`;
 

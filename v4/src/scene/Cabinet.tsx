@@ -110,7 +110,7 @@ export function Cabinet({ palette, screen, demo, main, crtRef, onScreen, onStick
       coin: new THREE.MeshStandardMaterial({ map: coinDoor(), roughness: 0.35, metalness: 0.7 }),
       slot: new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.6, 0.25), toneMapped: false }),
       bezel: new THREE.MeshStandardMaterial({ map: bezel(palette), roughness: 0.7, color: '#8a8798' }),
-      glass: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.06, metalness: 0, transparent: true, opacity: 0.035, envMapIntensity: 0.8, depthWrite: false, specularIntensity: 0.3 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.06, metalness: 0, transparent: true, opacity: 0.015, envMapIntensity: 0.4, depthWrite: false, specularIntensity: 0.3 }),
       metal: new THREE.MeshStandardMaterial({ color: '#c9c9d6', roughness: 0.22, metalness: 1 }),
       dark: new THREE.MeshStandardMaterial({ color: '#141219', roughness: 0.6 }),
       ball: new THREE.MeshPhysicalMaterial({ color: '#ff2d55', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1 }),
@@ -132,7 +132,7 @@ export function Cabinet({ palette, screen, demo, main, crtRef, onScreen, onStick
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.minFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
-    const m = makeCrt(tex, main ? 1.35 : 0.8);
+    const m = makeCrt(tex, main ? 1.18 : 0.8);
     m.uniforms.uPower.value = main ? 0 : 1;
     m.uniforms.uLines.value = main ? 240 : 120;
     return m;

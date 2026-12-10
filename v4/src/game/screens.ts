@@ -7,7 +7,10 @@ import { drawSprite, CARD_COLORS, CARD_NAMES } from './sprites';
 export const W = 320;
 export const H = 240;
 export const SCALE = 2;
-export const PIXEL_FONT = '"Pixelify Sans", ui-monospace, monospace';
+/** Silkscreen è disegnato su una griglia di 8px: lo usiamo solo a 8, 16, 24 o 32px, sempre nitido */
+export const PIXEL_FONT = 'Silkscreen, ui-monospace, monospace';
+const snap = (size: number) => (size < 14 ? 8 : size < 20 ? 16 : size < 28 ? 24 : 32);
+const font = (size: number, weight: number) => `${weight >= 600 || size >= 14 ? 700 : 400} ${snap(size)}px ${PIXEL_FONT}`;
 
 const INK = '#f4f1ff';
 const MUTED = '#b9b3d9';
@@ -17,7 +20,7 @@ const BG = '#05040b';
 type C = CanvasRenderingContext2D;
 
 function text(c: C, s: string, x: number, y: number, size = 10, color = INK, align: CanvasTextAlign = 'left', weight = 500) {
-  c.font = `${weight} ${size}px ${PIXEL_FONT}`;
+  c.font = font(size, weight);
   c.textAlign = align;
   c.textBaseline = 'top';
   c.fillStyle = color;
@@ -25,7 +28,7 @@ function text(c: C, s: string, x: number, y: number, size = 10, color = INK, ali
 }
 
 function width(c: C, s: string, size = 10, weight = 500) {
-  c.font = `${weight} ${size}px ${PIXEL_FONT}`;
+  c.font = font(size, weight);
   return c.measureText(s).width;
 }
 
@@ -176,14 +179,16 @@ function profilo(c: C, t: number, accent: string) {
     });
   } else {
     text(c, p === 1 ? 'MONDO ATTUALE' : 'MONDO PRECEDENTE', 24, 38, 9, MUTED);
-    glowText(c, p === 1 ? 'DELOITTE' : 'CAPGEMINI ENGINEERING', 24, 52, p === 1 ? 22 : 16, accent, 'left');
+    glowText(c, p === 1 ? 'DELOITTE' : 'CAPGEMINI', 24, 52, 24, accent, 'left');
+    if (p === 2) text(c, 'ENGINEERING', 24, 80, 9, accent, 'left', 700);
+    const top = p === 2 ? 98 : 88;
     const lines = p === 1
       ? ['MICROSERVIZI ENTERPRISE', 'JAVA + SPRING BOOT', 'REACT + ANGULAR', 'DISPOSITIVI, SERVIZI, DATI']
       : ['FRONTEND AUTOMOTIVE E INDUSTRIALE', 'VISUALIZZAZIONE DATI', 'PRESTAZIONI E TESTING', 'TEAM AGILE INTERNAZIONALI'];
     lines.forEach((l, i) => {
       c.fillStyle = accent;
-      c.fillRect(24, 90 + i * 17, 4, 4);
-      text(c, l, 34, 86 + i * 17, 10, INK);
+      c.fillRect(24, top + 4 + i * 16, 4, 4);
+      text(c, l, 34, top + i * 16, 10, INK);
     });
   }
   // la mappa dei mondi

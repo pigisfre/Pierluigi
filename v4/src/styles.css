@@ -8,7 +8,8 @@
   --pink: #ff3fa4;
   --cyan: #2de2ff;
   --amber: #ffc247;
-  --pixel: 'Pixelify Sans', ui-monospace, monospace;
+  --pixel: Silkscreen, ui-monospace, monospace;
+  --pixel-big: Silkscreen, ui-monospace, monospace;
   --sans: Archivo, system-ui, sans-serif;
   --intro: 0;
   --outro: 0;
@@ -32,8 +33,8 @@ button { font: inherit; color: inherit; }
 /* barra in alto */
 .hud { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px clamp(16px, 3vw, 40px); pointer-events: none; }
 .hud > * { pointer-events: auto; }
-.brand { font-family: var(--pixel); font-weight: 700; font-size: 20px; text-decoration: none; color: var(--text); text-shadow: 0 0 10px var(--pink); }
-.brand span { margin-left: 8px; font-size: 13px; color: #ff7cc3; vertical-align: middle; }
+.brand { font-family: var(--pixel-big); font-weight: 700; font-size: 20px; text-decoration: none; color: var(--text); text-shadow: 0 0 10px var(--pink); }
+.brand span { font-family: var(--pixel); font-weight: 400; margin-left: 8px; font-size: 13px; color: #ff7cc3; vertical-align: middle; }
 .hud-nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .hud-nav button, .hud-nav a { font-family: var(--pixel); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none; padding: 9px 10px; border: 1px solid var(--border); border-radius: 2px; background: rgba(7, 6, 13, 0.82); color: var(--text); cursor: pointer; backdrop-filter: blur(6px); }
 .hud-nav button:hover, .hud-nav a:hover, .hud-nav [aria-pressed='true'] { color: var(--text); border-color: var(--cyan); }

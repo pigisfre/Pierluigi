@@ -1,7 +1,8 @@
 // Grafiche del cabinato e della sala, disegnate in codice (originali, nessuna immagine esterna).
 import * as THREE from 'three';
 
-const PIXEL = '"Pixelify Sans", ui-monospace, monospace';
+const PIXEL = 'Silkscreen, ui-monospace, monospace';
+const SMALL = 'Silkscreen, ui-monospace, monospace';
 
 function canvas(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, srgb = true) {
   const el = document.createElement('canvas');
@@ -86,7 +87,7 @@ export function marquee(p: Palette, title = 'FULL STACK', sub = 'CON PIERLUIGI S
     c.restore();
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = `700 120px ${PIXEL}`;
+    c.font = `700 104px ${PIXEL}`;
     const tg = c.createLinearGradient(0, 110, 0, 220);
     tg.addColorStop(0, '#fff6d8');
     tg.addColorStop(0.45, p.a);
@@ -121,7 +122,7 @@ export function deckArt(p: Palette) {
     }
     c.globalAlpha = 1;
     c.fillStyle = '#a9a3c9';
-    c.font = `600 22px ${PIXEL}`;
+    c.font = `700 22px ${SMALL}`;
     c.textAlign = 'center';
     c.fillText('MUOVI', 312, 350);
     c.fillText('A', 594, 350);
@@ -145,7 +146,7 @@ export function coinDoor() {
     c.strokeStyle = '#55556a';
     c.lineWidth = 6;
     c.strokeRect(10, 10, 492, 364);
-    c.font = `600 20px ${PIXEL}`;
+    c.font = `700 20px ${SMALL}`;
     c.textAlign = 'center';
     c.fillStyle = '#c9c4e8';
     c.fillText('GETTONE', 256, 70);
@@ -162,7 +163,7 @@ export function bezel(p: Palette) {
     c.lineWidth = 4;
     c.strokeRect(30, 30, 964, 964);
     c.globalAlpha = 1;
-    c.font = `600 22px ${PIXEL}`;
+    c.font = `700 22px ${SMALL}`;
     c.textAlign = 'center';
     c.fillStyle = p.a;
     c.fillText('GIOCATORE 1', 512, 76);
@@ -212,7 +213,7 @@ export function attract(p: Palette, label: string) {
     c.font = `600 16px ${PIXEL}`;
     c.fillStyle = p.a;
     c.fillText(label, 160, 100);
-    c.font = `600 8px ${PIXEL}`;
+    c.font = `700 8px ${SMALL}`;
     c.fillStyle = '#ffffff';
     c.fillText('GETTONE?', 160, 150);
   });

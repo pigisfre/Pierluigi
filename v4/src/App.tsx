@@ -242,8 +242,8 @@ export function App() {
 
   useEffect(() => {
     const fonts = Promise.all([
-      document.fonts.load('500 10px "Pixelify Sans"'),
-      document.fonts.load('700 10px "Pixelify Sans"'),
+      document.fonts.load('8px Silkscreen'),
+      document.fonts.load('700 8px Silkscreen'),
       document.fonts.load('italic 800 64px Archivo'),
       document.fonts.load('800 32px Archivo'),
     ]);
@@ -302,7 +302,7 @@ export function App() {
 
       <header className="hud">
         <a className="brand" href="#top" onClick={(e) => (e.preventDefault(), goToStep(0))}>
-          PS<span>ARCADE</span>
+          PS<span>SALA GIOCHI</span>
         </a>
         <nav className="hud-nav" aria-label="Impostazioni">
           <button type="button" onClick={toggleSound} aria-pressed={sound}>

@@ -217,7 +217,7 @@ function MainCabinet() {
 function Post({ mobile }: { mobile: boolean }) {
   return (
     <EffectComposer multisampling={mobile ? 0 : 4}>
-      <Bloom mipmapBlur luminanceThreshold={0.95} luminanceSmoothing={0.2} intensity={0.85} radius={0.7} />
+      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.6} radius={0.7} />
       <ToneMapping mode={ToneMappingMode.NEUTRAL} />
       <Vignette offset={0.25} darkness={0.75} />
       <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.3} />

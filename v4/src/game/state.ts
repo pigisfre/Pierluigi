@@ -19,6 +19,8 @@ export const G = {
   quick: false,
   memory: newMemory(),
   cursor: 0,
+  /** il CV completo è aperto */
+  cv: false,
 };
 
 export function shuffle<T>(a: T[]): T[] {

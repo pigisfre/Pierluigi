@@ -1,6 +1,7 @@
+import { createPortal } from 'react-dom';
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { EMAIL, GITHUB, SECTIONS } from './content';
-import { G, onChange } from './game/state';
+import { CV, EMAIL, GITHUB, SECTIONS } from './content';
+import { G, emit, onChange } from './game/state';
 import { STEPS, actionA, actionB, goToStep, next, onKey, prev, readScroll, setBlocks, tapScreen } from './game/controls';
 import { screenCanvas } from './game/loop';
 import { W, H } from './game/screens';
@@ -58,7 +59,7 @@ function Caption() {
   return (
     <aside className="caption" aria-hidden="true" style={{ ['--accent' as string]: s.accent }}>
       <p className="cap-stage">
-        <span>Stage {G.section + 1}/{total}</span>
+        <span>Schermata {G.section + 1}/{total}</span>
         <span>{s.game}</span>
       </p>
       <p className="cap-kicker">{p.kicker}</p>
@@ -83,6 +84,121 @@ function Caption() {
         </button>
       </div>
     </aside>
+  );
+}
+
+function CvDialog() {
+  useSyncExternalStore(onChange, () => G.cv);
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!;
+    if (G.cv && !d.open) d.showModal();
+    if (!G.cv && d.open) d.close();
+  });
+  const close = () => {
+    G.cv = false;
+    emit();
+  };
+  return createPortal(
+    <dialog ref={ref} className="cv" aria-labelledby="cv-title" onClose={close}>
+      <div className="cv-bar">
+        <span>Archivio · Curriculum</span>
+        <div>
+          <button type="button" onClick={() => window.print()}>
+            Stampa / PDF
+          </button>
+          <button type="button" onClick={close} aria-label="Chiudi il curriculum">
+            Chiudi ✕
+          </button>
+        </div>
+      </div>
+      <div className="cv-body">
+        <h1 id="cv-title">{CV.name}</h1>
+        <p className="cv-role">{CV.role}</p>
+        <p className="cv-sum">{CV.summary}</p>
+        <ul className="cv-contacts">
+          <li>
+            <b>Email</b>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          </li>
+          <li>
+            <b>GitHub</b>
+            <a href={GITHUB} target="_blank" rel="noreferrer">
+              github.com/pigisfre
+            </a>
+          </li>
+          <li>
+            <b>Dove</b>
+            {CV.where}
+          </li>
+        </ul>
+
+        <h2>Esperienze professionali</h2>
+        {CV.jobs.map((j) => (
+          <div className="cv-item" key={j.when}>
+            <p className="cv-when">{j.when}</p>
+            <div>
+              <h3>
+                {j.org}
+                <span>{j.role}</span>
+              </h3>
+              <p>{j.text}</p>
+              {j.tags.length > 0 && (
+                <ul className="cv-tags">
+                  {j.tags.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        ))}
+
+        <h2>Progetti in evidenza</h2>
+        <div className="cv-grid">
+          {CV.projects.map((p) => (
+            <div key={p.title}>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <h2>Competenze tecniche</h2>
+        <div className="cv-grid">
+          {CV.skills.map((s) => (
+            <div key={s.title}>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <h2>Formazione</h2>
+        <div className="cv-item">
+          <p className="cv-when">{CV.education.when}</p>
+          <div>
+            <h3>
+              {CV.education.title}
+              <span>{CV.education.org}</span>
+            </h3>
+          </div>
+        </div>
+
+        <div className="cv-grid">
+          <div>
+            <h2>Competenze personali</h2>
+            <p>{CV.soft.join(' · ')}</p>
+          </div>
+          <div>
+            <h2>Lingue</h2>
+            <p>{CV.languages.join(' · ')}</p>
+          </div>
+        </div>
+        <p className="cv-gdpr">{CV.gdpr}</p>
+      </div>
+    </dialog>,
+    document.body,
   );
 }
 
@@ -126,7 +242,8 @@ export function App() {
 
   useEffect(() => {
     const fonts = Promise.all([
-      document.fonts.load('8px "Press Start 2P"'),
+      document.fonts.load('500 10px "Pixelify Sans"'),
+      document.fonts.load('700 10px "Pixelify Sans"'),
       document.fonts.load('italic 800 64px Archivo'),
       document.fonts.load('800 32px Archivo'),
     ]);
@@ -194,19 +311,17 @@ export function App() {
           <button type="button" onClick={toggleQuick} aria-pressed={quick}>
             <span className="lg">Modalità </span>rapida
           </button>
-          <a href="../">
-            <span className="lg">Versione </span>classica
-          </a>
         </nav>
       </header>
 
+      <div className="scrim" />
       <div className="hero" id="top">
-        <p className="pix">Insert coin</p>
+        <p className="pix">Sala giochi · Giocatore 1</p>
         <h1 id="hero-title">
           Pierluigi Sfregola<em>Full Stack Developer.</em>
         </h1>
-        <p className="hero-sub">Un portfolio da giocare: ogni sezione è una schermata del cabinato.</p>
-        <p className="hint pix">Scorri per avvicinarti ↓</p>
+        <p className="hero-sub">Un portfolio da giocare: sul cabinato gira “Full Stack”, e ogni livello racconta una parte del mio lavoro.</p>
+        <p className="hint pix">Scorri per avvicinarti al cabinato ↓</p>
       </div>
 
       <Caption />
@@ -224,12 +339,10 @@ export function App() {
           <a className="btn" href={GITHUB} target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <a className="btn" href="../">
-            Versione classica
-          </a>
         </div>
       </div>
 
+      <CvDialog />
       <Track />
       <p className="sr-only">
         Comandi: frecce per muoverti, Invio o A per il pulsante A, Esc o B per tornare indietro.

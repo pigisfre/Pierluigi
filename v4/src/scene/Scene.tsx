@@ -243,8 +243,8 @@ export function Scene() {
       </Environment>
 
       <MainCabinet />
-      <Cabinet palette={PALETTES[1]} demo="STACK RUN" position={[-1.3, 0, -0.6]} rotation={[0, 0.38, 0]} />
-      <Cabinet palette={PALETTES[2]} demo="BUG HUNT" position={[1.3, 0, -0.6]} rotation={[0, -0.38, 0]} />
+      <Cabinet palette={PALETTES[1]} demo="REFACTOR" position={[-1.3, 0, -0.6]} rotation={[0, 0.38, 0]} />
+      <Cabinet palette={PALETTES[2]} demo="DEPLOY" position={[1.3, 0, -0.6]} rotation={[0, -0.38, 0]} />
 
       <Neon />
       <Floor mobile={mobile} />

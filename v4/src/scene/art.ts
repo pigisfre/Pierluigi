@@ -1,7 +1,7 @@
 // Grafiche del cabinato e della sala, disegnate in codice (originali, nessuna immagine esterna).
 import * as THREE from 'three';
 
-const PIXEL = '"Press Start 2P", ui-monospace, monospace';
+const PIXEL = '"Pixelify Sans", ui-monospace, monospace';
 
 function canvas(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, srgb = true) {
   const el = document.createElement('canvas');
@@ -67,7 +67,7 @@ export function sideArt(p: Palette) {
 }
 
 /** Insegna in alto, retroilluminata. */
-export function marquee(p: Palette, title = 'PIERLUIGI', sub = 'FULL STACK ARCADE') {
+export function marquee(p: Palette, title = 'FULL STACK', sub = 'CON PIERLUIGI SFREGOLA') {
   return canvas(1024, 384, (c) => {
     const g = c.createLinearGradient(0, 0, 0, 384);
     g.addColorStop(0, '#1a0b3a');
@@ -86,7 +86,7 @@ export function marquee(p: Palette, title = 'PIERLUIGI', sub = 'FULL STACK ARCAD
     c.restore();
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = `92px ${PIXEL}`;
+    c.font = `700 120px ${PIXEL}`;
     const tg = c.createLinearGradient(0, 110, 0, 220);
     tg.addColorStop(0, '#fff6d8');
     tg.addColorStop(0.45, p.a);
@@ -96,7 +96,7 @@ export function marquee(p: Palette, title = 'PIERLUIGI', sub = 'FULL STACK ARCAD
     c.fillText(title, 512 + 8, 172 + 8);
     c.fillStyle = tg;
     c.fillText(title, 512, 172);
-    c.font = `30px ${PIXEL}`;
+    c.font = `600 40px ${PIXEL}`;
     c.fillStyle = '#ffffff';
     c.fillText(sub, 512, 290);
     c.strokeStyle = p.trim;
@@ -121,12 +121,12 @@ export function deckArt(p: Palette) {
     }
     c.globalAlpha = 1;
     c.fillStyle = '#a9a3c9';
-    c.font = `22px ${PIXEL}`;
+    c.font = `600 22px ${PIXEL}`;
     c.textAlign = 'center';
-    c.fillText('MOVE', 312, 350);
+    c.fillText('MUOVI', 312, 350);
     c.fillText('A', 594, 350);
     c.fillText('B', 728, 350);
-    c.fillText('START', 880, 350);
+    c.fillText('VIA', 880, 350);
     c.strokeStyle = p.trim;
     c.lineWidth = 4;
     c.strokeRect(8, 8, 1008, 368);
@@ -145,10 +145,10 @@ export function coinDoor() {
     c.strokeStyle = '#55556a';
     c.lineWidth = 6;
     c.strokeRect(10, 10, 492, 364);
-    c.font = `20px ${PIXEL}`;
+    c.font = `600 20px ${PIXEL}`;
     c.textAlign = 'center';
     c.fillStyle = '#c9c4e8';
-    c.fillText('INSERT COIN', 256, 70);
+    c.fillText('GETTONE', 256, 70);
   });
 }
 
@@ -162,10 +162,10 @@ export function bezel(p: Palette) {
     c.lineWidth = 4;
     c.strokeRect(30, 30, 964, 964);
     c.globalAlpha = 1;
-    c.font = `22px ${PIXEL}`;
+    c.font = `600 22px ${PIXEL}`;
     c.textAlign = 'center';
     c.fillStyle = p.a;
-    c.fillText('1 PLAYER', 512, 76);
+    c.fillText('GIOCATORE 1', 512, 76);
     c.fillStyle = '#6b62a3';
     c.fillText('JOYSTICK  ·  A  ·  B', 512, 966);
   });
@@ -194,8 +194,8 @@ export function neonSign() {
       c.lineWidth = 2.5;
       c.strokeText(s, 512, y);
     };
-    tube('GAME ON', 200, 150, '#ff3fa4');
-    tube('insert coin · press start', 360, 54, '#2de2ff');
+    tube('SALA GIOCHI', 200, 132, '#ff3fa4');
+    tube('aperta da Pierluigi', 360, 58, '#2de2ff');
   }, true);
 }
 
@@ -209,11 +209,11 @@ export function attract(p: Palette, label: string) {
       c.fillRect((i * 97) % 320, (i * 53) % 240, 2, 2);
     }
     c.textAlign = 'center';
-    c.font = `16px ${PIXEL}`;
+    c.font = `600 16px ${PIXEL}`;
     c.fillStyle = p.a;
     c.fillText(label, 160, 100);
-    c.font = `8px ${PIXEL}`;
+    c.font = `600 8px ${PIXEL}`;
     c.fillStyle = '#ffffff';
-    c.fillText('INSERT COIN', 160, 150);
+    c.fillText('GETTONE?', 160, 150);
   });
 }

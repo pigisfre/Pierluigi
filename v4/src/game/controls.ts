@@ -121,6 +121,11 @@ export function actionA() {
   }
   const s = SECTIONS[G.section];
   if (s.id === 'bonus') return flip(G.cursor);
+  if (s.id === 'curriculum') {
+    sfx.select();
+    G.cv = true;
+    return emit();
+  }
   if (s.action?.href) {
     sfx.select();
     if (s.action.href.startsWith('mailto:')) window.location.href = s.action.href;
@@ -151,7 +156,7 @@ export function tapScreen(lx: number, ly: number) {
 
 export function onKey(e: KeyboardEvent) {
   if (e.target instanceof HTMLElement && e.target.closest('input,textarea,select')) return;
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || G.cv) return;
   const bonus = inBonus();
   switch (e.key) {
     case 'ArrowRight':

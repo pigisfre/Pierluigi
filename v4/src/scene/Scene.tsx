@@ -138,8 +138,8 @@ function Neon() {
         <planeGeometry args={[16, 6]} />
         <meshStandardMaterial color="#0d0a18" roughness={0.92} />
       </mesh>
-      <mesh position={[0.55, 2.38, -1.58]}>
-        <planeGeometry args={[2.1, 1.05]} />
+      <mesh position={[0.45, 2.2, -1.58]}>
+        <planeGeometry args={[1.8, 0.9]} />
         <meshBasicMaterial map={sign} transparent toneMapped={false} color={new THREE.Color(1.6, 1.6, 1.6)} depthWrite={false} />
       </mesh>
       <mesh position={[0, 0.03, -1.56]} material={cyan}>

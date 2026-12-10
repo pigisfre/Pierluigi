@@ -302,7 +302,7 @@ export function App() {
       </div>
 
       <header className="hud">
-        <a className="brand" href="#top" onClick={(e) => (e.preventDefault(), goToStep(0))}>
+        <a className="brand" href="#top" title={`Versione v4 · aggiornata il ${buildLabel()}`} onClick={(e) => (e.preventDefault(), goToStep(0))}>
           PS<span>SALA GIOCHI</span>
         </a>
         <nav className="hud-nav" aria-label="Impostazioni">
@@ -317,13 +317,10 @@ export function App() {
 
       <div className="scrim" />
       <div className="hero" id="top">
-        <p className="pix">Sala giochi · Giocatore 1</p>
         <h1 id="hero-title">
-          Pierluigi Sfregola<em>Full Stack Developer.</em>
+          Pierluigi Sfregola<em>Full Stack Developer</em>
         </h1>
-        <p className="hero-sub">Un portfolio da giocare: sul cabinato gira “Full Stack”, e ogni livello racconta una parte del mio lavoro.</p>
-        <p className="hint pix">Scorri per avvicinarti al cabinato ↓</p>
-        <p className="build">Versione v4 · aggiornata il {buildLabel()}</p>
+        <p className="hint pix">Scorri e gioca ↓</p>
       </div>
 
       <Caption />

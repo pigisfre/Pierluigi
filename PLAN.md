@@ -279,8 +279,9 @@ Nessun codice, testo, immagine o suono del riferimento.
 - **Schermo CRT** (`scene/crt.ts`): curvatura, scanline, maschera RGB, disturbo al cambio
   sezione, accensione e spegnimento a riga.
 - **Il gioco "Full Stack"** (`game/screens.ts`, 320×240, font Silkscreen sulla sua griglia di 8px):
-  schermata iniziale, Livello 1 · Il giocatore (profilo e mappa dei mondi), Livello 2 · Le
-  missioni (progetti), Livello 3 · L'archivio (CV in quattro schermate; A apre il CV completo
+  schermata iniziale (solo "FULL STACK GAME"), Crea il giocatore (profilo come finta
+  creazione del personaggio, poi la sua storia), Livello 1 · Le missioni (progetti),
+  Livello 2 · L'archivio (CV in quattro schermate; A apre il CV completo
   dentro il cabinato, stampabile), Livello bonus · Gli hobby (Memory giocabile), Livello
   finale · Giocatore 2 (contatti), poi lo spegnimento.
 - **Originalità**: controllati i portfolio "arcade" esistenti; evitati i cliché del genere

@@ -150,11 +150,8 @@ function badge(c: C, x: number, y: number, size: number, accent: string) {
 function start(c: C, t: number) {
   stars(c, t);
   synthGrid(c, t, 182, '#ff3fa4');
-  text(c, 'IL GIOCO SI CHIAMA', W / 2, 26, 9, MUTED, 'center');
-  glowText(c, 'FULL STACK', W / 2, 40, 30, '#ff3fa4');
-  text(c, 'CON PIERLUIGI SFREGOLA', W / 2, 80, 11, '#2de2ff', 'center', 700);
-  text(c, 'QUATTRO LIVELLI · UN BONUS', W / 2, 100, 9, '#ffc247', 'center');
-  if (blink(t)) plate(c, 'PREMI A PER GIOCARE', W / 2, 200, 11, '#ffffff');
+  glowText(c, 'FULL STACK', W / 2, 62, 32, '#ff3fa4');
+  glowText(c, 'GAME', W / 2, 104, 16, '#2de2ff');
 }
 
 const WORLDS = ['CAPGEMINI', 'DELOITTE', '???'];
@@ -165,20 +162,40 @@ function profilo(c: C, t: number, accent: string) {
   c.strokeStyle = accent;
   c.strokeRect(12.5, 28.5, W - 25, 136);
   if (p === 0) {
-    badge(c, 26, 44, 64, accent);
+    // finta creazione del personaggio: il cursore passa sulle voci e "sceglie" i valori
+    badge(c, 26, 40, 64, accent);
+    text(c, 'G1', 58, 112, 9, accent, 'center', 700);
     const rows: [string, string][] = [
       ['NOME', 'PIERLUIGI S.'],
       ['CLASSE', 'FULL STACK'],
       ['BASE', 'MODUGNO (BA)'],
-      ['ARMI', 'JAVA · SPRING · REACT · ANGULAR'],
+      ['ARMI', 'JAVA · REACT · ANGULAR'],
       ['MOSSA SPECIALE', 'DAL FRONTEND AI DATI'],
     ];
+    const step = Math.floor(t * 0.9) % (rows.length + 2);
     rows.forEach(([k, v], i) => {
-      text(c, k, 104, 38 + i * 24, 9, MUTED);
-      text(c, v, 104, 48 + i * 24, 10, INK, 'left', 700);
+      const y = 36 + i * 22;
+      const sel = i === step;
+      text(c, k, 108, y, 9, sel ? accent : MUTED, 'left', sel ? 700 : 400);
+      if (i <= step || step > rows.length) {
+        const shown = sel ? v.slice(0, Math.ceil(((t * 0.9) % 1) * v.length * 1.6)) : v;
+        text(c, shown, 118, y + 10, 10, sel ? '#ffffff' : INK, 'left', 700);
+      } else text(c, '- - -', 118, y + 10, 10, DIM, 'left', 700);
+      if (sel) {
+        c.fillStyle = accent;
+        c.beginPath();
+        c.moveTo(108, y + 11); c.lineTo(113, y + 14); c.lineTo(108, y + 17);
+        c.fill();
+      }
     });
+    const ok = step >= rows.length;
+    c.fillStyle = ok ? accent : 'transparent';
+    c.strokeStyle = accent;
+    c.fillRect(W / 2 - 46, 148, 92, 14);
+    c.strokeRect(W / 2 - 45.5, 148.5, 91, 13);
+    text(c, ok ? 'CONFERMATO' : 'CONFERMA', W / 2, 151, 9, ok ? BG : accent, 'center', 700);
   } else {
-    text(c, p === 1 ? 'MONDO ATTUALE' : 'MONDO PRECEDENTE', 24, 38, 9, MUTED);
+    text(c, p === 1 ? 'STORIA DEL GIOCATORE · OGGI' : 'STORIA DEL GIOCATORE · PRIMA', 24, 38, 9, MUTED);
     glowText(c, p === 1 ? 'DELOITTE' : 'CAPGEMINI', 24, 52, 24, accent, 'left');
     if (p === 2) text(c, 'ENGINEERING', 24, 80, 9, accent, 'left', 700);
     const top = p === 2 ? 98 : 88;

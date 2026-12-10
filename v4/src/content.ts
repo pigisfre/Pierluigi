@@ -33,31 +33,31 @@ export const SECTIONS: Section[] = [
     accent: '#ff3fa4',
     pages: [
       {
-        kicker: 'Giocatore 1',
-        title: 'Pierluigi Sfregola',
-        body: 'Full Stack Developer. Questo cabinato è il mio portfolio: ogni sezione è un livello del gioco. Scorri, usa le frecce o il joystick per avanzare.',
+        kicker: 'Full Stack Game',
+        title: 'Inserisci il gettone.',
+        body: 'Scorri, usa le frecce o il joystick per iniziare.',
       },
     ],
     action: { label: 'Gioca' },
   },
   {
     id: 'profilo',
-    game: 'Livello 1 · Il giocatore',
+    game: 'Crea il giocatore',
     label: 'Profilo',
     accent: '#ff7a3d',
     pages: [
       {
-        kicker: 'Scheda del giocatore',
+        kicker: 'Crea il giocatore',
         title: 'Classe: Full Stack.',
         body: 'Sviluppo applicazioni web, dalle interfacce ai servizi che le fanno funzionare. Base a Modugno, vicino Bari.',
       },
       {
-        kicker: 'Il mondo attuale',
+        kicker: 'Storia del giocatore · Oggi',
         title: 'Deloitte.',
         body: 'Full Stack Developer su piattaforme enterprise a microservizi: backend Java e Spring Boot, interfacce React e Angular, integrazione di dispositivi, servizi e dati.',
       },
       {
-        kicker: 'Il mondo precedente',
+        kicker: 'Storia del giocatore · Prima',
         title: 'Capgemini Engineering.',
         body: 'Frontend per i settori automotive e industriale: interfacce responsive, visualizzazione dati, prestazioni. In team Agile internazionali.',
         tags: ['React / Angular', 'Java / Spring Boot', 'Agile / Scrum'],
@@ -66,7 +66,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'progetti',
-    game: 'Livello 2 · Le missioni',
+    game: 'Livello 1 · Le missioni',
     label: 'Progetti',
     accent: '#3fd0ff',
     pages: [
@@ -97,7 +97,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'curriculum',
-    game: 'Livello 3 · L’archivio',
+    game: 'Livello 2 · L’archivio',
     label: 'Curriculum',
     accent: '#ffc247',
     pages: [

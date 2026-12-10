@@ -26,7 +26,8 @@ jobs:
           cache-dependency-path: |
             app/package-lock.json
             v3/package-lock.json
-      - name: Assembla v1 + museo (v2) + v3
+            v4/package-lock.json
+      - name: Assembla v1 + museo (v2) + v3 + v4
         run: ./scripts/build-site.sh
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -264,3 +264,25 @@ con lo scroll → scritta gigante dietro l'oggetto). Le versioni v1 e v2 restano
 - ⏳ Contatti, Fuori schermo, Curriculum, Memory: segnaposto traslucidi con la forma finale.
 - ⏳ Pannelli delle altre sezioni: per ora rimandano alla versione classica.
 - ⏳ Inglese (deciso IT+EN in fase 0) da aggiungere.
+
+## 10. V4 — la sala giochi (cartella `v4/`, online su /v4/)
+
+Nuova direzione: un cabinato arcade anni '80 di design originale è il protagonista; il suo
+schermo è il sito. Ispirazione di concetto (un unico oggetto 3D il cui schermo contiene il
+sito, regia a scroll, suoni), ricostruita "clean room" col metodo Replica: note in
+`v4/replica/recon.md`, token in `v4/replica/design/tokens.json` (contrasto verificato).
+Nessun codice, testo, immagine o suono del riferimento.
+
+- **Sala**: buio, neon, pavimento lucido, due cabinati in penombra ("STACK RUN", "BUG HUNT").
+- **Cabinato**: costruito in codice dal profilo laterale (`scene/Cabinet.tsx`), grafiche
+  disegnate su canvas (`scene/art.ts`), joystick e pulsanti A / B / START cliccabili.
+- **Schermo CRT** (`scene/crt.ts`): curvatura, scanline, maschera RGB, disturbo al cambio
+  sezione, accensione e spegnimento a riga.
+- **Ogni sezione è un gioco** (`game/screens.ts`, 320×240 in pixel): PRESS START, PLAYER
+  SELECT (profilo), LEVEL SELECT (progetti), SAVE FILE (CV → versione classica), BONUS
+  STAGE (Memory giocabile con gli hobby), CONTINUE? (contatti), poi lo spegnimento finale.
+- **Comandi**: scroll, frecce, Invio/A, Esc/B, clic su joystick/pulsanti/schermo, pad nella
+  didascalia. Didascalia accessibile accanto (desktop) o sotto (mobile) allo schermo.
+- **Suoni** sintetizzati in WebAudio, spenti di default. **Modalità rapida**: solo lo schermo
+  2D senza 3D (automatica se WebGL manca; three.js non viene scaricato).
+- Niente personaggio. Contatti: email e GitHub (LinkedIn ancora da inserire).

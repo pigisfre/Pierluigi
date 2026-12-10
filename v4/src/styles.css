@@ -1,0 +1,101 @@
+/* V4 — sala giochi anni '80. Token in replica/design/tokens.json */
+:root {
+  --bg: #07060d;
+  --surface: #120f22;
+  --border: #2a2547;
+  --text: #f4f1ff;
+  --muted: #a9a3c9;
+  --pink: #ff3fa4;
+  --cyan: #2de2ff;
+  --amber: #ffc247;
+  --pixel: 'Press Start 2P', ui-monospace, monospace;
+  --sans: Archivo, system-ui, sans-serif;
+  --intro: 0;
+  --outro: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-snap-type: y proximity; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pix { font-family: var(--pixel); text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* palco */
+.stage { position: fixed; inset: 0; z-index: 0; }
+.track { position: relative; z-index: 1; pointer-events: none; }
+.block { height: 100vh; height: 100svh; scroll-snap-align: start; }
+.block-end { height: 110vh; }
+
+/* barra in alto */
+.hud { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px clamp(16px, 3vw, 40px); pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.brand { font-family: var(--pixel); font-size: 14px; text-decoration: none; color: var(--text); text-shadow: 0 0 10px var(--pink); }
+.brand span { margin-left: 8px; font-size: 8px; color: var(--pink); vertical-align: middle; }
+.hud-nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.hud-nav button, .hud-nav a { font-family: var(--pixel); font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none; padding: 9px 10px; border: 1px solid var(--border); border-radius: 2px; background: rgba(7, 6, 13, 0.7); color: var(--muted); cursor: pointer; backdrop-filter: blur(6px); }
+.hud-nav button:hover, .hud-nav a:hover, .hud-nav [aria-pressed='true'] { color: var(--text); border-color: var(--cyan); }
+
+/* ingresso */
+.hero { position: fixed; z-index: 2; left: clamp(16px, 5vw, 72px); bottom: clamp(32px, 9vh, 96px); max-width: 560px; opacity: calc(1 - var(--intro) * 2.4); transform: translateY(calc(var(--intro) * -40px)); pointer-events: none; }
+.hero .pix { font-size: 12px; color: var(--amber); margin: 0 0 18px; text-shadow: 0 0 12px rgba(255, 194, 71, 0.6); }
+.hero h1 { margin: 0; font-size: clamp(38px, 6vw, 90px); line-height: 0.95; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; text-shadow: 0 0 30px rgba(255, 63, 164, 0.35); }
+.hero h1 em { display: block; font-style: italic; font-weight: 700; font-stretch: 100%; font-size: 0.42em; color: var(--cyan); margin-top: 12px; letter-spacing: 0; }
+.hero-sub { font-size: 16px; line-height: 1.5; color: var(--muted); max-width: 380px; }
+.hint { font-size: 8px; color: var(--muted); animation: blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+
+/* didascalia della schermata */
+.caption { --accent: var(--pink); padding: 24px; background: rgba(7, 6, 13, 0.72); border: 1px solid var(--border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); position: fixed; z-index: 3; left: clamp(16px, 4vw, 64px); top: 50%; transform: translateY(-50%); width: min(31vw, 430px); opacity: calc(clamp(0, (var(--intro) - 0.8) * 5, 1) * (1 - clamp(0, var(--outro) * 3, 1))); pointer-events: none; }
+html[data-played='1'][data-over='0'] .caption { pointer-events: auto; }
+.cap-stage { display: flex; gap: 12px; font-family: var(--pixel); font-size: 8px; text-transform: uppercase; color: var(--muted); margin: 0 0 22px; }
+.cap-stage span:last-child { color: var(--accent); text-shadow: 0 0 8px var(--accent); }
+.cap-kicker { font-family: var(--pixel); font-size: 10px; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+.cap-title { margin: 0 0 14px; font-size: clamp(28px, 3vw, 38px); line-height: 1.04; font-weight: 800; font-stretch: 125%; letter-spacing: -0.01em; }
+.cap-body { margin: 0 0 16px; font-size: 16px; line-height: 1.55; color: #d9d4f2; }
+.cap-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+.cap-tags li { font-family: var(--pixel); font-size: 8px; text-transform: uppercase; padding: 7px 8px; border: 1px solid var(--border); color: var(--muted); }
+.pad { display: flex; gap: 8px; align-items: stretch; }
+.pad button { cursor: pointer; border: 1px solid var(--border); background: rgba(18, 15, 34, 0.85); border-radius: 2px; min-height: 44px; }
+.pad-btn { width: 48px; font-size: 14px; color: var(--muted); }
+.pad-btn:hover { color: var(--text); border-color: var(--accent); }
+.pad-a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--pixel); font-size: 9px; text-transform: uppercase; color: var(--text); border-color: var(--accent) !important; box-shadow: 0 0 18px -6px var(--accent); }
+.pad-key { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--bg); font-size: 9px; }
+
+/* fine partita */
+.end { position: fixed; z-index: 3; left: clamp(16px, 5vw, 72px); bottom: clamp(32px, 10vh, 110px); width: min(92vw, 560px); opacity: clamp(0, (var(--outro) - 0.6) * 4, 1); pointer-events: none; }
+html[data-over='1'] .end { pointer-events: auto; }
+.end .pix { font-size: 12px; color: var(--pink); text-shadow: 0 0 12px var(--pink); }
+.end h2 { font-size: clamp(32px, 5vw, 56px); font-weight: 800; font-stretch: 125%; margin: 12px 0 28px; line-height: 1; }
+.end-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { font-family: var(--pixel); font-size: 9px; text-transform: uppercase; text-decoration: none; padding: 14px 16px; border: 1px solid var(--border); background: rgba(18, 15, 34, 0.85); cursor: pointer; border-radius: 2px; }
+.btn:hover { border-color: var(--cyan); }
+.btn-main { border-color: var(--pink); box-shadow: 0 0 20px -6px var(--pink); }
+
+/* modalità rapida: solo lo schermo, con un CRT in CSS */
+.quick { position: absolute; inset: 0; display: grid; place-items: center end; padding: 80px 5vw; background: radial-gradient(ellipse at 70% 50%, #1a1033, var(--bg) 70%); }
+.quick-tube { position: relative; width: min(58vw, 62vh * 4 / 3); aspect-ratio: 4 / 3; border-radius: 18px / 14px; overflow: hidden; box-shadow: 0 0 0 14px #0b0912, 0 0 0 16px var(--pink), 0 0 60px -10px var(--pink); }
+.quick-tube::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55)); }
+.screen2d { display: block; width: 100%; height: 100%; cursor: pointer; filter: saturate(1.15) brightness(1.1); }
+
+@media (max-width: 900px), (max-aspect-ratio: 23/20) {
+  .hud { padding: 12px 16px; }
+  .hud-nav button, .hud-nav a { padding: 8px; font-size: 7px; }
+  .lg { display: none; }
+  .hero { left: 16px; right: 16px; bottom: 28px; }
+  .end { left: 16px; right: 16px; width: auto; bottom: 28px; }
+  .caption { border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-height: 46svh; overflow: auto; padding: 36px 16px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(7, 6, 13, 0), rgba(7, 6, 13, 0.92) 26px, var(--bg)); }
+  .cap-stage { margin-bottom: 12px; }
+  .cap-kicker { margin-bottom: 8px; }
+  .cap-title { font-size: 26px; margin-bottom: 8px; }
+  .cap-body { font-size: 15px; line-height: 1.45; margin-bottom: 12px; }
+  .cap-tags { margin-bottom: 12px; }
+  .quick { place-items: start center; padding: 72px 16px; }
+  .quick-tube { width: calc(100vw - 48px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hint { animation: none; }
+}

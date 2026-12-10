@@ -278,11 +278,16 @@ Nessun codice, testo, immagine o suono del riferimento.
   disegnate su canvas (`scene/art.ts`), joystick e pulsanti A / B / START cliccabili.
 - **Schermo CRT** (`scene/crt.ts`): curvatura, scanline, maschera RGB, disturbo al cambio
   sezione, accensione e spegnimento a riga.
-- **Ogni sezione è un gioco** (`game/screens.ts`, 320×240 in pixel): PRESS START, PLAYER
-  SELECT (profilo), LEVEL SELECT (progetti), SAVE FILE (CV → versione classica), BONUS
-  STAGE (Memory giocabile con gli hobby), CONTINUE? (contatti), poi lo spegnimento finale.
+- **Il gioco "Full Stack"** (`game/screens.ts`, 320×240, font Silkscreen sulla sua griglia di 8px):
+  schermata iniziale, Livello 1 · Il giocatore (profilo e mappa dei mondi), Livello 2 · Le
+  missioni (progetti), Livello 3 · L'archivio (CV in quattro schermate; A apre il CV completo
+  dentro il cabinato, stampabile), Livello bonus · Gli hobby (Memory giocabile), Livello
+  finale · Giocatore 2 (contatti), poi lo spegnimento.
+- **Originalità**: controllati i portfolio "arcade" esistenti; evitati i cliché del genere
+  (font Press Start 2P, PRESS START, INSERT COIN, PLAYER SELECT, SAVE FILE, CONTINUE?).
+  Nessun link alla v1.
 - **Comandi**: scroll, frecce, Invio/A, Esc/B, clic su joystick/pulsanti/schermo, pad nella
   didascalia. Didascalia accessibile accanto (desktop) o sotto (mobile) allo schermo.
 - **Suoni** sintetizzati in WebAudio, spenti di default. **Modalità rapida**: solo lo schermo
   2D senza 3D (automatica se WebGL manca; three.js non viene scaricato).
-- Niente personaggio. Contatti: email e GitHub (LinkedIn ancora da inserire).
+- Niente personaggio. Contatti: email e GitHub (LinkedIn ancora da inserire). Lingue nel CV senza livello.

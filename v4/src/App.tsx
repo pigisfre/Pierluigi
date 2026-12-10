@@ -6,6 +6,7 @@ import { STEPS, actionA, actionB, goToStep, next, onKey, prev, readScroll, setBl
 import { screenCanvas } from './game/loop';
 import { W, H } from './game/screens';
 import { setSound, soundOn, sfx } from './game/audio';
+import { buildLabel } from './version';
 
 const Stage3D = lazy(() => import('./scene/Stage3D'));
 
@@ -221,7 +222,7 @@ function Track() {
           <section ref={add(i + 1)} key={i} className="block" id={st.page === 0 ? s.id : undefined}>
             <div className="sr-only">
               <h2>
-                {s.label}: {p.title}
+                {s.game}: {p.title}
               </h2>
               <p>{p.body}</p>
               {p.tags && <p>{p.tags.join(', ')}</p>}
@@ -322,6 +323,7 @@ export function App() {
         </h1>
         <p className="hero-sub">Un portfolio da giocare: sul cabinato gira “Full Stack”, e ogni livello racconta una parte del mio lavoro.</p>
         <p className="hint pix">Scorri per avvicinarti al cabinato ↓</p>
+        <p className="build">Versione v4 · aggiornata il {buildLabel()}</p>
       </div>
 
       <Caption />

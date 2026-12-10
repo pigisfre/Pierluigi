@@ -48,6 +48,7 @@ button { font: inherit; color: inherit; }
 .hero h1 { margin: 0; font-size: clamp(38px, 6vw, 90px); line-height: 0.95; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; text-shadow: 0 0 30px rgba(255, 63, 164, 0.35); }
 .hero h1 em { display: block; font-style: italic; font-weight: 700; font-stretch: 100%; font-size: 0.42em; color: var(--cyan); margin-top: 12px; letter-spacing: 0; }
 .hero-sub { font-size: 17px; line-height: 1.5; color: #e4e0f7; max-width: 380px; }
+.build { margin: 18px 0 0; font-size: 12px; color: var(--muted); }
 .hint { font-size: 14px; color: var(--cyan); animation: blink 1.2s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0.2; } }
 

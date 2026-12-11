@@ -23,6 +23,7 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 ::selection { background: var(--accent-fill); color: #fff; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr-fixed { position: fixed; top: 0; left: 0; }
 .pix { font-family: var(--pixel); text-transform: uppercase; letter-spacing: 0.04em; }
 
 /* palco */
@@ -39,6 +40,7 @@ button { font: inherit; color: inherit; }
 .hud-nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .hud-nav button, .hud-nav a { font-family: var(--pixel); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none; padding: 9px 10px; border: 1px solid var(--border); border-radius: 2px; background: var(--bg); color: var(--text); cursor: pointer; }
 .hud-nav button:hover, .hud-nav a:hover { border-color: var(--text); }
+.hud-go { border-color: var(--text) !important; }
 .hud-nav [aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
 
 /* ingresso: velo chiaro a sinistra perché il titolo resti leggibile sopra la sala */
@@ -66,6 +68,11 @@ html[data-played='1'][data-over='0'] .caption { pointer-events: auto; }
 .cap-howto span { display: block; margin-bottom: 4px; font-family: var(--pixel); font-size: 11px; text-transform: uppercase; color: var(--accent); }
 .cap-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
 .cap-tags li { font-family: var(--pixel); font-size: 12px; text-transform: uppercase; padding: 5px 8px; border: 1px solid var(--border); color: var(--muted); }
+.cap-mail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 18px; padding: 12px; border: 1px solid var(--border); background: var(--surface); }
+.cap-mail a { color: var(--text); font-size: 16px; font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.cap-mail button { font-family: var(--pixel); font-size: 12px; text-transform: uppercase; padding: 6px 10px; border: 1px solid var(--text); background: var(--bg); cursor: pointer; border-radius: 2px; }
+.cap-mail button:hover { background: var(--text); color: var(--bg); }
+.cap-mail .cap-gh { flex-basis: 100%; font-size: 14px; font-weight: 400; color: var(--muted); }
 .pad { display: flex; gap: 8px; align-items: stretch; }
 .pad button { cursor: pointer; border: 1px solid var(--border); background: var(--bg); border-radius: 2px; min-height: 44px; transition: background-color 120ms, border-color 120ms; }
 .pad-btn { width: 48px; font-size: 14px; color: var(--muted); }
@@ -143,8 +150,13 @@ html[data-over='1'] .end { pointer-events: auto; }
   .cap-title { font-size: 26px; margin-bottom: 8px; }
   .cap-body { font-size: 15px; line-height: 1.45; margin-bottom: 12px; }
   .cap-tags { margin-bottom: 12px; }
-  .quick { place-items: start center; padding: 72px 16px; }
-  .quick-tube { width: calc(100vw - 48px); }
+  .caption { max-height: 54svh; padding-bottom: 0; }
+  .pad { position: sticky; bottom: 0; padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); box-shadow: 0 -12px 12px -6px var(--bg); }
+  .quick { place-items: start center; padding: 60px 6px; }
+  .quick-tube { width: calc(100vw - 20px); border-radius: 10px / 8px; box-shadow: 0 0 0 4px #2a2622, 0 16px 32px -16px rgba(40, 30, 20, 0.45); }
+  .hud { gap: 8px; }
+  .hud-nav { flex-wrap: nowrap; gap: 5px; }
+  .hud-nav button, .hud-nav a { font-size: 11px; padding: 8px 6px; letter-spacing: 0.03em; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

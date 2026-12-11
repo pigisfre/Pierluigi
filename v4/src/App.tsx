@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CV, EMAIL, GITHUB, SECTIONS } from './content';
 import { G, emit, onChange } from './game/state';
-import { STEPS, actionA, actionB, goToStep, next, onKey, prev, readScroll, setBlocks, tapScreen } from './game/controls';
+import { STEPS, actionA, actionB, goToSection, goToStep, next, onKey, prev, readScroll, setBlocks, tapScreen } from './game/controls';
 import { screenCanvas } from './game/loop';
 import { W, H } from './game/screens';
 import { setSound, soundOn, sfx } from './game/audio';
@@ -53,6 +53,47 @@ function QuickScreen() {
   );
 }
 
+const CONTATTI = SECTIONS.findIndex((s) => s.id === 'contatti');
+
+const openCv = () => {
+  G.cv = true;
+  emit();
+};
+
+/** mail come testo vero, copiabile, con il link a GitHub */
+function MailBox() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+    } catch {
+      const r = document.createRange();
+      const el = document.getElementById('cap-mail');
+      if (el) {
+        r.selectNodeContents(el);
+        getSelection()?.removeAllRanges();
+        getSelection()?.addRange(r);
+        document.execCommand('copy');
+      }
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+  return (
+    <div className="cap-mail">
+      <a id="cap-mail" href={`mailto:${EMAIL}`} tabIndex={-1}>
+        {EMAIL}
+      </a>
+      <button type="button" tabIndex={-1} onClick={copy}>
+        {copied ? 'Copiata!' : 'Copia'}
+      </button>
+      <a className="cap-gh" href={GITHUB} target="_blank" rel="noreferrer" tabIndex={-1}>
+        github.com/pigisfre
+      </a>
+    </div>
+  );
+}
+
 function Caption() {
   useGame();
   const s = SECTIONS[G.section];
@@ -67,6 +108,7 @@ function Caption() {
       <p className="cap-kicker">{p.kicker}</p>
       <h2 className="cap-title">{p.title}</h2>
       <p className="cap-body">{p.body}</p>
+      {s.id === 'contatti' && <MailBox />}
       {p.howto && (
         <p className="cap-howto">
           <span>Come si gioca</span> {p.howto}
@@ -232,7 +274,7 @@ function Track() {
               </h2>
               <p>{p.body}</p>
               {p.tags && <p>{p.tags.join(', ')}</p>}
-              {s.action?.href && <a href={s.action.href}>{s.action.label}</a>}
+              {s.action?.href && <a href={s.action.href} tabIndex={-1}>{s.action.label}</a>}
             </div>
           </section>
         );
@@ -246,6 +288,7 @@ export function App() {
   const [ready, setReady] = useState(false);
   const [quick, setQuick] = useState(() => !hasWebGL() || read('v4-quick') === '1');
   const [sound, setSnd] = useState(() => read('v4-sound') === '1');
+  const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fonts = Promise.all([
@@ -265,6 +308,7 @@ export function App() {
       root.style.setProperty('--outro', G.outro.toFixed(3));
       root.dataset.played = G.intro > 0.85 ? '1' : '0';
       root.dataset.over = G.outro > 0.6 ? '1' : '0';
+      if (endRef.current) endRef.current.inert = G.outro <= 0.6;
     };
     upd();
     window.addEventListener('scroll', upd, { passive: true });
@@ -311,7 +355,13 @@ export function App() {
         <a className="brand" href="#top" title={`Versione v4 · aggiornata il ${buildLabel()}`} onClick={(e) => (e.preventDefault(), goToStep(0))}>
           PS
         </a>
-        <nav className="hud-nav" aria-label="Impostazioni">
+        <nav className="hud-nav" aria-label="Scorciatoie e impostazioni">
+          <button type="button" className="hud-go" onClick={openCv}>
+            CV
+          </button>
+          <button type="button" className="hud-go" onClick={() => goToSection(CONTATTI)}>
+            Contatti
+          </button>
           <button type="button" onClick={toggleSound} aria-pressed={sound}>
             Suono {sound ? 'on' : 'off'}
           </button>
@@ -331,7 +381,7 @@ export function App() {
 
       <Caption />
 
-      <div className="end" aria-live="polite">
+      <div className="end" aria-live="polite" ref={endRef} inert>
         <p className="pix">Game over?</p>
         <h2>Grazie per aver giocato.</h2>
         <div className="end-cta">
@@ -352,7 +402,7 @@ export function App() {
       <p className="sr-only">
         Comandi: frecce per muoverti, Invio o A per il pulsante A, Esc o B per tornare indietro.
       </p>
-      <button type="button" className="sr-only" onClick={actionB}>
+      <button type="button" className="sr-only sr-fixed" onClick={actionB}>
         Indietro
       </button>
     </>

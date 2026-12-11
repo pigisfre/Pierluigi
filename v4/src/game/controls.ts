@@ -119,7 +119,7 @@ export function actionA() {
   G.press.a = performance.now();
   if (G.outro > 0.5) {
     sfx.coin();
-    return goToStep(0);
+    return goToStep(1);
   }
   const s = SECTIONS[G.section];
   if (s.id === 'bonus') return flip(G.cursor);
@@ -175,14 +175,20 @@ export function onKey(e: KeyboardEvent) {
     case 'ArrowLeft':
       e.preventDefault();
       return bonus ? moveCursor(-1) : prev();
-    case 'ArrowDown':
     case 'PageDown':
       e.preventDefault();
-      return bonus && G.cursor < GRID.cols ? moveCursor(GRID.cols) : next();
-    case 'ArrowUp':
+      return next();
     case 'PageUp':
       e.preventDefault();
-      return bonus && G.cursor >= GRID.cols ? moveCursor(-GRID.cols) : prev();
+      return prev();
+    case 'ArrowDown':
+      e.preventDefault();
+      if (bonus) return G.cursor < GRID.cols ? moveCursor(GRID.cols) : undefined;
+      return next();
+    case 'ArrowUp':
+      e.preventDefault();
+      if (bonus) return G.cursor >= GRID.cols ? moveCursor(-GRID.cols) : undefined;
+      return prev();
     case 'Enter':
     case 'a':
     case 'A':

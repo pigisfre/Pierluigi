@@ -32,14 +32,14 @@ export const GITHUB = 'https://github.com/pigisfre';
 export const SECTIONS: Section[] = [
   {
     id: 'start',
-    game: 'Gettone',
+    game: 'Inizio',
     label: 'Inizio',
     accent: '#ff6a4a',
     pages: [
       {
         kicker: 'Full Stack Game',
         title: 'Inserisci il gettone.',
-        body: 'Scorri, usa le frecce o il joystick per iniziare.',
+        body: 'Scorri, usa le frecce o tocca lo schermo per iniziare.',
       },
     ],
     action: { label: 'Gioca' },
@@ -96,7 +96,7 @@ export const SECTIONS: Section[] = [
         actionLabel: 'Gioca',
       },
       {
-        kicker: 'Missione 3 · Equipaggiamento',
+        kicker: 'Missione 3 · Strumenti',
         title: 'Gli strumenti del mestiere.',
         body: 'React, Angular e TypeScript. Java e Spring Boot. PostgreSQL, Oracle e MongoDB. Docker e Kubernetes. Claude Code a supporto dello sviluppo.',
         tags: ['React', 'Angular', 'TypeScript', 'Java', 'Spring Boot', 'Docker'],
@@ -124,7 +124,7 @@ export const SECTIONS: Section[] = [
       {
         kicker: 'Record · Competenze',
         title: 'Frontend, backend, delivery.',
-        body: 'React, Angular e TypeScript; Java 21, Spring Boot e microservizi; PostgreSQL, Oracle e MongoDB; Docker e Kubernetes; sviluppo assistito da AI.',
+        body: 'Sullo schermo, lo stack con cui lavoro ogni giorno: dalle interfacce ai servizi, fino ai dati e al rilascio.',
       },
       {
         kicker: 'Record · Formazione',

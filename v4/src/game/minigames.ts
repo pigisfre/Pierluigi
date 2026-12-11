@@ -7,13 +7,13 @@ export const now = () => performance.now() / 1000;
 export const GOAL = 5;
 const SW = 320;
 
-type Flash = { at: number; ok: boolean };
-const flash = (): Flash => ({ at: -9, ok: true });
+type Flash = { at: number; ok: boolean; msg: string };
+const flash = (): Flash => ({ at: -9, ok: true, msg: '' });
 
 export const MINI = {
-  kiosk: { started: false, hits: 0, done: false, target: 2, f: flash() },
-  deploy: { started: false, hits: 0, done: false, zone: 0.6, width: 0.24, f: flash() },
-  stack: { started: false, done: false, layers: [{ x: 100, w: 120 }], t0: now(), f: flash() },
+  kiosk: { started: false, hits: 0, done: false, doneAt: 0, target: 2, f: flash() },
+  deploy: { started: false, hits: 0, done: false, doneAt: 0, zone: 0.6, width: 0.24, f: flash() },
+  stack: { started: false, done: false, doneAt: 0, layers: [{ x: 100, w: 120 }], t0: now(), f: flash() },
 };
 const list = () => [MINI.kiosk, MINI.deploy, MINI.stack];
 
@@ -33,9 +33,13 @@ export function missionLabel(i: number) {
 }
 export const done = () => [MINI.kiosk.done, MINI.deploy.done, MINI.stack.done];
 
-function hit(f: Flash, ok: boolean) {
+/** pausa dopo "missione compiuta": chi preme A a raffica non salta la missione successiva */
+const LOCK = 0.9;
+
+function hit(f: Flash, ok: boolean, msg = ok ? 'OK!' : 'RIPROVA!') {
   f.at = now();
   f.ok = ok;
+  f.msg = msg;
   (ok ? sfx.match : sfx.miss)();
 }
 
@@ -58,10 +62,14 @@ function kioskPress(i: number) {
     k.target = n;
     if (k.hits >= GOAL) {
       k.done = true;
+      k.doneAt = now();
       setTimeout(sfx.win, 150);
     }
     hit(k.f, true);
-  } else hit(k.f, false);
+  } else {
+    k.hits = Math.max(0, k.hits - 1);
+    hit(k.f, false, 'PULSANTE SBAGLIATO');
+  }
 }
 
 // ——— Missione 2 · Enterprise: rilascia il servizio quando l'indicatore è nella zona verde ———
@@ -77,10 +85,14 @@ function deployPress() {
     d.width = Math.max(0.12, d.width * 0.88);
     if (d.hits >= GOAL) {
       d.done = true;
+      d.doneAt = now();
       setTimeout(sfx.win, 150);
     }
     hit(d.f, true);
-  } else hit(d.f, false);
+  } else {
+    d.hits = Math.max(0, d.hits - 1);
+    hit(d.f, false, deployMarker() < d.zone ? 'TROPPO PRESTO' : 'TROPPO TARDI');
+  }
 }
 
 // ——— Missione 3 · Strumenti: impila gli strati dello stack ———
@@ -100,12 +112,13 @@ function stackPress() {
   const a = Math.max(x, top.x);
   const b = Math.min(x + top.w, top.x + top.w);
   if (b - a < 6) {
-    s.layers = [{ x: 100, w: 120 }];
-    hit(s.f, false);
+    if (s.layers.length > 1) s.layers.pop();
+    hit(s.f, false, 'FUORI BORDO');
   } else {
     s.layers.push({ x: a, w: b - a });
     if (s.layers.length >= LAYERS.length) {
       s.done = true;
+      s.doneAt = now();
       setTimeout(sfx.win, 150);
     }
     hit(s.f, true);
@@ -116,7 +129,7 @@ function stackPress() {
 /** pulsante A durante una missione: inizia, gioca, oppure (a missione compiuta) chiede di andare avanti */
 export function missionPress(i: number): 'next' | void {
   const m = list()[i];
-  if (m.done) return 'next';
+  if (m.done) return now() - m.doneAt < LOCK ? undefined : 'next';
   if (!m.started) {
     m.started = true;
     MINI.stack.t0 = now();

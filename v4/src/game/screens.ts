@@ -61,7 +61,16 @@ function wrap(c: C, s: string, max: number, size = 10): string[] {
   return out;
 }
 
-const blink = (t: number, hz = 1.6) => Math.floor(t * hz * 2) % 2 === 0;
+const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const blink = (t: number, hz = 1.6) => REDUCED || Math.floor(t * hz * 2) % 2 === 0;
+
+/** inviti all'azione: pulsano tra pieno e metà, non spariscono mai */
+function cta(c: C, t: number, draw: () => void) {
+  c.save();
+  c.globalAlpha = blink(t, 1.2) ? 1 : 0.55;
+  draw();
+  c.restore();
+}
 
 function frame(c: C, accent: string, t: number, title?: string) {
   const s = SECTIONS[G.section];
@@ -210,9 +219,9 @@ function progress(c: C, n: number, x: number, y: number, accent: string) {
   }
 }
 
-function feedback(c: C, f: { at: number; ok: boolean }) {
-  if (now() - f.at > 0.45) return;
-  plate(c, f.ok ? 'OK!' : 'RIPROVA!', W / 2, 30, 9, f.ok ? GOOD : ACCENT);
+function feedback(c: C, f: { at: number; ok: boolean; msg: string }) {
+  if (now() - f.at > (f.ok ? 0.45 : 0.8)) return;
+  plate(c, f.msg || (f.ok ? 'OK!' : 'RIPROVA!'), W / 2, 38, 9, f.ok ? GOOD : ACCENT);
 }
 
 function missionDone(c: C, accent: string) {
@@ -220,7 +229,7 @@ function missionDone(c: C, accent: string) {
   c.fillStyle = 'rgba(21,20,18,.86)';
   c.fillRect(0, 90, W, 64);
   glowText(c, 'MISSIONE COMPIUTA!', W / 2, 100, 16, accent);
-  if (blink(now())) text(c, last ? 'A: VAI AI RECORD' : 'A: PROSSIMA MISSIONE', W / 2, 128, 9, '#ffffff', 'center', 700);
+  cta(c, now(), () => text(c, last ? 'A: VAI AI RECORD' : 'A: PROSSIMA MISSIONE', W / 2, 128, 9, '#ffffff', 'center', 700));
 }
 
 /** scheda iniziale: quale missione è, che gioco è, qual è l'obiettivo */
@@ -234,7 +243,7 @@ function missionIntro(c: C, i: number, accent: string) {
   text(c, m.game, W / 2, 114, 10, '#ffffff', 'center', 700);
   text(c, 'OBIETTIVO', W / 2, 140, 9, MUTED, 'center');
   text(c, m.goal, W / 2, 154, 10, accent, 'center', 700);
-  if (blink(now())) plate(c, 'PREMI A PER INIZIARE', W / 2, 190, 10, '#ffffff');
+  cta(c, now(), () => plate(c, 'PREMI A PER INIZIARE', W / 2, 190, 10, '#ffffff'));
 }
 
 function kiosk(c: C, t: number, accent: string) {
@@ -389,7 +398,7 @@ function curriculum(c: C, t: number, accent: string) {
       text(c, r, 206, y, 10, col, 'left', i === 0 ? 700 : 400);
     });
     if (blink(t, 1.2)) text(c, 'NUOVO!', W - 16, 62, 8, GOOD, 'right', 700);
-    if (blink(t)) plate(c, 'PREMI A: APRI IL CV COMPLETO', W / 2, 172, 10, accent);
+    cta(c, t, () => plate(c, 'PREMI A: APRI IL CV COMPLETO', W / 2, 172, 10, accent));
     return;
   }
   if (p === 1) {
@@ -512,7 +521,7 @@ function contatti(c: C, t: number, accent: string) {
   text(c, EMAIL.toUpperCase(), 24, 148, 11, '#ffffff', 'left', 700);
   text(c, 'GITHUB', 24, 168, 9, MUTED);
   text(c, 'GITHUB.COM/PIGISFRE', 24, 180, 11, '#ffffff', 'left', 700);
-  if (blink(t)) plate(c, 'PREMI A: ENTRA IN PARTITA', W / 2, 208, 10, accent);
+  cta(c, t, () => plate(c, 'PREMI A: SCRIVIMI', W / 2, 208, 10, accent));
 }
 
 const DRAW = { start, profilo, progetti, curriculum, bonus, contatti };
@@ -522,6 +531,14 @@ export function drawScreen(c: C, t: number) {
   c.imageSmoothingEnabled = false;
   c.fillStyle = BG;
   c.fillRect(0, 0, W, H);
+  if (G.outro > 0.5) return gameOver(c, t);
   const s = SECTIONS[G.section];
   DRAW[s.id](c, t, s.accent);
+}
+
+/** fine partita (si vede in modalità rapida; nel 3D lo schermo si spegne) */
+function gameOver(c: C, t: number) {
+  text(c, 'GAME OVER?', W / 2, 70, 24, ACCENT, 'center', 700);
+  text(c, 'GRAZIE PER AVER GIOCATO', W / 2, 112, 10, INK, 'center', 700);
+  cta(c, t, () => plate(c, 'PREMI A: GIOCA ANCORA', W / 2, 160, 10, '#ffffff'));
 }

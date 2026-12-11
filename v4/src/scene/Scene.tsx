@@ -143,6 +143,8 @@ function Wall() {
   );
 }
 
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function MainCabinet() {
   const crtRef = useRef<THREE.ShaderMaterial | null>(null);
   const light = useRef<THREE.PointLight>(null);
@@ -174,7 +176,7 @@ function MainCabinet() {
     m.uniforms.uTime.value = clock.elapsedTime;
     const sw = clamp01(1 - (now - G.switchAt) / 420);
     const pg = 0.4 * clamp01(1 - (now - G.pageAt) / 200);
-    m.uniforms.uStatic.value = Math.max(sw, pg);
+    m.uniforms.uStatic.value = REDUCED ? 0 : Math.max(sw, pg);
     if (light.current) {
       color.set(SECTIONS[G.section].accent).lerp(new THREE.Color('#ffffff'), 0.85);
       light.current.color.copy(color);

@@ -94,6 +94,26 @@ function MailBox() {
   );
 }
 
+/** mentre arriva il 3D: un messaggio in tema e, se tarda, la via veloce */
+function Loader({ onQuick }: { onQuick: () => void }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), 3000);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <div className="loader" role="status">
+      <p className="pix">Accensione del cabinato…</p>
+      <span className="loader-bar" aria-hidden="true" />
+      {slow && (
+        <button type="button" className="btn" onClick={onQuick}>
+          Gioca in modalità rapida
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Caption() {
   useGame();
   const s = SECTIONS[G.section];
@@ -105,7 +125,7 @@ function Caption() {
         <span>Schermata {G.section + 1}/{total}</span>
         <span>{s.game}</span>
       </p>
-      <p className="cap-kicker">{p.kicker}</p>
+      {p.kicker.toLowerCase() !== s.game.toLowerCase() && <p className="cap-kicker">{p.kicker}</p>}
       <h2 className="cap-title">{p.title}</h2>
       <p className="cap-body">{p.body}</p>
       {s.id === 'contatti' && <MailBox />}
@@ -132,6 +152,9 @@ function Caption() {
           ▶
         </button>
       </div>
+      <p className="cap-keys">
+        <kbd>Invio</kbd> = A · <kbd>Esc</kbd> = B, indietro · <kbd>frecce</kbd> per muoverti
+      </p>
     </aside>
   );
 }
@@ -139,9 +162,13 @@ function Caption() {
 function CvDialog() {
   useSyncExternalStore(onChange, () => G.cv);
   const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const d = ref.current!;
-    if (G.cv && !d.open) d.showModal();
+    if (G.cv && !d.open) {
+      d.showModal();
+      closeRef.current?.focus();
+    }
     if (!G.cv && d.open) d.close();
   });
   const close = () => {
@@ -156,7 +183,7 @@ function CvDialog() {
           <button type="button" onClick={() => window.print()}>
             Stampa / PDF
           </button>
-          <button type="button" onClick={close} aria-label="Chiudi il curriculum">
+          <button type="button" onClick={close} aria-label="Chiudi il curriculum" ref={closeRef}>
             Chiudi ✕
           </button>
         </div>
@@ -345,10 +372,11 @@ export function App() {
     <>
       <div className="stage" data-quick={quick ? '1' : '0'}>
         {quick ? <QuickScreen /> : ready && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<Loader onQuick={toggleQuick} />}>
             <Stage3D />
           </Suspense>
         )}
+        {!quick && !ready && <Loader onQuick={toggleQuick} />}
       </div>
 
       <header className="hud">
@@ -363,10 +391,10 @@ export function App() {
             Contatti
           </button>
           <button type="button" onClick={toggleSound} aria-pressed={sound}>
-            Suono {sound ? 'on' : 'off'}
+            Suono: {sound ? 'on' : 'off'}
           </button>
           <button type="button" onClick={toggleQuick} aria-pressed={quick}>
-            <span className="lg">Modalità </span>rapida
+            <span className="lg">Modalità </span>rapida: {quick ? 'on' : 'off'}
           </button>
         </nav>
       </header>

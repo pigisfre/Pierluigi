@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, MeshReflectorMaterial, useTexture } from '@react-three/drei';
-import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { BlendFunction, ToneMappingMode } from 'postprocessing';
 import { Cabinet, SCREEN_H, SCREEN_W, screenFace } from './Cabinet';
-import { PALETTES, neonSign } from './art';
+import { PALETTES } from './art';
 import { G } from '../game/state';
 import { screenCanvas, screenVersion } from '../game/loop';
 import { W, H } from '../game/screens';
@@ -111,14 +111,14 @@ function Floor({ mobile }: { mobile: boolean }) {
         blur={[300, 90]}
         resolution={mobile ? 512 : 1024}
         mixBlur={1}
-        mixStrength={3}
+        mixStrength={0.5}
         mirror={0}
         roughness={0.9}
         depthScale={1.1}
         minDepthThreshold={0.4}
         maxDepthThreshold={1.4}
-        color="#0c0a14"
-        metalness={0.4}
+        color="#d9d1c2"
+        metalness={0.05}
         roughnessMap={rough}
         normalMap={nor}
         normalScale={new THREE.Vector2(0.4, 0.4)}
@@ -127,29 +127,18 @@ function Floor({ mobile }: { mobile: boolean }) {
   );
 }
 
-function Neon() {
-  const sign = useMemo(() => neonSign(), []);
-  const tube = (c: string, k = 3) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), toneMapped: false });
-  const cyan = useMemo(() => tube('#2de2ff'), []);
-  const pink = useMemo(() => tube('#ff3fa4'), []);
+/** parete chiara con zoccolo: niente insegne, la sala resta pulita */
+function Wall() {
   return (
     <group>
-      <mesh position={[0, 1.6, -1.6]} receiveShadow>
-        <planeGeometry args={[16, 6]} />
-        <meshStandardMaterial color="#0d0a18" roughness={0.92} />
+      <mesh position={[0, 3, -1.6]} receiveShadow>
+        <planeGeometry args={[20, 6]} />
+        <meshStandardMaterial color="#ebe5d8" roughness={0.95} />
       </mesh>
-      <mesh position={[0.45, 2.2, -1.58]}>
-        <planeGeometry args={[1.8, 0.9]} />
-        <meshBasicMaterial map={sign} transparent toneMapped={false} color={new THREE.Color(1.6, 1.6, 1.6)} depthWrite={false} />
+      <mesh position={[0, 0.06, -1.58]}>
+        <boxGeometry args={[20, 0.12, 0.03]} />
+        <meshStandardMaterial color="#d3c9b6" roughness={0.8} />
       </mesh>
-      <mesh position={[0, 0.03, -1.56]} material={cyan}>
-        <boxGeometry args={[16, 0.025, 0.025]} />
-      </mesh>
-      {[-2.4, 2.4].map((x) => (
-        <mesh key={x} position={[x, 1.6, -1.56]} material={pink}>
-          <boxGeometry args={[0.025, 3.2, 0.025]} />
-        </mesh>
-      ))}
     </group>
   );
 }
@@ -187,9 +176,9 @@ function MainCabinet() {
     const pg = 0.4 * clamp01(1 - (now - G.pageAt) / 200);
     m.uniforms.uStatic.value = Math.max(sw, pg);
     if (light.current) {
-      color.set(SECTIONS[G.section].accent).lerp(new THREE.Color('#ffffff'), 0.35);
+      color.set(SECTIONS[G.section].accent).lerp(new THREE.Color('#ffffff'), 0.85);
       light.current.color.copy(color);
-      light.current.intensity = 0.9 * power;
+      light.current.intensity = 0.4 * power;
     }
   });
 
@@ -217,10 +206,9 @@ function MainCabinet() {
 function Post({ mobile }: { mobile: boolean }) {
   return (
     <EffectComposer multisampling={mobile ? 0 : 4}>
-      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.6} radius={0.7} />
       <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-      <Vignette offset={0.25} darkness={0.75} />
-      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.3} />
+      <Vignette offset={0.35} darkness={0.35} />
+      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.08} />
     </EffectComposer>
   );
 }
@@ -229,16 +217,15 @@ export function Scene() {
   const mobile = useThree((s) => s.size.width / s.size.height < 1.15);
   return (
     <>
-      <color attach="background" args={['#07060d']} />
-      <fog attach="fog" args={['#07060d', 5, 13]} />
+      <color attach="background" args={['#f3efe6']} />
+      <fog attach="fog" args={['#f3efe6', 6, 16]} />
       <Rig />
-      <ambientLight intensity={0.25} color="#6b5bd6" />
-      <spotLight position={[0.8, 3.6, 2.4]} angle={0.5} penumbra={0.85} intensity={38} color="#ffd9f0" decay={2} distance={9} />
-      <pointLight position={[-1.8, 2.3, -1.0]} intensity={7} color="#2de2ff" decay={2} distance={6} />
-      <pointLight position={[1.8, 2.1, -1.0]} intensity={7} color="#ff3fa4" decay={2} distance={6} />
+      <ambientLight intensity={0.9} color="#fff8ee" />
+      <directionalLight position={[-3, 5, 4]} intensity={1.2} color="#ffffff" />
+      <spotLight position={[0.8, 3.6, 2.4]} angle={0.5} penumbra={0.85} intensity={30} color="#fff4e4" decay={2} distance={9} />
       <Environment resolution={128} frames={1}>
-        <Lightformer form="rect" intensity={2} color="#ff3fa4" position={[-3, 2, 2]} scale={[2, 4, 1]} />
-        <Lightformer form="rect" intensity={2} color="#2de2ff" position={[3, 2, 2]} scale={[2, 4, 1]} />
+        <Lightformer form="rect" intensity={1.5} color="#ffffff" position={[-3, 2, 2]} scale={[2, 4, 1]} />
+        <Lightformer form="rect" intensity={1.5} color="#fff4e4" position={[3, 2, 2]} scale={[2, 4, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 4, 3]} scale={[4, 1, 1]} />
       </Environment>
 
@@ -246,9 +233,9 @@ export function Scene() {
       <Cabinet palette={PALETTES[1]} demo="REFACTOR" position={[-1.3, 0, -0.6]} rotation={[0, 0.38, 0]} />
       <Cabinet palette={PALETTES[2]} demo="DEPLOY" position={[1.3, 0, -0.6]} rotation={[0, -0.38, 0]} />
 
-      <Neon />
+      <Wall />
       <Floor mobile={mobile} />
-      <ContactShadows position={[0, 0.002, 0]} scale={7} opacity={0.7} blur={2.2} far={2.2} resolution={512} frames={1} color="#000000" />
+      <ContactShadows position={[0, 0.002, 0]} scale={7} opacity={0.45} blur={2.4} far={2.2} resolution={512} frames={1} color="#3a3127" />
       <Post mobile={mobile} />
     </>
   );

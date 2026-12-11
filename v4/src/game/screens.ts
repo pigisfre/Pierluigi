@@ -13,10 +13,12 @@ export const PIXEL_FONT = 'Silkscreen, ui-monospace, monospace';
 const snap = (size: number) => (size < 14 ? 8 : size < 20 ? 16 : size < 28 ? 24 : 32);
 const font = (size: number, weight: number) => `${weight >= 600 || size >= 14 ? 700 : 400} ${snap(size)}px ${PIXEL_FONT}`;
 
-const INK = '#f4f1ff';
-const MUTED = '#b9b3d9';
-const DIM = '#3a3458';
-const BG = '#05040b';
+const INK = '#f2ede3';
+const MUTED = '#b5ada0';
+const DIM = '#3e3a34';
+const BG = '#151412';
+const ACCENT = '#ff6a4a';
+const GOOD = '#8fd19e';
 
 type C = CanvasRenderingContext2D;
 
@@ -34,18 +36,13 @@ function width(c: C, s: string, size = 10, weight = 500) {
 }
 
 function glowText(c: C, s: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign = 'center') {
-  c.save();
-  c.shadowColor = color;
-  c.shadowBlur = 8;
-  text(c, s, x, y, size, color, align, 700);
-  c.restore();
   text(c, s, x, y, size, color, align, 700);
 }
 
 /** testo su una fascia scura, sempre leggibile sopra la grafica */
 function plate(c: C, s: string, x: number, y: number, size: number, color: string) {
   const w = width(c, s, size, 700) + 14;
-  c.fillStyle = 'rgba(5,4,11,.88)';
+  c.fillStyle = 'rgba(21,20,18,.88)';
   c.fillRect(Math.round(x - w / 2), y - 4, Math.round(w), size + 8);
   text(c, s, x, y, size, color, 'center', 700);
 }
@@ -80,47 +77,9 @@ function frame(c: C, accent: string, t: number, title?: string) {
     }
 }
 
-function stars(c: C, t: number, dense = 60) {
-  for (let i = 0; i < dense; i++) {
-    const x = (i * 97.13 + t * (6 + (i % 3) * 5)) % W;
-    const y = (i * 53.71) % (H * 0.55);
-    c.fillStyle = i % 7 === 0 ? '#ffffff' : '#6b62a3';
-    c.fillRect(Math.floor(x), Math.floor(y), 1, 1);
-  }
-}
-
-function synthGrid(c: C, t: number, horizon: number, color: string) {
-  const g = c.createLinearGradient(0, horizon - 44, 0, horizon);
-  g.addColorStop(0, '#ffc247');
-  g.addColorStop(1, '#ff3fa4');
-  c.fillStyle = g;
-  c.beginPath();
-  c.arc(W / 2, horizon, 42, Math.PI, 0);
-  c.fill();
-  c.fillStyle = BG;
-  for (let i = 0; i < 5; i++) c.fillRect(W / 2 - 44, horizon - 5 - i * 8, 88, 1 + i * 0.6);
-  c.fillStyle = '#0d0820';
-  c.fillRect(0, horizon, W, H - horizon);
-  c.strokeStyle = color;
-  c.lineWidth = 1;
-  c.beginPath();
-  for (let i = -12; i <= 12; i++) {
-    c.moveTo(W / 2 + i * 6, horizon);
-    c.lineTo(W / 2 + i * 60, H);
-  }
-  const ph = (t * 0.6) % 1;
-  for (let k = 0; k < 7; k++) {
-    const z = (k + ph) / 7;
-    const y = horizon + Math.pow(z, 2.2) * (H - horizon);
-    c.moveTo(0, Math.round(y) + 0.5);
-    c.lineTo(W, Math.round(y) + 0.5);
-  }
-  c.stroke();
-}
-
 /** stemma con le iniziali, al posto di un personaggio */
 function badge(c: C, x: number, y: number, size: number, accent: string) {
-  c.fillStyle = '#120f22';
+  c.fillStyle = '#22201c';
   c.fillRect(x, y, size, size);
   c.strokeStyle = accent;
   c.lineWidth = 2;
@@ -132,10 +91,11 @@ function badge(c: C, x: number, y: number, size: number, accent: string) {
 // ——— schermate ———
 
 function start(c: C, t: number) {
-  stars(c, t);
-  synthGrid(c, t, 182, '#ff3fa4');
-  glowText(c, 'FULL STACK', W / 2, 62, 32, '#ff3fa4');
-  glowText(c, 'GAME', W / 2, 104, 16, '#2de2ff');
+  void t;
+  text(c, 'FULL STACK', W / 2, 74, 32, ACCENT, 'center', 700);
+  text(c, 'GAME', W / 2, 116, 16, INK, 'center', 700);
+  c.fillStyle = DIM;
+  c.fillRect(W / 2 - 60, 150, 120, 1);
 }
 
 const WORLDS = ['CAPGEMINI', 'DELOITTE', '???'];
@@ -202,7 +162,7 @@ function profilo(c: C, t: number, accent: string) {
     const on = i === here;
     c.fillStyle = on ? accent : i < 2 ? INK : DIM;
     c.fillRect(xs[i] - 4, y, 9, 9);
-    text(c, s, xs[i], y + 14, 9, on ? accent : i < 2 ? MUTED : '#6b62a3', 'center', on ? 700 : 500);
+    text(c, s, xs[i], y + 14, 9, on ? accent : i < 2 ? MUTED : '#7a7268', 'center', on ? 700 : 500);
     if (on && blink(t, 1.2)) text(c, 'G1', xs[i], y - 14, 9, '#ffffff', 'center', 700);
   });
 }
@@ -252,12 +212,12 @@ function progress(c: C, n: number, x: number, y: number, accent: string) {
 
 function feedback(c: C, f: { at: number; ok: boolean }) {
   if (now() - f.at > 0.45) return;
-  plate(c, f.ok ? 'OK!' : 'RIPROVA!', W / 2, 30, 9, f.ok ? '#3ddc97' : '#ff4f6d');
+  plate(c, f.ok ? 'OK!' : 'RIPROVA!', W / 2, 30, 9, f.ok ? GOOD : ACCENT);
 }
 
 function missionDone(c: C, accent: string) {
   const last = G.page === 3;
-  c.fillStyle = 'rgba(5,4,11,.86)';
+  c.fillStyle = 'rgba(21,20,18,.86)';
   c.fillRect(0, 90, W, 64);
   glowText(c, 'MISSIONE COMPIUTA!', W / 2, 100, 16, accent);
   if (blink(now())) text(c, last ? 'A: VAI AI RECORD' : 'A: PROSSIMA MISSIONE', W / 2, 128, 9, '#ffffff', 'center', 700);
@@ -280,7 +240,7 @@ function missionIntro(c: C, i: number, accent: string) {
 function kiosk(c: C, t: number, accent: string) {
   const k = MINI.kiosk;
   // il totem
-  c.fillStyle = '#120f22';
+  c.fillStyle = '#22201c';
   c.fillRect(108, 40, 104, 160);
   c.strokeStyle = accent;
   c.strokeRect(108.5, 40.5, 103, 159);
@@ -291,7 +251,7 @@ function kiosk(c: C, t: number, accent: string) {
     const x = KIOSK.x + (i % KIOSK.cols) * (KIOSK.w + KIOSK.gap);
     const y = KIOSK.y + Math.floor(i / KIOSK.cols) * (KIOSK.h + KIOSK.gap);
     const lit = i === k.target && !k.done;
-    c.fillStyle = lit ? accent : '#2a2547';
+    c.fillStyle = lit ? accent : '#34302a';
     c.fillRect(x, y, KIOSK.w, KIOSK.h);
     if (lit) text(c, '!', x + KIOSK.w / 2, y + 10, 9, BG, 'center', 700);
     if (i === cur && !k.done) {
@@ -329,16 +289,16 @@ function deploy(c: C, t: number, accent: string) {
   c.stroke();
   NODES.forEach(([x, y], i) => {
     const on = i < d.hits;
-    c.fillStyle = on ? accent : '#2a2547';
+    c.fillStyle = on ? accent : '#34302a';
     c.fillRect(x - 8, y, 16, 12);
     text(c, SERVICES[i], x, y + 16, 9, on ? '#ffffff' : MUTED, 'center', on ? 700 : 400);
   });
   // la barra del rilascio
   const bx = 30;
   const bw = 260;
-  c.fillStyle = '#120f22';
+  c.fillStyle = '#22201c';
   c.fillRect(bx, 140, bw, 16);
-  c.fillStyle = '#3ddc97';
+  c.fillStyle = GOOD;
   c.fillRect(bx + (d.zone - d.width / 2) * bw, 140, d.width * bw, 16);
   const m = bx + deployMarker() * bw;
   c.fillStyle = '#ffffff';
@@ -357,7 +317,7 @@ function stacker(c: C, t: number, accent: string) {
   const base = 200;
   s.layers.forEach((l, i) => {
     const y = base - i * 22;
-    c.fillStyle = i === 0 ? '#3a3458' : accent;
+    c.fillStyle = i === 0 ? DIM : accent;
     c.fillRect(l.x, y, l.w, 18);
     text(c, LAYERS[i], l.x + l.w / 2, y + 5, 9, i === 0 ? INK : BG, 'center', 700);
   });
@@ -397,11 +357,11 @@ function progetti(c: C, t: number, accent: string) {
   const d = done();
   MISSIONS.forEach((name, i) => {
     const x = 14 + i * 100;
-    c.strokeStyle = d[i] ? '#3ddc97' : DIM;
+    c.strokeStyle = d[i] ? GOOD : DIM;
     c.strokeRect(x + 0.5, 34.5, 92, 76);
-    missionIcon(c, i, x + 26, 44, d[i] ? accent : '#8a80c8');
+    missionIcon(c, i, x + 26, 44, d[i] ? accent : '#9a9184');
     text(c, name, x + 46, 82, 10, '#ffffff', 'center', 700);
-    text(c, d[i] ? 'COMPIUTA' : 'DA GIOCARE', x + 46, 96, 8, d[i] ? '#3ddc97' : MUTED, 'center');
+    text(c, d[i] ? 'COMPIUTA' : 'DA GIOCARE', x + 46, 96, 8, d[i] ? GOOD : MUTED, 'center');
   });
   plate(c, 'TRE MISSIONI, TRE GIOCHI', W / 2, 138, 9, accent);
   text(c, 'AVANZA PER GIOCARLE', W / 2, 160, 9, MUTED, 'center');
@@ -428,7 +388,7 @@ function curriculum(c: C, t: number, accent: string) {
       text(c, b, 100, y, 10, col, 'left', 700);
       text(c, r, 206, y, 10, col, 'left', i === 0 ? 700 : 400);
     });
-    if (blink(t, 1.2)) text(c, 'NUOVO!', W - 16, 62, 8, '#3ddc97', 'right', 700);
+    if (blink(t, 1.2)) text(c, 'NUOVO!', W - 16, 62, 8, GOOD, 'right', 700);
     if (blink(t)) plate(c, 'PREMI A: APRI IL CV COMPLETO', W / 2, 172, 10, accent);
     return;
   }
@@ -496,16 +456,16 @@ function bonus(c: C, t: number, accent: string) {
     const cy = y + Math.floor(i / cols) * (h + gy);
     const sel = G.cursor === i;
     if (card.open || card.done) {
-      c.fillStyle = '#120f22';
+      c.fillStyle = '#22201c';
       c.fillRect(cx, cy, w, h);
       c.strokeStyle = card.done ? CARD_COLORS[card.kind] : INK;
       c.strokeRect(cx + 0.5, cy + 0.5, w - 1, h - 1);
       drawSprite(c, card.kind, cx + 14, cy + 12, 3, CARD_COLORS[card.kind]);
       text(c, CARD_NAMES[card.kind], cx + w / 2, cy + 56, 10, card.done ? CARD_COLORS[card.kind] : INK, 'center', 700);
     } else {
-      c.fillStyle = '#2a1f5c';
+      c.fillStyle = '#2c2925';
       c.fillRect(cx, cy, w, h);
-      c.fillStyle = '#3b2d7a';
+      c.fillStyle = '#3a3631';
       for (let k = 0; k < 6; k++) c.fillRect(cx + 4, cy + 6 + k * 12, w - 8, 4);
       text(c, 'PS', cx + w / 2, cy + h / 2 - 6, 12, '#ffffff', 'center', 700);
     }
@@ -517,7 +477,7 @@ function bonus(c: C, t: number, accent: string) {
     }
   });
   if (G.memory.won) {
-    c.fillStyle = 'rgba(5,4,11,.9)';
+    c.fillStyle = 'rgba(21,20,18,.9)';
     c.fillRect(0, 84, W, 64);
     glowText(c, 'TUTTE LE MIE PASSIONI!', W / 2, 98, 16, accent);
     text(c, 'PREMI A PER RIGIOCARE', W / 2, 124, 10, INK, 'center');
@@ -546,7 +506,7 @@ function contatti(c: C, t: number, accent: string) {
       if (blink(t)) text(c, name, x + 68, 104, 10, '#ffffff', 'center', 700);
     }
   };
-  slot(16, 'GIOCATORE 1', 'PIERLUIGI · PRONTO', true, '#ff7a3d');
+  slot(16, 'GIOCATORE 1', 'PIERLUIGI · PRONTO', true, ACCENT);
   slot(168, 'GIOCATORE 2', 'POSTO LIBERO', false, accent);
   text(c, 'EMAIL', 24, 136, 9, MUTED);
   text(c, EMAIL.toUpperCase(), 24, 148, 11, '#ffffff', 'left', 700);

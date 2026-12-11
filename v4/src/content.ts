@@ -34,7 +34,7 @@ export const SECTIONS: Section[] = [
     id: 'start',
     game: 'Gettone',
     label: 'Inizio',
-    accent: '#ff3fa4',
+    accent: '#ff6a4a',
     pages: [
       {
         kicker: 'Full Stack Game',
@@ -48,7 +48,7 @@ export const SECTIONS: Section[] = [
     id: 'profilo',
     game: 'Crea il giocatore',
     label: 'Profilo',
-    accent: '#ff7a3d',
+    accent: '#ff6a4a',
     pages: [
       {
         kicker: 'Crea il giocatore',
@@ -72,7 +72,7 @@ export const SECTIONS: Section[] = [
     id: 'progetti',
     game: 'Le missioni',
     label: 'Progetti',
-    accent: '#3fd0ff',
+    accent: '#ff6a4a',
     pages: [
       {
         kicker: 'Le missioni',
@@ -109,7 +109,7 @@ export const SECTIONS: Section[] = [
     id: 'curriculum',
     game: 'Record',
     label: 'Curriculum',
-    accent: '#ffc247',
+    accent: '#ff6a4a',
     pages: [
       {
         kicker: 'Record',
@@ -138,7 +138,7 @@ export const SECTIONS: Section[] = [
     id: 'bonus',
     game: 'Gioco bonus · Le mie passioni',
     label: 'Hobby',
-    accent: '#9b7bff',
+    accent: '#ff6a4a',
     pages: [
       {
         kicker: 'Gioco bonus',
@@ -154,7 +154,7 @@ export const SECTIONS: Section[] = [
     id: 'contatti',
     game: 'Contatti',
     label: 'Contatti',
-    accent: '#3ddc97',
+    accent: '#ff6a4a',
     pages: [
       {
         kicker: 'Contatti',

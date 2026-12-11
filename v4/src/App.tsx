@@ -59,7 +59,7 @@ function Caption() {
   const p = s.pages[G.page];
   const total = SECTIONS.length;
   return (
-    <aside className="caption" aria-hidden="true" style={{ ['--accent' as string]: s.accent }}>
+    <aside className="caption" aria-hidden="true">
       <p className="cap-stage">
         <span>Schermata {G.section + 1}/{total}</span>
         <span>{s.game}</span>

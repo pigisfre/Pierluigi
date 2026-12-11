@@ -108,7 +108,7 @@ export const SPRITES: string[][] = [
 ];
 
 export const CARD_NAMES = ['MUSICA', 'ANIME', 'SPORT', 'CINEMA'];
-export const CARD_COLORS = ['#ff3fa4', '#ffc247', '#3ddc97', '#2de2ff'];
+export const CARD_COLORS = ['#ff6a4a', '#e8c26a', '#8fd19e', '#86b4e0'];
 
 export function drawSprite(c: CanvasRenderingContext2D, i: number, x: number, y: number, px: number, color: string) {
   const s = SPRITES[i];

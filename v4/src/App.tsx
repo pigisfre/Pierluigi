@@ -5,7 +5,9 @@ import { G } from './state';
 import { buildLabel } from './version';
 import { enter, toTop } from './nav';
 import { initEffects, tune } from './effects';
-import { ASPECT, INTRO_BG, deviceFor, drawIntro, introLayout } from './intro';
+import { ASPECT, ASCII_ACCENT, ASCII_INK, INTRO_BG, MONO, deviceFor, drawIntro, introLayout, monoAdvance } from './intro';
+import { loadAscii, useAsciiFrames } from './useAscii';
+import type { AsciiFrame } from './ascii';
 
 const Stage3D = lazy(() => import('./scene/Stage3D'));
 
@@ -35,15 +37,20 @@ function QuickDevice({ vp }: { vp: VP }) {
   const device = deviceFor(vp.w, vp.h);
   const host = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLCanvasElement>(null);
+  const last = useRef<AsciiFrame | null>(null);
+  const draw = () => screen.current && drawIntro(screen.current, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1), last.current);
   useEffect(() => {
     let live = true;
-    const draw = () => live && drawIntro(screen.current!, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1));
     draw();
-    Promise.all([document.fonts.load('600 32px Archivo'), document.fonts.load('500 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(draw, draw);
+    Promise.all([document.fonts.load('600 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(() => live && draw());
     return () => {
       live = false;
     };
   }, [vp.w, vp.h, device]);
+  useAsciiFrames(introLayout(vp.w, vp.h).ascii, (f) => {
+    last.current = f;
+    draw();
+  });
   // zoom verso lo schermo, guidato dallo scroll: scala e spostamento calcolati sul layout fermo
   useEffect(() => {
     const el = host.current!;
@@ -77,9 +84,26 @@ function QuickDevice({ vp }: { vp: VP }) {
 
 /** il primo blocco della pagina: identico allo schermo a tutto campo, poi scorre via */
 function IntroScreen({ vp }: { vp: VP }) {
-  const { items, line } = introLayout(vp.w, vp.h);
+  const { ascii, items, line } = introLayout(vp.w, vp.h);
+  const pre = useRef<HTMLPreElement>(null);
+  const nameRef = useRef<HTMLSpanElement>(null);
+  const roleRef = useRef<HTMLSpanElement>(null);
+  useAsciiFrames(ascii, (f) => {
+    const el = pre.current;
+    if (!el || !f.lines.length) return;
+    const fs = f.cw / monoAdvance();
+    el.style.fontSize = `${fs}px`;
+    el.style.lineHeight = `${f.rh}px`;
+    el.style.left = `${vp.w / 2 - (f.lines[0].length * f.cw) / 2}px`;
+    nameRef.current!.textContent = f.lines.slice(0, f.split).join('\n') + '\n';
+    roleRef.current!.textContent = f.lines.slice(f.split).join('\n');
+  });
   return (
     <div className="intro-screen" style={{ height: vp.h, marginTop: -vp.h, background: INTRO_BG }} aria-hidden="true" onClick={enter}>
+      <pre ref={pre} className="intro-ascii" style={{ top: vp.h / 2 + ascii.top, fontFamily: MONO }}>
+        <span ref={nameRef} style={{ color: ASCII_INK }} />
+        <span ref={roleRef} style={{ color: ASCII_ACCENT }} />
+      </pre>
       {items.map((it) => (
         <span
           key={it.text}
@@ -409,6 +433,79 @@ function Hud() {
   );
 }
 
+
+// ——— barra di avanzamento: un indicatore da monitor che si riempie scendendo ———
+
+function Progress() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [marks, setMarks] = useState<{ id: string; label: string; at: number }[]>([]);
+  const [cur, setCur] = useState('');
+  useEffect(() => {
+    const el = ref.current!;
+    const num = el.querySelector<HTMLElement>('.prog-num')!;
+    let range = { a: 0, b: 1 };
+    const measure = () => {
+      const body = document.querySelector<HTMLElement>('.page-body');
+      if (!body) return;
+      const a = body.getBoundingClientRect().top + scrollY - 72;
+      const b = Math.max(a + 1, document.documentElement.scrollHeight - innerHeight);
+      range = { a, b };
+      setMarks(
+        NAV.map((n) => {
+          const s = document.getElementById(n.id);
+          const y = s ? s.getBoundingClientRect().top + scrollY - 72 : a;
+          return { ...n, at: Math.min(1, Math.max(0, (y - range.a) / (range.b - range.a))) };
+        }),
+      );
+    };
+    let last = '';
+    const upd = () => {
+      const p = Math.min(1, Math.max(0, (scrollY - range.a) / (range.b - range.a)));
+      el.style.setProperty('--p', p.toFixed(4));
+      num.textContent = String(Math.round(p * 100)).padStart(3, '0');
+      let id = '';
+      for (const n of NAV) {
+        const s = document.getElementById(n.id);
+        if (s && s.getBoundingClientRect().top < innerHeight * 0.45) id = n.id;
+      }
+      if (id !== last) setCur((last = id));
+    };
+    measure();
+    upd();
+    // le altezze cambiano quando i progetti si fissano e quando arrivano i caratteri
+    const ro = new ResizeObserver(() => (measure(), upd()));
+    ro.observe(document.body);
+    addEventListener('scroll', upd, { passive: true });
+    return () => {
+      ro.disconnect();
+      removeEventListener('scroll', upd);
+    };
+  }, []);
+  return (
+    <div className="prog" ref={ref}>
+      <span className="prog-name" aria-hidden="true">
+        {NAV.find((n) => n.id === cur)?.label ?? ''}
+      </span>
+      <div className="prog-track">
+        <span className="prog-fill" />
+        {marks.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            className={`prog-mark${m.id === cur ? ' is-on' : ''}`}
+            style={{ top: `${m.at * 100}%` }}
+            aria-label={`Vai a ${m.label}`}
+            onClick={() => tune(m.id)}
+          />
+        ))}
+      </div>
+      <span className="prog-num" aria-hidden="true">
+        000
+      </span>
+    </div>
+  );
+}
+
 // ——— il vetro dello schermo ———
 
 /**
@@ -493,6 +590,7 @@ export function App() {
 
   // apertura: la camera va dal portatile allo schermo intero mentre si scorre il primo tratto
   useEffect(() => {
+    let asciiAway = false;
     const root = document.documentElement;
     const upd = () => {
       const hero = heroRef.current;
@@ -510,6 +608,11 @@ export function App() {
       // fondo della barra in alto solo dopo lo schermo d'apertura
       root.style.setProperty('--band', scrollY > span + innerHeight * 0.85 ? '1' : '0');
       setActive(scrollY < span + innerHeight * 0.5);
+      const away = scrollY > span + innerHeight * 1.1;
+      if (away !== asciiAway) {
+        asciiAway = away;
+        loadAscii().then((m) => m.pauseAscii(away));
+      }
     };
     const resize = () => {
       setVp(viewport());
@@ -527,6 +630,7 @@ export function App() {
   return (
     <>
       <Hud />
+      <Progress />
       <Glass />
 
       <div className="stage" aria-hidden="true">

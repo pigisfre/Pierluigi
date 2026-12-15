@@ -9,7 +9,9 @@ import { Environment, Lightformer } from '@react-three/drei';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { G } from '../state';
 import { enter } from '../nav';
-import { ASPECT, drawIntro } from '../intro';
+import { ASPECT, drawIntro, introLayout } from '../intro';
+import { useAsciiFrames } from '../useAscii';
+import type { AsciiFrame } from '../ascii';
 
 const FOV = 30;
 const BG = '#151412';
@@ -112,19 +114,24 @@ function Screen() {
     x.anisotropy = 8;
     return x;
   }, [cv]);
+  // il nome in ASCII si muove: lo schermo si ridipinge a ogni fotogramma
+  const last = useRef<AsciiFrame | null>(null);
+  const draw = () => {
+    drawIntro(cv, size.width, size.height, 'laptop', Math.min(1.5, gl.getPixelRatio()), last.current);
+    tex.needsUpdate = true;
+  };
   useEffect(() => {
     let live = true;
-    const draw = () => {
-      if (!live) return;
-      drawIntro(cv, size.width, size.height, 'laptop', gl.getPixelRatio());
-      tex.needsUpdate = true;
-    };
     draw();
-    Promise.all([document.fonts.load('600 32px Archivo'), document.fonts.load('500 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(draw, draw);
+    Promise.all([document.fonts.load('600 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(() => live && draw());
     return () => {
       live = false;
     };
   }, [cv, tex, size.width, size.height, gl]);
+  useAsciiFrames(introLayout(size.width, size.height).ascii, (f) => {
+    last.current = f;
+    draw();
+  });
   useEffect(() => () => tex.dispose(), [tex]);
   return (
     <mesh

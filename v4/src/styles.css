@@ -162,6 +162,20 @@ button { font: inherit; color: inherit; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; }
 .foot { max-width: 1360px; margin: 0 auto; padding: 32px var(--gut) calc(32px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
 
+/* il nome e il ruolo in ASCII nel primo blocco */
+.intro-ascii { position: absolute; margin: 0; font-weight: 500; letter-spacing: 0; white-space: pre; pointer-events: none; text-shadow: 0 0 6px rgba(255, 214, 190, 0.22); }
+
+/* barra di avanzamento a destra: si riempie scendendo, tacche per le sezioni */
+.prog { position: fixed; z-index: 11; right: calc(var(--frame) + 18px); top: 50%; height: 44vh; transform: translateY(-50%); display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 12px; opacity: calc(var(--glass) * var(--band, 0)); transition: opacity 300ms; pointer-events: none; font-family: "JetBrains Mono", ui-monospace, monospace; --p: 0; }
+.prog-name, .prog-num { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; writing-mode: vertical-rl; transform: rotate(180deg); text-shadow: 0 0 6px rgba(255, 214, 190, 0.2); }
+.prog-num { writing-mode: horizontal-tb; transform: none; color: var(--accent); font-variant-numeric: tabular-nums; }
+.prog-track { position: relative; width: 2px; height: 100%; background: repeating-linear-gradient(to bottom, rgba(239, 233, 222, 0.16) 0 2px, transparent 2px 6px); pointer-events: auto; }
+.prog-fill { position: absolute; left: -1px; right: -1px; top: 0; height: calc(var(--p) * 100%); background: var(--accent); border-radius: 2px; box-shadow: 0 0 8px rgba(255, 122, 92, 0.7), 0 0 18px rgba(255, 122, 92, 0.35); }
+.prog-fill::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 2px; background: #ffd2c4; box-shadow: 0 0 10px rgba(255, 150, 120, 0.9); }
+.prog-mark { position: absolute; left: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.prog-mark::before { content: ''; position: absolute; left: 1px; right: 1px; top: 5px; height: 2px; background: rgba(239, 233, 222, 0.45); transition: background-color 200ms; }
+.prog-mark:hover::before, .prog-mark.is-on::before { background: var(--accent); }
+
 /* ——— movimento della pagina principale ——— */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
@@ -213,7 +227,7 @@ html.lenis, html.lenis body { height: auto; }
 
 
 @media print {
-  .glass, .hud, .stage, .hero-wrap, .hero, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
+  .glass, .hud, .prog, .stage, .hero-wrap, .hero, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
   :root { --text: #111; --muted: #444; --accent: #b8331b; --line: #ddd; --border: #ccc; --surface: #fff; --raised: #fff; color-scheme: light; }
   html, body, .page { background: #fff; box-shadow: none; }
   .sec { display: block; padding: 0; border: 0; }
@@ -253,6 +267,11 @@ html.lenis, html.lenis body { height: auto; }
   .cv > h4 + * { margin-top: 12px; }
   .cv-head { padding: 20px; }
   .cv-item { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px), (max-aspect-ratio: 23/20) {
+  .prog { right: calc(var(--frame) + 6px); height: 36vh; gap: 8px; }
+  .prog-name { display: none; }
+  .prog-num { font-size: 10px; }
 }
 @media (max-width: 360px) {
   .hud-cta { display: none; }

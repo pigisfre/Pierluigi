@@ -13,10 +13,15 @@
   --sans: Archivo, system-ui, sans-serif;
   --gut: clamp(16px, 4vw, 56px);
   --intro: 0;
+  --glass: 0;
+  --bez: clamp(10px, 1.3vw, 18px);
+  /* spessore attuale della cornice: cresce con il vetro */
+  --frame: calc(var(--bez) * var(--glass));
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { background: var(--bg); scroll-padding-top: 72px; }
+html { background: var(--bg); scroll-padding-top: 72px; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: 3px; }
 button { font: inherit; color: inherit; }
@@ -32,7 +37,7 @@ button { font: inherit; color: inherit; }
 .btn-small { font-size: 13px; padding: 7px 12px; }
 
 /* barra in alto: marchio, sezioni, azioni */
-.hud { position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px var(--gut); pointer-events: none; }
+.hud { position: fixed; z-index: 10; top: var(--frame); left: var(--frame); right: var(--frame); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px var(--gut); pointer-events: none; }
 .hud > * { pointer-events: auto; }
 .hud::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--bg); border-bottom: 1px solid var(--line); opacity: var(--band, 0); transition: opacity 200ms; pointer-events: none; }
 .brand, .hud-nav, .mode, .hud-cta, .hud-menu { height: 40px; border: 1px solid var(--border); background: rgba(243, 239, 230, 0.94); border-radius: 999px; }
@@ -158,13 +163,28 @@ button { font: inherit; color: inherit; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; }
 .foot { max-width: 1360px; margin: 0 auto; padding: 28px var(--gut) calc(28px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
 
+/* il vetro dello schermo, sopra tutto: cornice, riflessi, subpixel (schermo piatto) */
+.glass { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; opacity: var(--glass); --gx: 0; --gy: 0; }
+.glass > div { position: absolute; }
+/* luce non uniforme: un filo più chiaro al centro, bordi che calano */
+.glass-light { inset: 0; background: radial-gradient(120% 90% at 50% 45%, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 55%, rgba(20, 16, 12, 0.1) 100%); }
+/* la trama dei subpixel, visibile solo da vicino */
+.glass-pixels { inset: 0; opacity: 0.5; mix-blend-mode: multiply; background: repeating-linear-gradient(90deg, rgba(255, 60, 60, 0.05) 0 1px, rgba(60, 255, 60, 0.05) 1px 2px, rgba(60, 60, 255, 0.05) 2px 3px), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 3px); }
+/* riflesso diagonale della luce sul vetro */
+.glass-sheen { inset: -20%; mix-blend-mode: screen; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.09) 38%, rgba(255, 255, 255, 0.02) 46%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0) 66%); transform: translate(calc(var(--gx) * -14px), calc(var(--gy) * -10px)); }
+/* una finestra della stanza che si specchia, sfocata */
+.glass-window { top: -12%; right: 6%; width: 26vw; height: 46vh; border-radius: 8px; mix-blend-mode: screen; background: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015)); filter: blur(28px); transform: translate(calc(var(--gx) * -22px), calc(var(--gy) * -16px)) skewX(-6deg); }
+/* la cornice del portatile: bordo scuro con angoli interni arrotondati e l'ombra del vetro */
+.glass-frame { inset: 0; }
+.glass-frame::before { content: ''; position: absolute; inset: var(--frame) var(--frame) calc(var(--frame) * 1.35); border-radius: calc(var(--frame) * 0.7); box-shadow: 0 0 0 100vmax #121110, inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 3px 10px rgba(0, 0, 0, 0.22), inset 0 0 40px rgba(0, 0, 0, 0.08); }
+
 /* avviso versione leggera */
-.toast { position: fixed; z-index: 11; left: var(--gut); bottom: 20px; max-width: 380px; display: grid; gap: 12px; justify-items: start; padding: 16px 18px; background: var(--text); color: var(--bg); border-radius: 14px; box-shadow: 0 20px 40px -20px rgba(40, 30, 20, 0.6); }
+.toast { position: fixed; z-index: 11; left: calc(var(--gut) + var(--frame)); bottom: calc(20px + var(--frame) * 1.35); max-width: 380px; display: grid; gap: 12px; justify-items: start; padding: 16px 18px; background: var(--text); color: var(--bg); border-radius: 14px; box-shadow: 0 20px 40px -20px rgba(40, 30, 20, 0.6); }
 .toast p { margin: 0; font-size: 14px; line-height: 1.5; }
 .toast .btn { background: transparent; color: var(--bg); border-color: rgba(243, 239, 230, 0.4); }
 
 @media print {
-  .hud, .stage, .hero-wrap, .scrim, .hero, .toast, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
+  .glass, .hud, .stage, .hero-wrap, .scrim, .hero, .toast, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
   html, body, .page { background: #fff; box-shadow: none; }
   .sec { display: block; padding: 0; border: 0; }
   .cv { display: block; color: #111; }
@@ -176,7 +196,9 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 900px), (max-aspect-ratio: 23/20) {
+  :root { --bez: 9px; }
   .hud { padding: 10px 12px; gap: 6px; }
+  .glass-window { width: 50vw; height: 30vh; }
   .brand, .hud-cta, .hud-menu { height: 38px; }
   .brand { padding: 0 13px; font-size: 14px; }
   .hud-nav, .hud-mode { display: none; }
@@ -199,7 +221,7 @@ button { font: inherit; color: inherit; }
   .cv > h4 + * { margin-top: 12px; }
   .cv-head { padding: 20px; }
   .cv-item { grid-template-columns: 1fr; }
-  .toast { left: 12px; right: 12px; max-width: none; }
+  .toast { left: calc(12px + var(--frame)); right: calc(12px + var(--frame)); max-width: none; }
 }
 @media (min-width: 901px) and (max-width: 1180px) {
   .hud-mode { display: none; }

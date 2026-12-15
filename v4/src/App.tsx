@@ -451,6 +451,54 @@ function Hud({ quick, setQuick }: { quick: boolean; setQuick: (v: boolean) => vo
   );
 }
 
+// ——— il vetro dello schermo ———
+
+/**
+ * Dopo lo zoom si guarda il sito "attraverso" lo schermo del portatile: cornice scura,
+ * riflessi sul vetro che restano fermi mentre il contenuto scorre, trama dei subpixel e
+ * luminosità non uniforme. Schermo piatto: nessuna curvatura.
+ */
+function Glass() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = ref.current!;
+    let raf = 0;
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      el.style.setProperty('--gx', x.toFixed(3));
+      el.style.setProperty('--gy', y.toFixed(3));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+    };
+    // i riflessi si spostano appena, al contrario della testa di chi guarda
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      tx = (e.clientX / innerWidth - 0.5) * 2;
+      ty = (e.clientY / innerHeight - 0.5) * 2;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    addEventListener('pointermove', move, { passive: true });
+    return () => {
+      removeEventListener('pointermove', move);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <div className="glass" ref={ref} aria-hidden="true">
+      <div className="glass-light" />
+      <div className="glass-pixels" />
+      <div className="glass-sheen" />
+      <div className="glass-window" />
+      <div className="glass-frame" />
+    </div>
+  );
+}
+
 // ——— app ———
 
 export function App() {
@@ -477,6 +525,8 @@ export function App() {
       G.intro = x * x * (3 - 2 * x);
       root.style.setProperty('--intro', G.intro.toFixed(4));
       // il blocco HTML compare solo quando lo schermo copre tutta la finestra
+      // il vetro e la cornice dello schermo arrivano negli ultimi metri dello zoom
+      root.style.setProperty('--glass', Math.min(1, Math.max(0, (G.intro - 0.86) / 0.14)).toFixed(3));
       root.style.setProperty('--enter', Math.min(1, Math.max(0, (x - 0.985) / 0.015)).toFixed(3));
       // finché lo schermo non è a tutto campo, il blocco resta agganciato alla finestra
       root.style.setProperty('--lag', `${Math.max(0, span - scrollY)}px`);
@@ -512,6 +562,7 @@ export function App() {
   return (
     <>
       <Hud quick={quick} setQuick={setQuick} />
+      <Glass />
 
       <div className="stage" aria-hidden="true">
         {quick ? (

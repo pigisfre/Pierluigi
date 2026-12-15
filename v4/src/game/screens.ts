@@ -79,7 +79,7 @@ function frame(c: C, accent: string, t: number, title?: string) {
   text(c, (title ?? s.game).toUpperCase(), 8, 4, 10, BG, 'left', 700);
   if (blink(t, 0.8)) text(c, 'G1', W - 8, 4, 10, BG, 'right', 700);
   const n = s.pages.length;
-  if (n > 1)
+  if (n > 1 && !inline)
     for (let i = 0; i < n; i++) {
       c.fillStyle = i === G.page ? accent : DIM;
       c.fillRect(W / 2 - n * 7 + i * 14 + 2, H - 9, 10, 4);
@@ -525,6 +525,28 @@ function contatti(c: C, t: number, accent: string) {
 }
 
 const DRAW = { start, profilo, progetti, curriculum, bonus, contatti };
+
+/** schermi dentro la pagina: niente puntini delle pagine */
+let inline = false;
+
+/** disegna una schermata precisa (sezione e pagina), per gli schermi dentro la pagina */
+export function drawFor(c: C, t: number, section: number, page: number) {
+  const s0 = G.section;
+  const p0 = G.page;
+  const o0 = G.outro;
+  G.section = section;
+  G.page = page;
+  G.outro = 0;
+  inline = true;
+  try {
+    drawScreen(c, t);
+  } finally {
+    inline = false;
+    G.section = s0;
+    G.page = p0;
+    G.outro = o0;
+  }
+}
 
 export function drawScreen(c: C, t: number) {
   c.setTransform(SCALE, 0, 0, SCALE, 0, 0);

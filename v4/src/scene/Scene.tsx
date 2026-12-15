@@ -9,9 +9,8 @@ import { Cabinet, SCREEN_H, SCREEN_W, screenFace } from './Cabinet';
 import { PALETTES } from './art';
 import { G } from '../game/state';
 import { screenCanvas, screenVersion } from '../game/loop';
-import { W, H } from '../game/screens';
 import { SECTIONS } from '../content';
-import { actionA, actionB, next, tapScreen } from '../game/controls';
+import { enter, toTop } from '../game/nav';
 import { sfx } from '../game/audio';
 
 const BASE = import.meta.env.BASE_URL;
@@ -194,11 +193,11 @@ function MainCabinet() {
         screen={tex}
         crtRef={crtRef}
         pressRef={press}
-        onScreen={(u, v) => tapScreen(u * W, (1 - v) * H)}
-        onStick={() => next()}
-        onA={() => actionA()}
-        onB={() => actionB()}
-        onStart={() => actionA()}
+        onScreen={() => enter()}
+        onStick={() => enter()}
+        onA={() => enter()}
+        onB={() => toTop()}
+        onStart={() => enter()}
       />
       <pointLight ref={light} position={lp} distance={3} decay={2} intensity={0} />
     </>

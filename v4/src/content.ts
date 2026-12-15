@@ -8,7 +8,7 @@ export const PROFILE = {
   name: 'Pierluigi Sfregola',
   role: 'Full Stack Developer',
   stack: 'Java · Spring Boot · React · Angular',
-  statement: 'Full Stack Developer a Bari.',
+  statement: 'Full Stack Developer a Bari',
   body: 'Sviluppo applicazioni web, dall’interfaccia ai servizi che la fanno funzionare.',
   facts: [
     { k: 'Oggi', v: 'Deloitte' },
@@ -35,7 +35,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'kiosk',
     name: 'Kiosk e dashboard di gestione',
-    lead: 'Dal touch alla gestione, un solo prodotto.',
+    lead: 'Dal touch alla gestione, un solo prodotto',
     body: 'Una piattaforma fatta di un totem touch e di una dashboard web di gestione. Ho sviluppato l’interfaccia del totem, la dashboard e i servizi backend che li collegano.',
     role: 'Sviluppo full stack',
     tags: ['Java / Spring Boot', 'React', 'TypeScript', 'PostgreSQL'],
@@ -51,7 +51,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'enterprise',
     name: 'Piattaforma enterprise',
-    lead: 'Tanti moduli, un’esperienza coerente.',
+    lead: 'Tanti moduli, un’esperienza coerente',
     body: 'L’evoluzione di una piattaforma a microservizi e micro-frontend: API REST in Spring Boot, componenti Angular dentro una shell single-spa, debugging su più moduli insieme.',
     role: 'Backend e frontend',
     tags: ['Spring Boot', 'Angular', 'single-spa', 'Oracle / SQL'],
@@ -68,7 +68,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'dati',
     name: 'Tooling per la bonifica dei dati',
-    lead: 'Cambiare i dati senza paura.',
+    lead: 'Cambiare i dati senza paura',
     body: 'Strumenti da riga di comando per bonificare dati in collaudo: prima una prova a vuoto, poi i controlli, poi l’esecuzione in un’unica operazione, con ambienti separati. Se qualcosa non torna, non cambia nulla.',
     role: 'Backend e dati',
     tags: ['CLI', 'Oracle / SQL', 'Liquibase'],
@@ -86,7 +86,7 @@ export const PROJECTS: Project[] = [
 ];
 
 export const PASSIONS = {
-  statement: 'Fuori dal codice.',
+  statement: 'Fuori dal codice',
   body: 'Musica, anime, sport, cinema e serie TV: le cose che riempiono il resto della settimana.',
 };
 

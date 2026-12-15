@@ -38,7 +38,7 @@ function QuickDevice({ vp }: { vp: VP }) {
     let live = true;
     const draw = () => live && drawIntro(screen.current!, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1));
     draw();
-    Promise.all([document.fonts.load('800 32px Archivo'), document.fonts.load('italic 700 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(draw, draw);
+    Promise.all([document.fonts.load('600 32px Archivo'), document.fonts.load('500 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(draw, draw);
     return () => {
       live = false;
     };
@@ -174,7 +174,7 @@ function Progetti() {
       <Label>Progetti</Label>
       <div className="sec-main">
         <h2 className="statement">
-          Tre progetti di lavoro. <span>Interfacce, servizi e dati per esigenze operative concrete, raccontati senza nomi di clienti.</span>
+          Tre progetti di lavoro <span>Interfacce, servizi e dati per esigenze operative concrete, raccontati senza nomi di clienti.</span>
         </h2>
       </div>
       <div className="projects">
@@ -201,7 +201,7 @@ function Curriculum() {
       <Label>Curriculum</Label>
       <div className="sec-main">
         <h2 className="statement">
-          Esperienza e competenze. <span>Il curriculum completo, da leggere qui o da salvare in PDF.</span>
+          Esperienza e competenze <span>Il curriculum completo, da leggere qui o da salvare in PDF.</span>
         </h2>
         <button type="button" className="btn" onClick={() => window.print()}>
           Stampa o salva in PDF

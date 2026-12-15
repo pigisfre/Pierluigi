@@ -1,4 +1,4 @@
-// Un portatile sottile in alluminio, sospeso nel vuoto: niente scrivania, niente oggetti,
+// Un portatile sottile in alluminio, sospeso nel buio: niente scrivania, niente oggetti,
 // solo luce da studio e un'ombra morbida sotto. Modello generico, nessun marchio.
 // Scorrendo, la camera gira attorno al portatile e arriva dritta sullo schermo finché lo
 // copre tutto: lì il sito prende il posto del 3D.
@@ -12,7 +12,7 @@ import { enter } from '../nav';
 import { ASPECT, drawIntro } from '../intro';
 
 const FOV = 30;
-const BG = '#f3efe6';
+const BG = '#151412';
 
 // misure in metri, proporzioni di un 13 pollici sottile
 const W = 0.304;
@@ -120,7 +120,7 @@ function Screen() {
       tex.needsUpdate = true;
     };
     draw();
-    Promise.all([document.fonts.load('800 32px Archivo'), document.fonts.load('italic 700 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(draw, draw);
+    Promise.all([document.fonts.load('600 32px Archivo'), document.fonts.load('500 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(draw, draw);
     return () => {
       live = false;
     };
@@ -249,9 +249,9 @@ function Shadow() {
     c.width = c.height = 256;
     const x = c.getContext('2d')!;
     const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-    g.addColorStop(0, 'rgba(60, 48, 36, 0.42)');
-    g.addColorStop(0.45, 'rgba(60, 48, 36, 0.2)');
-    g.addColorStop(1, 'rgba(60, 48, 36, 0)');
+    g.addColorStop(0, 'rgba(0, 0, 0, 0.7)');
+    g.addColorStop(0.45, 'rgba(0, 0, 0, 0.35)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
     x.fillStyle = g;
     x.fillRect(0, 0, 256, 256);
     return new THREE.CanvasTexture(c);
@@ -270,7 +270,7 @@ export function Scene() {
     <>
       <color attach="background" args={[BG]} />
       <Rig />
-      <hemisphereLight args={['#ffffff', '#e8e1d4', 0.9]} />
+      <hemisphereLight args={['#ffffff', '#3a3631', 0.7]} />
       <directionalLight position={[-1, 2.5, 1.6]} intensity={1.1} />
       <Environment resolution={256} frames={1}>
         <color attach="background" args={['#dcdcde']} />

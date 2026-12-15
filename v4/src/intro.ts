@@ -31,11 +31,11 @@ export function introLayout(vw: number, vh: number): IntroLayout {
   let y = -total / 2;
   const items: IntroItem[] = [];
   for (const n of name) {
-    items.push({ text: n, size: t, y: y + lh / 2, color: INK, weight: 800, track: -0.03 });
+    items.push({ text: n, size: t, y: y + lh / 2, color: INK, weight: 600, track: -0.03 });
     y += lh;
   }
   y += t * 0.32;
-  items.push({ text: PROFILE.role, size: role, y: y + role / 2, color: ACCENT, weight: 700, italic: true });
+  items.push({ text: PROFILE.role, size: role, y: y + role / 2, color: ACCENT, weight: 500 });
   y += role + t * 0.5;
   const line = { y, w: Math.min(vw * 0.5, t * 2.4) };
   y += t * 0.5;

@@ -1,29 +1,17 @@
 // V4: un portatile in apertura; scorrendo si entra nello schermo e lo schermo diventa il sito.
-import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { CV, EMAIL, GITHUB, SECTIONS } from './content';
-import { G, emit, onChange } from './game/state';
-import { flip, moveCursor } from './game/controls';
-import { ASPECT, INTRO_BG, deviceFor, drawIntro, introLayout } from './intro';
-import { W, H, SCALE, cardAt, drawFor, GRID } from './game/screens';
-import { setSound, soundOn, sfx } from './game/audio';
+import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { CONTACT, CV, EMAIL, GITHUB, PASSIONS, PROFILE, PROJECTS, type Project } from './content';
+import { G } from './state';
 import { buildLabel } from './version';
-import { MISSION_INFO, missionLabel, missionPress, missionTap } from './game/minigames';
-import { enter, goTo, toTop } from './game/nav';
+import { goTo, enter, toTop } from './nav';
+import { ASPECT, INTRO_BG, deviceFor, drawIntro, introLayout } from './intro';
 
 const Stage3D = lazy(() => import('./scene/Stage3D'));
 
-const sec = (id: string) => SECTIONS.find((s) => s.id === id)!;
-const SEC_I = (id: string) => SECTIONS.findIndex((s) => s.id === id);
-const PROFILO = sec('profilo');
-const PROGETTI = sec('progetti');
-const BONUS = sec('bonus');
-const CONTATTI = sec('contatti');
-
 const NAV = [
   { id: 'profilo', label: 'Profilo' },
-  { id: 'missioni', label: 'Missioni' },
-  { id: 'record', label: 'Record' },
-  { id: 'passioni', label: 'Passioni' },
+  { id: 'progetti', label: 'Progetti' },
+  { id: 'curriculum', label: 'Curriculum' },
   { id: 'contatti', label: 'Contatti' },
 ];
 
@@ -56,7 +44,7 @@ const write = (k: string, v: string) => {
 type VP = { w: number; h: number };
 const viewport = (): VP => ({ w: document.documentElement.clientWidth, h: document.documentElement.clientHeight });
 
-/** modalità rapida: lo stesso dispositivo in 2D, e lo stesso ingresso nello schermo */
+/** versione leggera: lo stesso dispositivo in 2D, e lo stesso ingresso nello schermo */
 function QuickDevice({ vp }: { vp: VP }) {
   const device = deviceFor(vp.w, vp.h);
   const host = useRef<HTMLDivElement>(null);
@@ -65,38 +53,31 @@ function QuickDevice({ vp }: { vp: VP }) {
     let live = true;
     const draw = () => live && drawIntro(screen.current!, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1));
     draw();
-    // ridisegna quando il font pixel è pronto
-    document.fonts.load('700 16px Silkscreen').then(draw, draw);
+    document.fonts.load('800 32px Archivo').then(draw, draw);
     return () => {
       live = false;
     };
   }, [vp.w, vp.h, device]);
-  // zoom verso lo schermo, guidato da --intro: scala e spostamento calcolati sul layout fermo
+  // zoom verso lo schermo, guidato dallo scroll: scala e spostamento calcolati sul layout fermo
   useEffect(() => {
     const el = host.current!;
     const sc = screen.current!;
-    let base = { cx: 0, cy: 0, w: 1, h: 1 };
-    const measure = () => {
-      let x = 0;
-      let y = 0;
-      for (let n: HTMLElement | null = sc; n && n !== el.parentElement; n = n.offsetParent as HTMLElement | null) {
-        x += n.offsetLeft;
-        y += n.offsetTop;
-      }
-      base = { cx: x + sc.offsetWidth / 2, cy: y + sc.offsetHeight / 2, w: sc.offsetWidth, h: sc.offsetHeight };
-      el.style.transformOrigin = `${base.cx - el.offsetLeft}px ${base.cy - el.offsetTop}px`;
-    };
-    let raf = 0;
+    let x = 0;
+    let y = 0;
+    for (let n: HTMLElement | null = sc; n && n !== el.parentElement; n = n.offsetParent as HTMLElement | null) {
+      x += n.offsetLeft;
+      y += n.offsetTop;
+    }
+    const base = { cx: x + sc.offsetWidth / 2, cy: y + sc.offsetHeight / 2, w: sc.offsetWidth, h: sc.offsetHeight };
+    el.style.transformOrigin = `${base.cx - el.offsetLeft}px ${base.cy - el.offsetTop}px`;
     const apply = () => {
       const e = G.intro;
-      const full = Math.max(vp.w / base.w, vp.h / base.h);
-      const k = Math.pow(full, e);
+      const k = Math.pow(Math.max(vp.w / base.w, vp.h / base.h), e);
       el.style.transform = `translate(${(vp.w / 2 - base.cx) * e}px, ${(vp.h / 2 - base.cy) * e}px) scale(${k})`;
-      raf = requestAnimationFrame(apply);
     };
-    measure();
-    raf = requestAnimationFrame(apply);
-    return () => cancelAnimationFrame(raf);
+    apply();
+    addEventListener('scroll', apply, { passive: true });
+    return () => removeEventListener('scroll', apply);
   }, [vp.w, vp.h, device]);
   return (
     <div className={`qd qd-${device}`} ref={host}>
@@ -112,18 +93,22 @@ function QuickDevice({ vp }: { vp: VP }) {
 function IntroScreen({ vp }: { vp: VP }) {
   const { items, line } = introLayout(vp.w, vp.h);
   return (
-    <section className="intro-screen" style={{ height: vp.h, marginTop: -vp.h, background: INTRO_BG }} aria-label="Inizio" onClick={enter}>
+    <div className="intro-screen" style={{ height: vp.h, marginTop: -vp.h, background: INTRO_BG }} aria-hidden="true" onClick={enter}>
       {items.map((it) => (
-        <span key={it.text} className="intro-line" style={{ top: vp.h / 2 + it.y, fontSize: it.size, color: it.color, fontWeight: it.bold ? 700 : 400 }}>
+        <span
+          key={it.text}
+          className="intro-line"
+          style={{ top: vp.h / 2 + it.y, fontSize: it.size, color: it.color, fontWeight: it.weight, fontStyle: it.italic ? 'italic' : 'normal', letterSpacing: `${it.track ?? 0}em` }}
+        >
           {it.text}
         </span>
       ))}
       <span className="intro-rule" style={{ top: vp.h / 2 + line.y, width: line.w }} />
-    </section>
+    </div>
   );
 }
 
-/** mentre arriva il 3D: un messaggio in tema e, se tarda, la via veloce */
+/** mentre arriva il 3D; se tarda, la via veloce */
 function Loader({ onQuick }: { onQuick: () => void }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
@@ -132,129 +117,13 @@ function Loader({ onQuick }: { onQuick: () => void }) {
   }, []);
   return (
     <div className="loader" role="status">
-      <p className="pix">Accensione del portatile…</p>
+      <p>Caricamento della scena…</p>
       <span className="loader-bar" aria-hidden="true" />
       {slow && (
         <button type="button" className="btn" onClick={onQuick}>
-          Passa alla modalità rapida
+          Passa alla versione leggera
         </button>
       )}
-    </div>
-  );
-}
-
-// ——— schermi giocabili dentro la pagina ———
-
-/** disegna una schermata del gioco in un canvas suo, solo quando è visibile */
-function useScreen(section: number, page: number) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const cv = ref.current!;
-    cv.width = W * SCALE;
-    cv.height = H * SCALE;
-    const ctx = cv.getContext('2d')!;
-    let raf = 0;
-    let last = 0;
-    let on = false;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      if (now - last < 32) return;
-      last = now;
-      drawFor(ctx, (now - t0) / 1000, section, page);
-    };
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !on) {
-        on = true;
-        raf = requestAnimationFrame(tick);
-      } else if (!e.isIntersecting && on) {
-        on = false;
-        cancelAnimationFrame(raf);
-      }
-    });
-    io.observe(cv);
-    drawFor(ctx, 0, section, page);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [section, page]);
-  return ref;
-}
-
-const logical = (e: React.MouseEvent<HTMLCanvasElement>) => {
-  const r = e.currentTarget.getBoundingClientRect();
-  return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H] as const;
-};
-
-const AFTER = ['mission-2', 'mission-3', 'record'];
-
-function MissionScreen({ i }: { i: number }) {
-  const ref = useScreen(SEC_I('progetti'), i + 1);
-  const label = useSyncExternalStore(onChange, () => missionLabel(i));
-  const go = (r: 'next' | void) => {
-    if (r === 'next') goTo(AFTER[i]);
-  };
-  const press = () => go(missionPress(i));
-  return (
-    <div className="mini">
-      <canvas
-        ref={ref}
-        className="mini-screen"
-        tabIndex={0}
-        aria-label={`Missione ${i + 1}: ${MISSION_INFO[i].game.toLowerCase()}. Premi Invio per giocare.`}
-        onClick={(e) => go(missionTap(i, ...logical(e)))}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            press();
-          }
-        }}
-      />
-      <div className="mini-pad">
-        <button type="button" className="pad-a" onClick={press}>
-          <span className="pad-key">A</span> {label}
-        </button>
-        <p className="mini-hint">Tocca lo schermo o premi Invio</p>
-      </div>
-    </div>
-  );
-}
-
-function MemoryScreen() {
-  const ref = useScreen(SEC_I('bonus'), 0);
-  const won = useSyncExternalStore(onChange, () => G.memory.won);
-  const tap = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const i = cardAt(...logical(e));
-    if (i >= 0) flip(i);
-    else if (G.memory.won) flip(0);
-  };
-  const key = (e: React.KeyboardEvent) => {
-    const k = e.key;
-    if (k === 'ArrowRight' || k === 'ArrowLeft') moveCursor(k === 'ArrowRight' ? 1 : -1);
-    else if (k === 'ArrowDown' && G.cursor < GRID.cols) moveCursor(GRID.cols);
-    else if (k === 'ArrowUp' && G.cursor >= GRID.cols) moveCursor(-GRID.cols);
-    else if (k === 'Enter' || k === ' ') flip(G.cursor);
-    else if (k !== 'ArrowDown' && k !== 'ArrowUp') return;
-    e.preventDefault();
-    emit();
-  };
-  return (
-    <div className="mini">
-      <canvas
-        ref={ref}
-        className="mini-screen"
-        tabIndex={0}
-        aria-label="Memory delle mie passioni: frecce per scegliere, Invio per girare la carta."
-        onClick={tap}
-        onKeyDown={key}
-      />
-      <div className="mini-pad">
-        <button type="button" className="pad-a" onClick={() => flip(G.cursor)}>
-          <span className="pad-key">A</span> {won ? 'Gioca ancora' : 'Gira la carta'}
-        </button>
-        <p className="mini-hint">Tocca le carte, o frecce e Invio</p>
-      </div>
     </div>
   );
 }
@@ -279,57 +148,81 @@ function Tags({ list }: { list?: string[] }) {
 function Profilo() {
   return (
     <section id="profilo" className="sec">
-      <Label>Il giocatore</Label>
+      <Label>Profilo</Label>
       <div className="sec-main">
         <h2 className="statement">
-          Full Stack Developer. <span>{PROFILO.pages[0].body}</span>
+          {PROFILE.statement} <span>{PROFILE.body}</span>
         </h2>
         <dl className="facts">
-          <div>
-            <dt>Classe</dt>
-            <dd>Full Stack</dd>
-          </div>
-          <div>
-            <dt>Oggi</dt>
-            <dd>Deloitte</dd>
-          </div>
-          <div>
-            <dt>Prima</dt>
-            <dd>Capgemini Engineering</dd>
-          </div>
-          <div>
-            <dt>Base</dt>
-            <dd>Modugno (BA), vicino Bari</dd>
-          </div>
+          {PROFILE.facts.map((f) => (
+            <div key={f.k}>
+              <dt>{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))}
         </dl>
       </div>
     </section>
   );
 }
 
-function Missioni() {
-  const [intro, ...missions] = PROGETTI.pages;
+function Arrow() {
   return (
-    <section id="missioni" className="sec">
-      <Label>Le missioni</Label>
+    <svg className="flow-arrow" viewBox="0 0 40 12" aria-hidden="true">
+      <path d="M0 6h36M31 1l6 5-6 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** schema di come funziona il progetto: livelli collegati da frecce */
+function Diagram({ d }: { d: Project['diagram'] }) {
+  return (
+    <figure className="flow">
+      <ol className="flow-row">
+        {d.layers.map((layer, i) => (
+          <Fragment key={i}>
+            {i > 0 && (
+              <li className="flow-link" aria-hidden="true">
+                <Arrow />
+              </li>
+            )}
+            <li className="flow-layer">
+              {layer.map((n, j) => (
+                <div key={j} className={`flow-node${n.tone ? ` is-${n.tone}` : ''}`}>
+                  <b>{n.label}</b>
+                  {n.sub && <span>{n.sub}</span>}
+                </div>
+              ))}
+            </li>
+          </Fragment>
+        ))}
+      </ol>
+      {d.note && <p className="flow-note">{d.note}</p>}
+      <figcaption>{d.caption}</figcaption>
+    </figure>
+  );
+}
+
+function Progetti() {
+  return (
+    <section id="progetti" className="sec">
+      <Label>Progetti</Label>
       <div className="sec-main">
         <h2 className="statement">
-          {intro.title} <span>Ogni missione racconta un progetto di lavoro: leggila, oppure giocala.</span>
+          Tre progetti di lavoro. <span>Interfacce, servizi e dati per esigenze operative concrete, raccontati senza nomi di clienti.</span>
         </h2>
       </div>
-      <div className="missions">
-        {missions.map((m, i) => (
-          <article key={m.kicker} id={`mission-${i + 1}`} className="mission">
-            <div className="mission-text">
-              <h3>{MISSION_INFO[i].name.charAt(0) + MISSION_INFO[i].name.slice(1).toLowerCase()}</h3>
-              <p className="lead">{m.title}</p>
-              <p>{m.body}</p>
-              <Tags list={m.tags} />
-              <p className="howto">
-                <b>Il gioco: {MISSION_INFO[i].game.toLowerCase()}.</b> {m.howto}
-              </p>
+      <div className="projects">
+        {PROJECTS.map((p) => (
+          <article key={p.id} id={p.id} className="project">
+            <div className="project-text">
+              <h3>{p.name}</h3>
+              <p className="lead">{p.lead}</p>
+              <p>{p.body}</p>
+              <p className="project-role">{p.role}</p>
+              <Tags list={p.tags} />
             </div>
-            <MissionScreen i={i} />
+            <Diagram d={p.diagram} />
           </article>
         ))}
       </div>
@@ -337,16 +230,16 @@ function Missioni() {
   );
 }
 
-function Record() {
+function Curriculum() {
   return (
-    <section id="record" className="sec">
-      <Label>Record</Label>
+    <section id="curriculum" className="sec">
+      <Label>Curriculum</Label>
       <div className="sec-main">
         <h2 className="statement">
-          La tabella dei record. <span>Esperienze, competenze e formazione: il curriculum completo, da leggere qui o da salvare.</span>
+          Esperienza e competenze. <span>Il curriculum completo, da leggere qui o da salvare in PDF.</span>
         </h2>
         <button type="button" className="btn" onClick={() => window.print()}>
-          Stampa / PDF
+          Stampa o salva in PDF
         </button>
       </div>
       <div className="cv">
@@ -385,16 +278,6 @@ function Record() {
           </div>
         ))}
 
-        <h4>Progetti in evidenza</h4>
-        <div className="cv-grid">
-          {CV.projects.map((p) => (
-            <div key={p.title}>
-              <h5>{p.title}</h5>
-              <p>{p.text}</p>
-            </div>
-          ))}
-        </div>
-
         <h4>Competenze tecniche</h4>
         <div className="cv-grid">
           {CV.skills.map((s) => (
@@ -416,16 +299,12 @@ function Record() {
           </div>
         </div>
 
-        <div className="cv-grid">
-          <div>
-            <h4>Competenze personali</h4>
-            <p>{CV.soft.join(' · ')}</p>
-          </div>
-          <div>
-            <h4>Lingue</h4>
-            <p>{CV.languages.join(' · ')}</p>
-          </div>
-        </div>
+        <h4>Competenze personali</h4>
+        <p className="cv-line">{CV.soft.join(' · ')}</p>
+
+        <h4>Lingue</h4>
+        <p className="cv-line">{CV.languages.join(' · ')}</p>
+
         <p className="cv-gdpr">{CV.gdpr}</p>
       </div>
     </section>
@@ -433,18 +312,13 @@ function Record() {
 }
 
 function Passioni() {
-  const p = BONUS.pages[0];
   return (
-    <section id="passioni" className="sec">
-      <Label>Gioco bonus</Label>
-      <div className="mission mission-solo">
-        <div className="mission-text">
-          <h2 className="statement">
-            {p.title} <span>{p.body}</span>
-          </h2>
-          <Tags list={p.tags} />
-        </div>
-        <MemoryScreen />
+    <section id="passioni" className="sec sec-quiet">
+      <Label>Passioni</Label>
+      <div className="sec-main">
+        <h2 className="statement">
+          {PASSIONS.statement} <span>{PASSIONS.body}</span>
+        </h2>
       </div>
     </section>
   );
@@ -474,20 +348,19 @@ function MailBox() {
         {EMAIL}
       </a>
       <button type="button" className="btn btn-small" onClick={copy} aria-live="polite">
-        {copied ? 'Copiata!' : 'Copia'}
+        {copied ? 'Copiata' : 'Copia'}
       </button>
     </div>
   );
 }
 
 function Contatti() {
-  const p = CONTATTI.pages[0];
   return (
     <section id="contatti" className="sec sec-end">
       <Label>Contatti</Label>
       <div className="sec-main">
-        <h2 className="big">{p.title}</h2>
-        <p className="lead">{p.body}</p>
+        <h2 className="big">{CONTACT.title}</h2>
+        <p className="lead">{CONTACT.body}</p>
         <MailBox />
         <div className="cta">
           <a className="btn btn-main" href={`mailto:${EMAIL}`}>
@@ -504,9 +377,20 @@ function Contatti() {
 
 // ——— barra in alto ———
 
-type HudProps = { quick: boolean; setQuick: (v: boolean) => void; sound: boolean; toggleSound: () => void };
+function ModeSwitch({ quick, setQuick }: { quick: boolean; setQuick: (v: boolean) => void }) {
+  return (
+    <div className="mode" role="group" aria-label="Animazione d’apertura">
+      <button type="button" aria-pressed={!quick} onClick={() => setQuick(false)}>
+        3D
+      </button>
+      <button type="button" aria-pressed={quick} onClick={() => setQuick(true)}>
+        Leggera
+      </button>
+    </div>
+  );
+}
 
-function Hud({ quick, setQuick, sound, toggleSound }: HudProps) {
+function Hud({ quick, setQuick }: { quick: boolean; setQuick: (v: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -528,18 +412,20 @@ function Hud({ quick, setQuick, sound, toggleSound }: HudProps) {
   };
   return (
     <header className="hud">
-      <a className="brand" href="#top" title={`Versione v4 · aggiornata il ${buildLabel()}`} onClick={(e) => (e.preventDefault(), toTop())}>
+      <a className="brand" href="#top" title={`Aggiornato il ${buildLabel()}`} onClick={(e) => (e.preventDefault(), toTop())}>
         PS
       </a>
-      <div className="mode" role="group" aria-label="Modalità">
-        <button type="button" aria-pressed={!quick} onClick={() => setQuick(false)}>
-          3D
-        </button>
-        <button type="button" aria-pressed={quick} onClick={() => setQuick(true)}>
-          Rapida
-        </button>
-      </div>
+      <nav className="hud-nav" aria-label="Sezioni">
+        {NAV.map((n) => (
+          <button key={n.id} type="button" onClick={() => jump(n.id)}>
+            {n.label}
+          </button>
+        ))}
+      </nav>
       <div className="hud-right" ref={menuRef}>
+        <div className="hud-mode">
+          <ModeSwitch quick={quick} setQuick={setQuick} />
+        </div>
         <button type="button" className="hud-cta" onClick={() => jump('contatti')}>
           Scrivimi
         </button>
@@ -554,9 +440,10 @@ function Hud({ quick, setQuick, sound, toggleSound }: HudProps) {
                 {n.label}
               </button>
             ))}
-            <button type="button" className="menu-sound" aria-pressed={sound} onClick={toggleSound}>
-              Suono: {sound ? 'on' : 'off'}
-            </button>
+            <div className="menu-mode">
+              <span>Apertura</span>
+              <ModeSwitch quick={quick} setQuick={setQuick} />
+            </div>
           </nav>
         )}
       </div>
@@ -569,19 +456,13 @@ function Hud({ quick, setQuick, sound, toggleSound }: HudProps) {
 export function App() {
   const [ready, setReady] = useState(false);
   const [quick, setQuickState] = useState(() => !hasWebGL() || read('v4-quick') === '1');
-  const [sound, setSnd] = useState(() => read('v4-sound') === '1');
   const [toast, setToast] = useState(false);
   const [active, setActive] = useState(true);
   const [vp, setVp] = useState(viewport);
   const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const fonts = Promise.all([
-      document.fonts.load('8px Silkscreen'),
-      document.fonts.load('700 8px Silkscreen'),
-      document.fonts.load('italic 800 64px Archivo'),
-      document.fonts.load('800 32px Archivo'),
-    ]);
+    const fonts = Promise.all([document.fonts.load('800 32px Archivo'), document.fonts.load('italic 700 32px Archivo'), document.fonts.load('500 16px Archivo')]);
     Promise.race([fonts, new Promise((r) => setTimeout(r, 2500))]).finally(() => setReady(true));
   }, []);
 
@@ -594,7 +475,6 @@ export function App() {
       const span = Math.max(1, hero.offsetHeight - innerHeight);
       const x = Math.min(1, Math.max(0, scrollY / span));
       G.intro = x * x * (3 - 2 * x);
-      G.outro = 0;
       root.style.setProperty('--intro', G.intro.toFixed(4));
       // il blocco HTML compare solo quando lo schermo copre tutta la finestra
       root.style.setProperty('--enter', Math.min(1, Math.max(0, (x - 0.985) / 0.015)).toFixed(3));
@@ -617,23 +497,12 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (sound) setSound(true);
-  }, [sound]);
-
-  const toggleSound = () => {
-    const v = !soundOn();
-    setSound(v);
-    setSnd(v);
-    write('v4-sound', v ? '1' : '0');
-    if (v) sfx.coin();
-  };
   const setQuick = (v: boolean) => {
     setQuickState(v);
     setToast(false);
     write('v4-quick', v ? '1' : '0');
   };
-  // il 3D va a scatti e l'utente non ha mai scelto: modalità rapida, con un avviso
+  // il 3D va a scatti e l'utente non ha mai scelto: versione leggera, con un avviso
   const onSlow = () => {
     if (read('v4-quick') !== null) return;
     setQuickState(true);
@@ -642,7 +511,7 @@ export function App() {
 
   return (
     <>
-      <Hud quick={quick} setQuick={setQuick} sound={sound} toggleSound={toggleSound} />
+      <Hud quick={quick} setQuick={setQuick} />
 
       <div className="stage" aria-hidden="true">
         {quick ? (
@@ -660,11 +529,15 @@ export function App() {
         <div className="scrim" />
         <div className="hero">
           <h1 id="hero-title">
-            Pierluigi Sfregola<em>Full Stack Developer</em>
+            {PROFILE.name}
+            <em>{PROFILE.role}</em>
           </h1>
-          <p className="hero-sub">Tre missioni da giocare e il mio curriculum, dentro lo schermo.</p>
-          <button type="button" className="hint pix" onClick={enter}>
-            Scorri ed entra ↓
+          <p className="hero-sub">Applicazioni web dal frontend al backend. Il portfolio è dentro lo schermo.</p>
+          <button type="button" className="hint" onClick={enter}>
+            Scorri per entrare
+            <svg viewBox="0 0 12 16" aria-hidden="true">
+              <path d="M6 1v13M1 9l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
         </div>
       </div>
@@ -672,22 +545,22 @@ export function App() {
       <main className="page">
         <IntroScreen vp={vp} />
         <div className="page-body">
-        <Profilo />
-        <Missioni />
-        <Record />
-        <Passioni />
-        <Contatti />
-        <footer className="foot">
-          <span>PS · Pierluigi Sfregola</span>
-          <span>Aggiornato il {buildLabel()}</span>
-        </footer>
+          <Profilo />
+          <Progetti />
+          <Curriculum />
+          <Passioni />
+          <Contatti />
+          <footer className="foot">
+            <span>Pierluigi Sfregola · Full Stack Developer</span>
+            <span>Aggiornato il {buildLabel()}</span>
+          </footer>
         </div>
       </main>
 
       {toast && (
         <div className="toast" role="status">
           <p>
-            <b>Modalità rapida attiva.</b> Il 3D andava a scatti su questo dispositivo, quindi sono passato alla versione leggera. Puoi tornare al 3D dall'interruttore in alto.
+            <b>Versione leggera attiva.</b> Il 3D andava a scatti su questo dispositivo. Puoi riattivarlo dall’interruttore in alto.
           </p>
           <button type="button" className="btn btn-small" onClick={() => setToast(false)}>
             Chiudi

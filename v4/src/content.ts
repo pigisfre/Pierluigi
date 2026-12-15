@@ -1,170 +1,99 @@
-// Contenuti della V4 (sala giochi). Regole (PLAN.md): MAI nominare i clienti dei progetti
-// di lavoro; niente numeri/risultati, livello di inglese, voto di laurea, foto.
-
-export type SectionId = 'start' | 'profilo' | 'progetti' | 'curriculum' | 'bonus' | 'contatti';
-
-export type Page = {
-  /** etichetta breve in pixel font, sopra il titolo della didascalia */
-  kicker: string;
-  title: string;
-  body: string;
-  tags?: string[];
-  /** come si gioca la schermata, se è un giochino */
-  howto?: string;
-  /** etichetta del pulsante A in questa pagina */
-  actionLabel?: string;
-};
-
-export type Section = {
-  id: SectionId;
-  /** nome della "schermata di gioco" */
-  game: string;
-  label: string;
-  accent: string;
-  pages: Page[];
-  /** cosa fa il pulsante A in questa sezione */
-  action?: { label: string; href?: string };
-};
+// Contenuti della V4. Regole (PLAN.md): MAI nominare i clienti dei progetti di lavoro;
+// niente numeri/risultati, livello di inglese, voto di laurea, foto.
 
 export const EMAIL = 'pigisfre@gmail.com';
 export const GITHUB = 'https://github.com/pigisfre';
 
-export const SECTIONS: Section[] = [
+export const PROFILE = {
+  name: 'Pierluigi Sfregola',
+  role: 'Full Stack Developer',
+  stack: 'Java · Spring Boot · React · Angular',
+  statement: 'Full Stack Developer a Bari.',
+  body: 'Sviluppo applicazioni web, dall’interfaccia ai servizi che la fanno funzionare.',
+  facts: [
+    { k: 'Oggi', v: 'Deloitte' },
+    { k: 'Prima', v: 'Capgemini Engineering' },
+    { k: 'Settori', v: 'Enterprise, automotive, industria' },
+    { k: 'Base', v: 'Modugno (BA), vicino Bari' },
+  ],
+};
+
+export type Node = { label: string; sub?: string; tone?: 'accent' | 'dark' };
+
+export type Project = {
+  id: string;
+  name: string;
+  lead: string;
+  body: string;
+  role: string;
+  tags: string[];
+  /** schema di come funziona: livelli da sinistra a destra (dall'alto in basso su telefono) */
+  diagram: { caption: string; layers: Node[][]; note?: string };
+};
+
+export const PROJECTS: Project[] = [
   {
-    id: 'start',
-    game: 'Inizio',
-    label: 'Inizio',
-    accent: '#ff6a4a',
-    pages: [
-      {
-        kicker: 'Full Stack Game',
-        title: 'Inserisci il gettone.',
-        body: 'Scorri, usa le frecce o tocca lo schermo per iniziare.',
-      },
-    ],
-    action: { label: 'Gioca' },
+    id: 'kiosk',
+    name: 'Kiosk e dashboard di gestione',
+    lead: 'Dal touch alla gestione, un solo prodotto.',
+    body: 'Una piattaforma fatta di un totem touch e di una dashboard web di gestione. Ho sviluppato l’interfaccia del totem, la dashboard e i servizi backend che li collegano.',
+    role: 'Sviluppo full stack',
+    tags: ['Java / Spring Boot', 'React', 'TypeScript', 'PostgreSQL'],
+    diagram: {
+      caption: 'Il totem e la dashboard parlano con gli stessi servizi, che custodiscono i dati.',
+      layers: [
+        [{ label: 'Totem touch', sub: 'React · TypeScript' }, { label: 'Dashboard web', sub: 'React · TypeScript' }],
+        [{ label: 'Servizi backend', sub: 'Java · Spring Boot', tone: 'accent' }],
+        [{ label: 'Dati', sub: 'PostgreSQL', tone: 'dark' }],
+      ],
+    },
   },
   {
-    id: 'profilo',
-    game: 'Crea il giocatore',
-    label: 'Profilo',
-    accent: '#ff6a4a',
-    pages: [
-      {
-        kicker: 'Crea il giocatore',
-        title: 'Classe: Full Stack.',
-        body: 'Sviluppo applicazioni web, dalle interfacce ai servizi che le fanno funzionare. Base a Modugno, vicino Bari.',
-      },
-      {
-        kicker: 'Storia del giocatore · Oggi',
-        title: 'Deloitte.',
-        body: 'Full Stack Developer su piattaforme enterprise a microservizi: backend Java e Spring Boot, interfacce React e Angular, integrazione di dispositivi, servizi e dati.',
-      },
-      {
-        kicker: 'Storia del giocatore · Prima',
-        title: 'Capgemini Engineering.',
-        body: 'Frontend per i settori automotive e industriale: interfacce responsive, visualizzazione dati, prestazioni. In team Agile internazionali.',
-        tags: ['React / Angular', 'Java / Spring Boot', 'Agile / Scrum'],
-      },
-    ],
+    id: 'enterprise',
+    name: 'Piattaforma enterprise',
+    lead: 'Tanti moduli, un’esperienza coerente.',
+    body: 'L’evoluzione di una piattaforma a microservizi e micro-frontend: API REST in Spring Boot, componenti Angular dentro una shell single-spa, debugging su più moduli insieme.',
+    role: 'Backend e frontend',
+    tags: ['Spring Boot', 'Angular', 'single-spa', 'Oracle / SQL'],
+    diagram: {
+      caption: 'Una shell carica i micro-frontend; ognuno chiama le API dei propri microservizi.',
+      layers: [
+        [{ label: 'Shell', sub: 'single-spa' }],
+        [{ label: 'Modulo A', sub: 'micro-frontend Angular' }, { label: 'Modulo B', sub: 'micro-frontend Angular' }],
+        [{ label: 'API REST', sub: 'microservizi Spring Boot', tone: 'accent' }],
+        [{ label: 'Dati', sub: 'Oracle · SQL', tone: 'dark' }],
+      ],
+    },
   },
   {
-    id: 'progetti',
-    game: 'Le missioni',
-    label: 'Progetti',
-    accent: '#ff6a4a',
-    pages: [
-      {
-        kicker: 'Le missioni',
-        title: 'Tre progetti, tre giochi.',
-        body: 'Interfacce, servizi e dati collegati a esigenze operative concrete. Ogni missione racconta un progetto e si gioca: avanza per provarle.',
-      },
-      {
-        kicker: 'Missione 1 · Kiosk',
-        title: 'Dal touch alla gestione.',
-        body: 'Totem interattivo e dashboard web di gestione. Sviluppo full stack: dall’interfaccia touch del totem agli strumenti web e ai servizi backend.',
-        tags: ['Java / Spring Boot', 'React', 'TypeScript', 'PostgreSQL'],
-        howto: 'Tocca il pulsante acceso del totem, o premi A quando il cursore è sopra.',
-        actionLabel: 'Gioca',
-      },
-      {
-        kicker: 'Missione 2 · Enterprise',
-        title: 'Complessità sotto controllo.',
-        body: 'Evoluzione di una piattaforma enterprise a microservizi e micro-frontend: API REST, componenti Angular e tooling sicuro per la gestione dei dati.',
-        tags: ['Spring Boot', 'Angular / single-spa', 'Oracle / SQL', 'Liquibase'],
-        howto: 'Premi A quando la linea è nella zona verde: ogni colpo rilascia un servizio.',
-        actionLabel: 'Gioca',
-      },
-      {
-        kicker: 'Missione 3 · Strumenti',
-        title: 'Gli strumenti del mestiere.',
-        body: 'React, Angular e TypeScript. Java e Spring Boot. PostgreSQL, Oracle e MongoDB. Docker e Kubernetes. Claude Code a supporto dello sviluppo.',
-        tags: ['React', 'Angular', 'TypeScript', 'Java', 'Spring Boot', 'Docker'],
-        howto: 'Premi A per far cadere il blocco: impila dati, backend, API, frontend e deploy.',
-        actionLabel: 'Gioca',
-      },
-    ],
-  },
-  {
-    id: 'curriculum',
-    game: 'Record',
-    label: 'Curriculum',
-    accent: '#ff6a4a',
-    pages: [
-      {
-        kicker: 'Record',
-        title: 'La tabella dei record.',
-        body: 'Il curriculum, come la tabella dei record di un videogioco: esperienze, competenze e formazione. Premi A per aprirlo completo, stamparlo o salvarlo in PDF.',
-      },
-      {
-        kicker: 'Record · Esperienze',
-        title: 'Tre tappe, una direzione.',
-        body: 'Dallo stage full stack in Capgemini Engineering allo sviluppo frontend per automotive e industria, fino alle piattaforme enterprise in Deloitte.',
-      },
-      {
-        kicker: 'Record · Competenze',
-        title: 'Frontend, backend, delivery.',
-        body: 'Sullo schermo, lo stack con cui lavoro ogni giorno: dalle interfacce ai servizi, fino ai dati e al rilascio.',
-      },
-      {
-        kicker: 'Record · Formazione',
-        title: 'Informatica, a Bari.',
-        body: 'Laurea in Informatica e Tecnologie per la Produzione del Software all’Università degli Studi di Bari.',
-      },
-    ],
-    action: { label: 'Apri il CV' },
-  },
-  {
-    id: 'bonus',
-    game: 'Gioco bonus · Le mie passioni',
-    label: 'Hobby',
-    accent: '#ff6a4a',
-    pages: [
-      {
-        kicker: 'Gioco bonus',
-        title: 'Le mie passioni, a coppie.',
-        body: 'Fuori dal codice ci sono musica, anime, sport, cinema e serie TV. Sono le mie passioni, e sono le carte di questo Memory: trova le coppie.',
-        howto: 'Tocca le carte sullo schermo, oppure usa le frecce e il pulsante A.',
-        tags: ['Musica', 'Anime', 'Sport', 'Cinema & serie'],
-      },
-    ],
-    action: { label: 'Gira la carta' },
-  },
-  {
-    id: 'contatti',
-    game: 'Contatti',
-    label: 'Contatti',
-    accent: '#ff6a4a',
-    pages: [
-      {
-        kicker: 'Contatti',
-        title: 'Giochiamo in due?',
-        body: 'Per un progetto, un’opportunità o semplicemente per conoscerci: il secondo giocatore manca ancora. Modugno (BA) · Bari.',
-      },
-    ],
-    action: { label: 'Scrivimi', href: `mailto:${EMAIL}` },
+    id: 'dati',
+    name: 'Tooling per la bonifica dei dati',
+    lead: 'Cambiare i dati senza paura.',
+    body: 'Strumenti da riga di comando per bonificare dati in collaudo: prima una prova a vuoto, poi i controlli, poi l’esecuzione in un’unica operazione, con ambienti separati. Se qualcosa non torna, non cambia nulla.',
+    role: 'Backend e dati',
+    tags: ['CLI', 'Oracle / SQL', 'Liquibase'],
+    diagram: {
+      caption: 'Si va avanti solo se il passo prima è riuscito: tutto o niente.',
+      layers: [
+        [{ label: 'Prova a vuoto', sub: 'dry-run' }],
+        [{ label: 'Controlli', sub: 'integrità dei dati' }],
+        [{ label: 'Esecuzione', sub: 'operazione atomica', tone: 'accent' }],
+        [{ label: 'Dati aggiornati', sub: 'Liquibase · SQL', tone: 'dark' }],
+      ],
+      note: 'Ogni passaggio resta nel log; se qualcosa fallisce, non cambia nulla.',
+    },
   },
 ];
+
+export const PASSIONS = {
+  statement: 'Fuori dal codice.',
+  body: 'Musica, anime, sport, cinema e serie TV: le cose che riempiono il resto della settimana.',
+};
+
+export const CONTACT = {
+  title: 'Lavoriamo insieme?',
+  body: 'Per un progetto, un’opportunità o anche solo per conoscerci. Rispondo da Modugno (BA), vicino Bari.',
+};
 
 /** Il curriculum completo (dalla versione classica, senza livelli di lingua né voti). */
 export const CV = {
@@ -196,20 +125,10 @@ export const CV = {
       tags: ['Java / Spring Boot', 'Angular', 'MongoDB', 'IntelliJ', 'GitHub', 'Jira'],
     },
   ],
-  projects: [
-    {
-      title: 'Kiosk e dashboard di gestione',
-      text: 'Sviluppo full stack di una piattaforma con totem touch Kiosk e dashboard web di gestione. Realizzazione dell’interfaccia del Kiosk, della dashboard e dei servizi backend, con Java / Spring Boot e React / TypeScript.',
-    },
-    {
-      title: 'Piattaforma enterprise e gestione dati',
-      text: 'Sviluppo API REST Spring Boot e componenti Angular / single-spa, debugging su più moduli e uso di Claude Code a supporto dello sviluppo. Tooling CLI per bonifica dati in collaudo con dry-run, controlli e logging. Oracle, SQL e Liquibase per operazioni atomiche e idempotenti, con separazione degli ambienti e salvaguardie “all-or-nothing”.',
-    },
-  ],
   skills: [
     { title: 'Frontend', text: 'React.js e React 19, Angular, TypeScript, JavaScript, Electron, single-spa, MUI e Vite. Interfacce responsive, visualizzazione dati, integrazione API, prestazioni, testing e debugging.' },
-    { title: 'Backend & dati', text: 'Java 21, Spring Boot, API REST e architetture a microservizi. PostgreSQL, Oracle, MongoDB, SQL, NoSQL e Liquibase; integrità referenziale, operazioni atomiche e script idempotenti.' },
-    { title: 'Delivery & strumenti', text: 'Docker, Kubernetes / GKE, SBOM CycloneDX. Versioning con Git, GitHub, GitLab, Bitbucket e SourceTree; Jira, IntelliJ e Visual Studio. Collaborazione Agile e Scrum con team internazionali.' },
+    { title: 'Backend e dati', text: 'Java 21, Spring Boot, API REST e architetture a microservizi. PostgreSQL, Oracle, MongoDB, SQL, NoSQL e Liquibase; integrità referenziale, operazioni atomiche e script idempotenti.' },
+    { title: 'Delivery e strumenti', text: 'Docker, Kubernetes / GKE, SBOM CycloneDX. Versioning con Git, GitHub, GitLab, Bitbucket e SourceTree; Jira, IntelliJ e Visual Studio. Collaborazione Agile e Scrum con team internazionali.' },
     { title: 'Sviluppo assistito da AI', text: 'Claude Code a supporto di analisi, implementazione, refactoring, debugging e verifica del codice.' },
   ],
   education: { when: '06/2023', title: 'Laurea in Informatica e Tecnologie per la Produzione del Software', org: 'Università degli Studi di Bari' },

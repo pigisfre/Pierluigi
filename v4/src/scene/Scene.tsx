@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, RoundedBox } from '@react-three/drei';
-import { G } from '../game/state';
-import { enter } from '../game/nav';
+import { G } from '../state';
+import { enter } from '../nav';
 import { ASPECT, deviceFor, drawIntro, type Device } from '../intro';
 
 const DESK = 0.75;

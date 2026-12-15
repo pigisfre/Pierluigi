@@ -12,15 +12,15 @@ Two audiences, equally important:
 - Tech leads and companies who want to judge how Pierluigi works and what he can build.
 
 ## Product Purpose
-Personal portfolio of Pierluigi Sfregola, Full Stack Developer (Java / Spring Boot, React / Angular). It presents his profile, projects, CV (Record), passions and contacts. Success means being remembered: the site must stay in the visitor's mind for its originality, while still making contact easy.
+Personal portfolio of Pierluigi Sfregola, Full Stack Developer (Java / Spring Boot, React / Angular). It presents his profile, projects, CV, passions and contacts. Success means being remembered: the site must stay in the visitor's mind for its originality, while still making contact easy.
 
 ## Positioning
-The main version (v4, "sala giochi") is a dark 80s-arcade experience built around an original procedural 3D arcade cabinet: the CRT screen is the site, and every section is a "game" (start screen "FULL STACK GAME", player setup, three missions with a mini-game each, Record table, bonus memory game of his passions, two-player Contatti). Sounds are synthesized and off by default; a quick 2D mode skips the 3D download.
+The main version (v4) is a clean professional portfolio. It opens on a procedural 3D laptop on a desk (a standing tablet on narrow screens): scrolling moves the camera into the screen until it fills the window, and the screen becomes the first block of the page. Then a calm editorial page: Profilo, Progetti (three work projects, each with a drawn diagram of how it works), Curriculum (full CV inline, printable), Passioni, Contatti. A light 2D mode replays the same zoom without three.js. No games, no sounds.
 
 ## Operating Context
 - Live at https://pigisfre.github.io/Pierluigi/v4/, deployed with GitHub Pages (.github/workflows/deploy.yml, scripts/build-site.sh).
 - v4 is the version to work on. v1 (repo root), v2 "Museo" (app/, paused) and v3 (v3/) stay untouched.
-- Stack (v4/): Vite, React, TypeScript, three.js with @react-three/fiber, drei and postprocessing. The game screen is a 320×240 canvas drawn into a CRT shader.
+- Stack (v4/): Vite, React, TypeScript, three.js with @react-three/fiber, drei and postprocessing. The laptop screen is a canvas drawn to match the HTML intro block exactly at full zoom.
 - Visitors use desktop and phones; the mobile layout must keep working.
 
 ## Capabilities and Constraints
@@ -32,7 +32,7 @@ The main version (v4, "sala giochi") is a dark 80s-arcade experience built aroun
 
 ## Brand Commitments
 - Name: Pierluigi Sfregola, "PS" mark; title "Full Stack Developer".
-- Game vocabulary: "Full Stack Game", "Crea il giocatore", "Le missioni", "Record", "Gioco bonus · Le mie passioni", "Contatti".
+- Plain professional Italian: Profilo, Progetti, Curriculum, Passioni, Contatti. No game vocabulary (removed by request).
 - No character or mascot.
 
 ## Evidence on Hand
@@ -40,12 +40,10 @@ The main version (v4, "sala giochi") is a dark 80s-arcade experience built aroun
 - Three work projects described generically (Kiosk, Enterprise, Strumenti); no screenshots, no metrics, no testimonials. Do not invent any.
 
 ## Product Principles
-- Memorable first: every section is a game, not a page with a game skin.
+- Memorable opening, sober page: the laptop zoom is the one authored moment; the rest reads like a well-made portfolio.
 - Clear at a glance: the visitor always knows where they are and what to do next.
 - Privacy and discretion over detail: generic sectors, no clients, no figures.
 - Original, never borrowed.
 
 ## Accessibility & Inclusion
-- Keyboard controls (arrows, Enter/A, Esc/B) alongside clicks and taps.
 - Quick 2D mode for devices without WebGL or for anyone who prefers it.
-- Sound off by default.

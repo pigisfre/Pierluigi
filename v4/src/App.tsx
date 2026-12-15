@@ -1,12 +1,12 @@
 // V4: un portatile in apertura; scorrendo si entra nello schermo e lo schermo diventa il sito.
-import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { CONTACT, CV, EMAIL, GITHUB, PASSIONS, PROFILE, PROJECTS, type Project } from './content';
 import { G } from './state';
 import { buildLabel } from './version';
 import { goTo, enter, toTop } from './nav';
 import { ASPECT, INTRO_BG, deviceFor, drawIntro, introLayout } from './intro';
 
-const Stage3D = lazy(() => import('./scene/Stage3D'));
+import RenderStage from './RenderStage';
 
 const NAV = [
   { id: 'profilo', label: 'Profilo' },
@@ -14,30 +14,6 @@ const NAV = [
   { id: 'curriculum', label: 'Curriculum' },
   { id: 'contatti', label: 'Contatti' },
 ];
-
-function hasWebGL() {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
-
-const read = (k: string) => {
-  try {
-    return localStorage.getItem(k);
-  } catch {
-    return null;
-  }
-};
-const write = (k: string, v: string) => {
-  try {
-    localStorage.setItem(k, v);
-  } catch {
-    /* storage non disponibile */
-  }
-};
 
 // ——— apertura ———
 
@@ -104,26 +80,6 @@ function IntroScreen({ vp }: { vp: VP }) {
         </span>
       ))}
       <span className="intro-rule" style={{ top: vp.h / 2 + line.y, width: line.w }} />
-    </div>
-  );
-}
-
-/** mentre arriva il 3D; se tarda, la via veloce */
-function Loader({ onQuick }: { onQuick: () => void }) {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setSlow(true), 3000);
-    return () => clearTimeout(id);
-  }, []);
-  return (
-    <div className="loader" role="status">
-      <p>Caricamento della scena…</p>
-      <span className="loader-bar" aria-hidden="true" />
-      {slow && (
-        <button type="button" className="btn" onClick={onQuick}>
-          Passa alla versione leggera
-        </button>
-      )}
     </div>
   );
 }
@@ -377,20 +333,7 @@ function Contatti() {
 
 // ——— barra in alto ———
 
-function ModeSwitch({ quick, setQuick }: { quick: boolean; setQuick: (v: boolean) => void }) {
-  return (
-    <div className="mode" role="group" aria-label="Animazione d’apertura">
-      <button type="button" aria-pressed={!quick} onClick={() => setQuick(false)}>
-        3D
-      </button>
-      <button type="button" aria-pressed={quick} onClick={() => setQuick(true)}>
-        Leggera
-      </button>
-    </div>
-  );
-}
-
-function Hud({ quick, setQuick }: { quick: boolean; setQuick: (v: boolean) => void }) {
+function Hud() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -423,9 +366,6 @@ function Hud({ quick, setQuick }: { quick: boolean; setQuick: (v: boolean) => vo
         ))}
       </nav>
       <div className="hud-right" ref={menuRef}>
-        <div className="hud-mode">
-          <ModeSwitch quick={quick} setQuick={setQuick} />
-        </div>
         <button type="button" className="hud-cta" onClick={() => jump('contatti')}>
           Scrivimi
         </button>
@@ -440,10 +380,6 @@ function Hud({ quick, setQuick }: { quick: boolean; setQuick: (v: boolean) => vo
                 {n.label}
               </button>
             ))}
-            <div className="menu-mode">
-              <span>Apertura</span>
-              <ModeSwitch quick={quick} setQuick={setQuick} />
-            </div>
           </nav>
         )}
       </div>
@@ -502,17 +438,9 @@ function Glass() {
 // ——— app ———
 
 export function App() {
-  const [ready, setReady] = useState(false);
-  const [quick, setQuickState] = useState(() => !hasWebGL() || read('v4-quick') === '1');
-  const [toast, setToast] = useState(false);
-  const [active, setActive] = useState(true);
+  const [fallback, setFallback] = useState(false);
   const [vp, setVp] = useState(viewport);
   const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const fonts = Promise.all([document.fonts.load('800 32px Archivo'), document.fonts.load('italic 700 32px Archivo'), document.fonts.load('500 16px Archivo')]);
-    Promise.race([fonts, new Promise((r) => setTimeout(r, 2500))]).finally(() => setReady(true));
-  }, []);
 
   // apertura: la camera va dal portatile allo schermo intero mentre si scorre il primo tratto
   useEffect(() => {
@@ -532,7 +460,6 @@ export function App() {
       root.style.setProperty('--lag', `${Math.max(0, span - scrollY)}px`);
       // fondo della barra in alto solo dopo lo schermo d'apertura
       root.style.setProperty('--band', scrollY > span + innerHeight * 0.85 ? '1' : '0');
-      setActive(scrollY < span + innerHeight * 0.5);
     };
     const resize = () => {
       setVp(viewport());
@@ -547,33 +474,13 @@ export function App() {
     };
   }, []);
 
-  const setQuick = (v: boolean) => {
-    setQuickState(v);
-    setToast(false);
-    write('v4-quick', v ? '1' : '0');
-  };
-  // il 3D va a scatti e l'utente non ha mai scelto: versione leggera, con un avviso
-  const onSlow = () => {
-    if (read('v4-quick') !== null) return;
-    setQuickState(true);
-    setToast(true);
-  };
-
   return (
     <>
-      <Hud quick={quick} setQuick={setQuick} />
+      <Hud />
       <Glass />
 
       <div className="stage" aria-hidden="true">
-        {quick ? (
-          <QuickDevice vp={vp} />
-        ) : ready ? (
-          <Suspense fallback={<Loader onQuick={() => setQuick(true)} />}>
-            <Stage3D active={active} onSlow={onSlow} />
-          </Suspense>
-        ) : (
-          <Loader onQuick={() => setQuick(true)} />
-        )}
+        {fallback ? <QuickDevice vp={vp} /> : <RenderStage vp={vp} onFail={() => setFallback(true)} />}
       </div>
 
       <div className="hero-wrap" ref={heroRef} id="top">
@@ -605,16 +512,6 @@ export function App() {
         </div>
       </main>
 
-      {toast && (
-        <div className="toast" role="status">
-          <p>
-            <b>Versione leggera attiva.</b> Il 3D andava a scatti su questo dispositivo. Puoi riattivarlo dall’interruttore in alto.
-          </p>
-          <button type="button" className="btn btn-small" onClick={() => setToast(false)}>
-            Chiudi
-          </button>
-        </div>
-      )}
     </>
   );
 }

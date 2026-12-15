@@ -114,7 +114,7 @@ export const SECTIONS: Section[] = [
       {
         kicker: 'Record',
         title: 'La tabella dei record.',
-        body: 'Il curriculum, come la classifica di un cabinato: esperienze, competenze e formazione. Premi A per aprirlo completo, stamparlo o salvarlo in PDF.',
+        body: 'Il curriculum, come la tabella dei record di un videogioco: esperienze, competenze e formazione. Premi A per aprirlo completo, stamparlo o salvarlo in PDF.',
       },
       {
         kicker: 'Record · Esperienze',
@@ -159,7 +159,7 @@ export const SECTIONS: Section[] = [
       {
         kicker: 'Contatti',
         title: 'Giochiamo in due?',
-        body: 'Per un progetto, un’opportunità o semplicemente per conoscerci: il secondo posto al cabinato è libero. Modugno (BA) · Bari.',
+        body: 'Per un progetto, un’opportunità o semplicemente per conoscerci: il secondo giocatore manca ancora. Modugno (BA) · Bari.',
       },
     ],
     action: { label: 'Scrivimi', href: `mailto:${EMAIL}` },

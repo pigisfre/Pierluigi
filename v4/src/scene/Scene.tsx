@@ -1,243 +1,288 @@
-// La sala giochi: cabinato protagonista, due cabinati in penombra, neon, pavimento lucido, regia a scroll.
+// La scrivania: un portatile (o un tablet, su schermi stretti), pochi oggetti, luce morbida.
+// Scorrendo, la camera parte da lontano e arriva dritta sullo schermo finché lo copre tutto:
+// lì il sito prende il posto del 3D.
 import * as THREE from 'three';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, MeshReflectorMaterial, useTexture } from '@react-three/drei';
-import { EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { BlendFunction, ToneMappingMode } from 'postprocessing';
-import { Cabinet, SCREEN_H, SCREEN_W, screenFace } from './Cabinet';
-import { PALETTES } from './art';
+import { ContactShadows, Environment, Lightformer, RoundedBox } from '@react-three/drei';
 import { G } from '../game/state';
-import { screenCanvas, screenVersion } from '../game/loop';
-import { SECTIONS } from '../content';
-import { enter, toTop } from '../game/nav';
-import { sfx } from '../game/audio';
+import { enter } from '../game/nav';
+import { ASPECT, deviceFor, drawIntro, type Device } from '../intro';
 
-const BASE = import.meta.env.BASE_URL;
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const smooth = (x: number) => {
-  const t = clamp01(x);
-  return t * t * (3 - 2 * t);
+const DESK = 0.75;
+const FOV = 32;
+
+type Frame = {
+  /** cerniera (portatile) o bordo d'appoggio (tablet) */
+  pivot: THREE.Vector3;
+  tilt: number;
+  sw: number;
+  sh: number;
+  /** distanza del centro dello schermo dal pivot, lungo il coperchio */
+  lift: number;
+  center: THREE.Vector3;
+  normal: THREE.Vector3;
 };
 
-const SF = screenFace();
+function frameOf(d: Device): Frame {
+  const laptop = d === 'laptop';
+  const sw = laptop ? 0.31 : 0.172;
+  const sh = sw / ASPECT[d];
+  const tilt = laptop ? -0.2 : -0.27;
+  const pivot = laptop ? new THREE.Vector3(0, DESK + 0.014, -0.112) : new THREE.Vector3(0, DESK + 0.03, -0.02);
+  const lift = laptop ? 0.118 : 0.128;
+  const up = new THREE.Vector3(0, Math.cos(tilt), Math.sin(tilt));
+  const normal = new THREE.Vector3(0, -Math.sin(tilt), Math.cos(tilt));
+  const center = pivot.clone().addScaledVector(up, lift).addScaledVector(normal, 0.0046);
+  return { pivot, tilt, sw, sh, lift, center, normal };
+}
 
-function Rig() {
+function Rig({ f, device }: { f: Frame; device: Device }) {
   const { camera, size, pointer } = useThree();
-  const look = useRef(new THREE.Vector3(0, 1.05, 0));
-  const tmp = useMemo(() => ({ pos: new THREE.Vector3(), tgt: new THREE.Vector3(), wide: new THREE.Vector3(), wideT: new THREE.Vector3(), out: new THREE.Vector3(), outT: new THREE.Vector3(), q: new THREE.Quaternion() }), []);
-  const first = useRef(true);
+  const t = useMemo(() => ({ far: new THREE.Vector3(), farT: new THREE.Vector3(), near: new THREE.Vector3(), pos: new THREE.Vector3(), tgt: new THREE.Vector3(), sway: new THREE.Vector2() }), []);
 
   useFrame((_, dt) => {
     const cam = camera as THREE.PerspectiveCamera;
-    const asp = size.width / size.height;
-    const narrow = asp < 1.15;
-    G.mobile = narrow;
-    if (cam.fov !== 32) {
-      cam.fov = 32;
+    if (cam.fov !== FOV || cam.near !== 0.02) {
+      cam.fov = FOV;
+      cam.near = 0.02;
       cam.updateProjectionMatrix();
     }
-    const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    let visH: number;
-    let visW: number;
-    if (narrow) {
-      visW = SCREEN_W / 0.94;
-      visH = visW / asp;
+    const asp = size.width / size.height;
+    const s = ASPECT[device];
+    // schermo che copre la finestra: combacia sul lato "stretto"
+    const visH = asp < s ? f.sh : f.sw / asp;
+    const dist = visH / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    t.near.copy(f.center).addScaledVector(f.normal, dist);
+
+    // da lontano: il dispositivo a destra su desktop (a sinistra c'è il nome), in alto su telefono
+    if (device === 'laptop') {
+      t.far.set(-0.5, 0.36, 0.95).add(f.center);
+      t.farT.set(-0.16, -0.07, 0).add(f.center);
     } else {
-      visH = SCREEN_H / 0.5;
-      visW = visH * asp;
+      t.far.set(-0.3, 0.34, 1.3).add(f.center);
+      t.farT.set(0.02, -0.2, 0).add(f.center);
     }
-    const dist = visH / 2 / tanH;
-    const { pos, tgt } = tmp;
-    tgt.copy(SF.center);
-    if (narrow) tgt.addScaledVector(SF.up, -0.2 * visH);
-    else tgt.x -= 0.13 * visW;
-
-    // piccola regia per sezione e "rinculo" al cambio canale
-    const now = performance.now();
-    const since = (now - G.switchAt) / 700;
-    const bump = since < 1 ? Math.sin(since * Math.PI) * 0.1 : 0;
-    const yaw = Math.sin(G.section * 2.1 + 0.6) * (narrow ? 0.05 : 0.11);
-    pos.copy(SF.normal).multiplyScalar(dist * (1 + bump));
-    tmp.q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
-    pos.applyQuaternion(tmp.q).add(tgt);
-    if (!narrow) {
-      pos.x += pointer.x * 0.04;
-      pos.y += pointer.y * 0.03;
-    }
-
-    // ingresso (sala) e uscita
-    if (narrow) {
-      tmp.wide.set(-1.5, 1.7, 4.6);
-      tmp.wideT.set(0, 1.05, 0);
-      tmp.out.set(1.6, 2.2, 4.4);
-      tmp.outT.set(0, 1.1, 0);
-    } else {
-      tmp.wide.set(-2.3, 1.75, 3.4);
-      tmp.wideT.set(-0.85, 1.15, 0);
-      tmp.out.set(2.1, 2.1, 3.3);
-      tmp.outT.set(-0.95, 1.1, 0);
-    }
-    const i = smooth(G.intro);
-    const o = smooth(G.outro);
-    const arc = Math.sin(i * Math.PI) * 0.35;
-    pos.lerpVectors(tmp.wide, pos, i).y += arc * (1 - o);
-    tgt.lerpVectors(tmp.wideT, tgt, i);
-    pos.lerp(tmp.out, o);
-    tgt.lerp(tmp.outT, o);
-
-    const k = first.current ? 1 : 1 - Math.exp(-dt * 5);
-    first.current = false;
-    cam.position.lerp(pos, k);
-    look.current.lerp(tgt, k);
-    cam.lookAt(look.current);
+    const e = G.intro;
+    const away = 1 - e;
+    // niente ritardo: a fine corsa la camera deve essere esattamente sullo schermo
+    t.sway.lerp(pointer, 1 - Math.exp(-dt * 3));
+    t.pos.lerpVectors(t.far, t.near, e);
+    t.pos.y += Math.sin(e * Math.PI) * 0.05;
+    t.pos.x += t.sway.x * 0.05 * away;
+    t.pos.y += t.sway.y * 0.03 * away;
+    t.tgt.lerpVectors(t.farT, f.center, e);
+    cam.position.copy(t.pos);
+    cam.lookAt(t.tgt);
   });
   return null;
 }
 
-function Floor({ mobile }: { mobile: boolean }) {
-  const [rough, nor] = useTexture([`${BASE}tex/floor_rough.jpg`, `${BASE}tex/floor_nor.jpg`]);
-  useMemo(() => {
-    for (const t of [rough, nor]) {
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(6, 6);
-    }
-  }, [rough, nor]);
+function Screen({ f, device }: { f: Frame; device: Device }) {
+  const { size, gl } = useThree();
+  const cv = useMemo(() => document.createElement('canvas'), []);
+  const tex = useMemo(() => {
+    const x = new THREE.CanvasTexture(cv);
+    x.colorSpace = THREE.SRGBColorSpace;
+    x.anisotropy = 8;
+    return x;
+  }, [cv]);
+  useEffect(() => {
+    drawIntro(cv, size.width, size.height, device, gl.getPixelRatio());
+    tex.needsUpdate = true;
+  }, [cv, tex, size.width, size.height, device, gl]);
+  useEffect(() => () => tex.dispose(), [tex]);
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[30, 30]} />
-      <MeshReflectorMaterial
-        blur={[300, 90]}
-        resolution={mobile ? 512 : 1024}
-        mixBlur={1}
-        mixStrength={0.5}
-        mirror={0}
-        roughness={0.9}
-        depthScale={1.1}
-        minDepthThreshold={0.4}
-        maxDepthThreshold={1.4}
-        color="#d9d1c2"
-        metalness={0.05}
-        roughnessMap={rough}
-        normalMap={nor}
-        normalScale={new THREE.Vector2(0.4, 0.4)}
-      />
+    <mesh
+      position={[0, f.lift, 0.0046]}
+      onClick={(e) => {
+        e.stopPropagation();
+        enter();
+      }}
+      onPointerOver={() => (document.body.style.cursor = 'pointer')}
+      onPointerOut={() => (document.body.style.cursor = '')}
+    >
+      <planeGeometry args={[f.sw, f.sh]} />
+      <meshBasicMaterial map={tex} toneMapped={false} fog={false} />
     </mesh>
   );
 }
 
-/** parete chiara con zoccolo: niente insegne, la sala resta pulita */
-function Wall() {
+/** tasti disegnati: una griglia di tasti chiari su fondo scuro, nessun marchio */
+function useKeys() {
+  return useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 420;
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#26231f';
+    x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#3a3631';
+    const rows = [14, 14, 13, 12, 11];
+    const g = 8;
+    const kw = (c.width - g * 15) / 14;
+    const kh = (c.height - g * 7) / 6;
+    rows.forEach((n, r) => {
+      const w = (c.width - g * (n + 1)) / n;
+      for (let i = 0; i < n; i++) x.fillRect(g + i * (w + g), g + r * (kh + g), w, kh);
+    });
+    // fila in basso con la barra spaziatrice
+    const y = g + 5 * (kh + g);
+    x.fillRect(g, y, kw * 1.4, kh);
+    x.fillRect(g * 2 + kw * 1.4, y, kw, kh);
+    x.fillRect(g * 3 + kw * 2.4, y, kw * 7, kh);
+    x.fillRect(g * 4 + kw * 9.4, y, kw, kh);
+    x.fillRect(g * 5 + kw * 10.4, y, kw * 2.4, kh);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }, []);
+}
+
+const SHELL = '#d6d0c6';
+const BEZEL = '#121110';
+
+function Laptop({ f }: { f: Frame }) {
+  const keys = useKeys();
   return (
     <group>
-      <mesh position={[0, 3, -1.6]} receiveShadow>
-        <planeGeometry args={[20, 6]} />
-        <meshStandardMaterial color="#ebe5d8" roughness={0.95} />
+      {/* base */}
+      <RoundedBox args={[0.34, 0.014, 0.236]} radius={0.006} smoothness={3} position={[0, DESK + 0.007, 0.006]}>
+        <meshStandardMaterial color={SHELL} roughness={0.42} metalness={0.35} />
+      </RoundedBox>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, DESK + 0.0142, -0.045]}>
+        <planeGeometry args={[0.3, 0.12]} />
+        <meshStandardMaterial map={keys} roughness={0.7} />
       </mesh>
-      <mesh position={[0, 0.06, -1.58]}>
-        <boxGeometry args={[20, 0.12, 0.03]} />
-        <meshStandardMaterial color="#d3c9b6" roughness={0.8} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, DESK + 0.0142, 0.07]}>
+        <planeGeometry args={[0.11, 0.068]} />
+        <meshStandardMaterial color="#cbc4b9" roughness={0.35} metalness={0.3} />
+      </mesh>
+      {/* coperchio */}
+      <group position={f.pivot} rotation={[f.tilt, 0, 0]}>
+        <RoundedBox args={[0.34, 0.224, 0.007]} radius={0.005} smoothness={3} position={[0, 0.112, 0.0005]}>
+          <meshStandardMaterial color={SHELL} roughness={0.42} metalness={0.35} />
+        </RoundedBox>
+        <mesh position={[0, 0.112, 0.0041]}>
+          <planeGeometry args={[0.332, 0.216]} />
+          <meshStandardMaterial color={BEZEL} roughness={0.25} />
+        </mesh>
+        <Screen f={f} device="laptop" />
+      </group>
+    </group>
+  );
+}
+
+function Tablet({ f }: { f: Frame }) {
+  return (
+    <group>
+      {/* supporto: piede e schienale */}
+      <RoundedBox args={[0.12, 0.012, 0.12]} radius={0.004} smoothness={3} position={[0, DESK + 0.006, -0.04]}>
+        <meshStandardMaterial color={SHELL} roughness={0.42} metalness={0.35} />
+      </RoundedBox>
+      <RoundedBox args={[0.1, 0.012, 0.012]} radius={0.004} smoothness={3} position={[0, DESK + 0.018, 0.004]}>
+        <meshStandardMaterial color={SHELL} roughness={0.42} metalness={0.35} />
+      </RoundedBox>
+      <group position={f.pivot} rotation={[f.tilt, 0, 0]}>
+        <mesh position={[0, 0.07, -0.012]} rotation={[0.1, 0, 0]}>
+          <boxGeometry args={[0.05, 0.14, 0.008]} />
+          <meshStandardMaterial color={SHELL} roughness={0.42} metalness={0.35} />
+        </mesh>
+        <RoundedBox args={[0.19, 0.254, 0.007]} radius={0.012} smoothness={4} position={[0, f.lift, 0.0006]}>
+          <meshStandardMaterial color={BEZEL} roughness={0.3} />
+        </RoundedBox>
+        <Screen f={f} device="tablet" />
+      </group>
+    </group>
+  );
+}
+
+/** pochi oggetti, solo per dare scala: tazza, quaderno, pianta */
+function Props({ device }: { device: Device }) {
+  const wide = device === 'laptop';
+  return (
+    <group>
+      <group position={[wide ? 0.28 : 0.17, DESK, wide ? -0.02 : 0.05]}>
+        <mesh position={[0, 0.047, 0]} castShadow>
+          <cylinderGeometry args={[0.038, 0.034, 0.094, 40]} />
+          <meshStandardMaterial color="#d23c22" roughness={0.45} />
+        </mesh>
+        <mesh position={[0.045, 0.05, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <torusGeometry args={[0.022, 0.006, 12, 24, Math.PI]} />
+          <meshStandardMaterial color="#d23c22" roughness={0.45} />
+        </mesh>
+      </group>
+      <group position={[wide ? -0.36 : -0.2, DESK, wide ? 0.04 : 0.08]} rotation={[0, 0.22, 0]}>
+        <RoundedBox args={[0.15, 0.012, 0.21]} radius={0.003} smoothness={2} position={[0, 0.006, 0]}>
+          <meshStandardMaterial color="#2a2622" roughness={0.8} />
+        </RoundedBox>
+        <mesh position={[0.03, 0.016, 0]} rotation={[Math.PI / 2, 0, 0.15]}>
+          <cylinderGeometry args={[0.004, 0.004, 0.17, 10]} />
+          <meshStandardMaterial color="#e9b04a" roughness={0.5} />
+        </mesh>
+      </group>
+      <group position={[wide ? -0.42 : -0.24, DESK, -0.38]} scale={0.8}>
+        <mesh position={[0, 0.045, 0]}>
+          <cylinderGeometry args={[0.05, 0.04, 0.09, 32]} />
+          <meshStandardMaterial color="#ebe5d8" roughness={0.9} />
+        </mesh>
+        {[
+          [0, 0.13, 0, 0.055],
+          [0.035, 0.11, 0.02, 0.04],
+          [-0.03, 0.115, -0.01, 0.042],
+        ].map(([x, y, z, r], i) => (
+          <mesh key={i} position={[x, y, z]}>
+            <icosahedronGeometry args={[r, 1]} />
+            <meshStandardMaterial color="#55663f" roughness={0.9} flatShading envMapIntensity={0.3} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
+function Room() {
+  return (
+    <group>
+      {/* piano della scrivania */}
+      <mesh position={[0, DESK - 0.02, -0.1]}>
+        <boxGeometry args={[2.6, 0.04, 1.1]} />
+        <meshStandardMaterial color="#e6d3b3" roughness={0.85} envMapIntensity={0.35} />
+      </mesh>
+      {/* parete */}
+      <mesh position={[0, 1.5, -0.65]}>
+        <planeGeometry args={[8, 4]} />
+        <meshStandardMaterial color="#ebe5d8" roughness={0.95} />
       </mesh>
     </group>
   );
 }
 
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function MainCabinet() {
-  const crtRef = useRef<THREE.ShaderMaterial | null>(null);
-  const light = useRef<THREE.PointLight>(null);
-  const tex = useMemo(() => new THREE.CanvasTexture(screenCanvas), []);
-  const press = useRef(G.press);
-  const seen = useRef(-1);
-  const born = useRef(performance.now());
-  const color = useMemo(() => new THREE.Color(), []);
-  const wasOff = useRef(false);
-
-  useEffect(() => () => tex.dispose(), [tex]);
-
-  useFrame(({ clock }) => {
-    const m = crtRef.current;
-    if (!m) return;
-    if (seen.current !== screenVersion) {
-      seen.current = screenVersion;
-      tex.needsUpdate = true;
-    }
-    const now = performance.now();
-    const boot = clamp01((now - born.current - 500) / 1100);
-    const off = smooth((G.outro - 0.3) / 0.4);
-    if (off > 0.5 !== wasOff.current) {
-      wasOff.current = off > 0.5;
-      if (wasOff.current) sfx.off();
-    }
-    const power = Math.min(boot, 1 - off);
-    m.uniforms.uPower.value = power;
-    m.uniforms.uTime.value = clock.elapsedTime;
-    const sw = clamp01(1 - (now - G.switchAt) / 420);
-    const pg = 0.4 * clamp01(1 - (now - G.pageAt) / 200);
-    m.uniforms.uStatic.value = REDUCED ? 0 : Math.max(sw, pg);
-    if (light.current) {
-      color.set(SECTIONS[G.section].accent).lerp(new THREE.Color('#ffffff'), 0.85);
-      light.current.color.copy(color);
-      light.current.intensity = 0.4 * power;
-    }
-  });
-
-  const lp = SF.center.clone().addScaledVector(SF.normal, 0.3).add(new THREE.Vector3(0, -0.3, 0));
-
-  return (
-    <>
-      <Cabinet
-        palette={PALETTES[0]}
-        main
-        screen={tex}
-        crtRef={crtRef}
-        pressRef={press}
-        onScreen={() => enter()}
-        onStick={() => enter()}
-        onA={() => enter()}
-        onB={() => toTop()}
-        onStart={() => enter()}
-      />
-      <pointLight ref={light} position={lp} distance={3} decay={2} intensity={0} />
-    </>
-  );
-}
-
-function Post({ mobile }: { mobile: boolean }) {
-  return (
-    <EffectComposer multisampling={mobile ? 0 : 4}>
-      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
-      <Vignette offset={0.35} darkness={0.35} />
-      <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.08} />
-    </EffectComposer>
-  );
-}
-
 export function Scene() {
-  const mobile = useThree((s) => s.size.width / s.size.height < 1.15);
+  const size = useThree((s) => s.size);
+  const device = deviceFor(size.width, size.height);
+  const f = useMemo(() => frameOf(device), [device]);
+  G.mobile = device === 'tablet';
   return (
     <>
       <color attach="background" args={['#f3efe6']} />
-      <fog attach="fog" args={['#f3efe6', 6, 16]} />
-      <Rig />
-      <ambientLight intensity={0.9} color="#fff8ee" />
-      <directionalLight position={[-3, 5, 4]} intensity={1.2} color="#ffffff" />
-      <spotLight position={[0.8, 3.6, 2.4]} angle={0.5} penumbra={0.85} intensity={30} color="#fff4e4" decay={2} distance={9} />
+      <fog attach="fog" args={['#f3efe6', 2.5, 6]} />
+      <Rig f={f} device={device} />
+      <hemisphereLight args={["#fffaf0", "#d8ccb8", 1.1]} />
+      <ambientLight intensity={0.35} color="#fff8ee" />
+      <directionalLight position={[-1.5, 3, 2]} intensity={1.3} color="#ffffff" />
+      <spotLight position={[0.6, 2.2, 1.2]} angle={0.55} penumbra={0.9} intensity={6} color="#fff4e4" decay={2} distance={5} />
       <Environment resolution={128} frames={1}>
-        <Lightformer form="rect" intensity={1.5} color="#ffffff" position={[-3, 2, 2]} scale={[2, 4, 1]} />
-        <Lightformer form="rect" intensity={1.5} color="#fff4e4" position={[3, 2, 2]} scale={[2, 4, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 4, 3]} scale={[4, 1, 1]} />
+        <Lightformer form="rect" intensity={1.4} color="#ffffff" position={[-2, 2, 2]} scale={[2, 3, 1]} />
+        <Lightformer form="rect" intensity={1.2} color="#fff4e4" position={[2, 2, 2]} scale={[2, 3, 1]} />
+        <Lightformer form="rect" intensity={1} color="#ffffff" position={[0, 3, 1]} scale={[3, 1, 1]} />
       </Environment>
 
-      <MainCabinet />
-      <Cabinet palette={PALETTES[1]} demo="REFACTOR" position={[-1.3, 0, -0.6]} rotation={[0, 0.38, 0]} />
-      <Cabinet palette={PALETTES[2]} demo="DEPLOY" position={[1.3, 0, -0.6]} rotation={[0, -0.38, 0]} />
-
-      <Wall />
-      <Floor mobile={mobile} />
-      <ContactShadows position={[0, 0.002, 0]} scale={7} opacity={0.45} blur={2.4} far={2.2} resolution={512} frames={1} color="#3a3127" />
-      <Post mobile={mobile} />
+      {device === 'laptop' ? <Laptop f={f} /> : <Tablet f={f} />}
+      <Props device={device} />
+      <Room />
+      <ContactShadows position={[0, DESK + 0.001, -0.05]} scale={1.6} opacity={0.3} blur={2.6} far={0.12} resolution={512} frames={1} color="#3a3127" />
     </>
   );
 }

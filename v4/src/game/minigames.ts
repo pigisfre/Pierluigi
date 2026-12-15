@@ -1,5 +1,5 @@
 // I tre giochini delle missioni. Si giocano tutti con un solo comando (A o un tocco),
-// così funzionano uguale con tastiera, joystick del cabinato e telefono.
+// così funzionano uguale con tastiera, mouse e telefono.
 import { sfx } from './audio';
 import { emit } from './state';
 

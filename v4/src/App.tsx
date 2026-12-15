@@ -1,9 +1,9 @@
-// V4: un cabinato in apertura, poi un sito pulito. I giochini restano, dentro la pagina.
+// V4: un portatile in apertura; scorrendo si entra nello schermo e lo schermo diventa il sito.
 import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CV, EMAIL, GITHUB, SECTIONS } from './content';
 import { G, emit, onChange } from './game/state';
 import { flip, moveCursor } from './game/controls';
-import { screenCanvas } from './game/loop';
+import { ASPECT, INTRO_BG, deviceFor, drawIntro, introLayout } from './intro';
 import { W, H, SCALE, cardAt, drawFor, GRID } from './game/screens';
 import { setSound, soundOn, sfx } from './game/audio';
 import { buildLabel } from './version';
@@ -53,21 +53,73 @@ const write = (k: string, v: string) => {
 
 // ——— apertura ———
 
-function QuickScreen() {
+type VP = { w: number; h: number };
+const viewport = (): VP => ({ w: document.documentElement.clientWidth, h: document.documentElement.clientHeight });
+
+/** modalità rapida: lo stesso dispositivo in 2D, e lo stesso ingresso nello schermo */
+function QuickDevice({ vp }: { vp: VP }) {
+  const device = deviceFor(vp.w, vp.h);
   const host = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let live = true;
+    const draw = () => live && drawIntro(screen.current!, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1));
+    draw();
+    // ridisegna quando il font pixel è pronto
+    document.fonts.load('700 16px Silkscreen').then(draw, draw);
+    return () => {
+      live = false;
+    };
+  }, [vp.w, vp.h, device]);
+  // zoom verso lo schermo, guidato da --intro: scala e spostamento calcolati sul layout fermo
   useEffect(() => {
     const el = host.current!;
-    el.appendChild(screenCanvas);
-    screenCanvas.addEventListener('click', enter);
-    return () => {
-      screenCanvas.removeEventListener('click', enter);
-      screenCanvas.remove();
+    const sc = screen.current!;
+    let base = { cx: 0, cy: 0, w: 1, h: 1 };
+    const measure = () => {
+      let x = 0;
+      let y = 0;
+      for (let n: HTMLElement | null = sc; n && n !== el.parentElement; n = n.offsetParent as HTMLElement | null) {
+        x += n.offsetLeft;
+        y += n.offsetTop;
+      }
+      base = { cx: x + sc.offsetWidth / 2, cy: y + sc.offsetHeight / 2, w: sc.offsetWidth, h: sc.offsetHeight };
+      el.style.transformOrigin = `${base.cx - el.offsetLeft}px ${base.cy - el.offsetTop}px`;
     };
-  }, []);
+    let raf = 0;
+    const apply = () => {
+      const e = G.intro;
+      const full = Math.max(vp.w / base.w, vp.h / base.h);
+      const k = Math.pow(full, e);
+      el.style.transform = `translate(${(vp.w / 2 - base.cx) * e}px, ${(vp.h / 2 - base.cy) * e}px) scale(${k})`;
+      raf = requestAnimationFrame(apply);
+    };
+    measure();
+    raf = requestAnimationFrame(apply);
+    return () => cancelAnimationFrame(raf);
+  }, [vp.w, vp.h, device]);
   return (
-    <div className="quick">
-      <div className="quick-tube" ref={host} />
+    <div className={`qd qd-${device}`} ref={host}>
+      <div className="qd-lid">
+        <canvas ref={screen} className="qd-screen" style={{ aspectRatio: String(ASPECT[device]) }} onClick={enter} />
+      </div>
+      {device === 'laptop' && <div className="qd-base" />}
     </div>
+  );
+}
+
+/** il primo blocco della pagina: identico allo schermo a tutto campo, poi scorre via */
+function IntroScreen({ vp }: { vp: VP }) {
+  const { items, line } = introLayout(vp.w, vp.h);
+  return (
+    <section className="intro-screen" style={{ height: vp.h, marginTop: -vp.h, background: INTRO_BG }} aria-label="Inizio" onClick={enter}>
+      {items.map((it) => (
+        <span key={it.text} className="intro-line" style={{ top: vp.h / 2 + it.y, fontSize: it.size, color: it.color, fontWeight: it.bold ? 700 : 400 }}>
+          {it.text}
+        </span>
+      ))}
+      <span className="intro-rule" style={{ top: vp.h / 2 + line.y, width: line.w }} />
+    </section>
   );
 }
 
@@ -80,7 +132,7 @@ function Loader({ onQuick }: { onQuick: () => void }) {
   }, []);
   return (
     <div className="loader" role="status">
-      <p className="pix">Accensione del cabinato…</p>
+      <p className="pix">Accensione del portatile…</p>
       <span className="loader-bar" aria-hidden="true" />
       {slow && (
         <button type="button" className="btn" onClick={onQuick}>
@@ -520,6 +572,7 @@ export function App() {
   const [sound, setSnd] = useState(() => read('v4-sound') === '1');
   const [toast, setToast] = useState(false);
   const [active, setActive] = useState(true);
+  const [vp, setVp] = useState(viewport);
   const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -532,7 +585,7 @@ export function App() {
     Promise.race([fonts, new Promise((r) => setTimeout(r, 2500))]).finally(() => setReady(true));
   }, []);
 
-  // apertura: la camera si avvicina al cabinato mentre si scorre il primo tratto
+  // apertura: la camera va dal portatile allo schermo intero mentre si scorre il primo tratto
   useEffect(() => {
     const root = document.documentElement;
     const upd = () => {
@@ -542,15 +595,25 @@ export function App() {
       const x = Math.min(1, Math.max(0, scrollY / span));
       G.intro = x * x * (3 - 2 * x);
       G.outro = 0;
-      root.style.setProperty('--intro', G.intro.toFixed(3));
-      setActive(scrollY < hero.offsetHeight + innerHeight * 0.2);
+      root.style.setProperty('--intro', G.intro.toFixed(4));
+      // il blocco HTML compare solo quando lo schermo copre tutta la finestra
+      root.style.setProperty('--enter', Math.min(1, Math.max(0, (x - 0.985) / 0.015)).toFixed(3));
+      // finché lo schermo non è a tutto campo, il blocco resta agganciato alla finestra
+      root.style.setProperty('--lag', `${Math.max(0, span - scrollY)}px`);
+      // fondo della barra in alto solo dopo lo schermo d'apertura
+      root.style.setProperty('--band', scrollY > span + innerHeight * 0.85 ? '1' : '0');
+      setActive(scrollY < span + innerHeight * 0.5);
+    };
+    const resize = () => {
+      setVp(viewport());
+      upd();
     };
     upd();
     addEventListener('scroll', upd, { passive: true });
-    addEventListener('resize', upd);
+    addEventListener('resize', resize);
     return () => {
       removeEventListener('scroll', upd);
-      removeEventListener('resize', upd);
+      removeEventListener('resize', resize);
     };
   }, []);
 
@@ -583,7 +646,7 @@ export function App() {
 
       <div className="stage" aria-hidden="true">
         {quick ? (
-          <QuickScreen />
+          <QuickDevice vp={vp} />
         ) : ready ? (
           <Suspense fallback={<Loader onQuick={() => setQuick(true)} />}>
             <Stage3D active={active} onSlow={onSlow} />
@@ -599,14 +662,16 @@ export function App() {
           <h1 id="hero-title">
             Pierluigi Sfregola<em>Full Stack Developer</em>
           </h1>
-          <p className="hero-sub">Un cabinato, tre missioni da giocare e il mio curriculum.</p>
+          <p className="hero-sub">Tre missioni da giocare e il mio curriculum, dentro lo schermo.</p>
           <button type="button" className="hint pix" onClick={enter}>
-            Scorri e gioca ↓
+            Scorri ed entra ↓
           </button>
         </div>
       </div>
 
       <main className="page">
+        <IntroScreen vp={vp} />
+        <div className="page-body">
         <Profilo />
         <Missioni />
         <Record />
@@ -616,6 +681,7 @@ export function App() {
           <span>PS · Pierluigi Sfregola</span>
           <span>Aggiornato il {buildLabel()}</span>
         </footer>
+        </div>
       </main>
 
       {toast && (

@@ -3,7 +3,8 @@ import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { CONTACT, CV, EMAIL, GITHUB, PASSIONS, PROFILE, PROJECTS, type Project } from './content';
 import { G } from './state';
 import { buildLabel } from './version';
-import { goTo, enter, toTop } from './nav';
+import { enter, toTop } from './nav';
+import { initEffects, tune } from './effects';
 import { ASPECT, INTRO_BG, deviceFor, drawIntro, introLayout } from './intro';
 
 const Stage3D = lazy(() => import('./scene/Stage3D'));
@@ -180,14 +181,16 @@ function Progetti() {
       <div className="projects">
         {PROJECTS.map((p) => (
           <article key={p.id} id={p.id} className="project">
-            <div className="project-text">
-              <h3>{p.name}</h3>
-              <p className="lead">{p.lead}</p>
-              <p>{p.body}</p>
-              <p className="project-role">{p.role}</p>
-              <Tags list={p.tags} />
+            <div className="project-pin">
+              <div className="project-text">
+                <h3>{p.name}</h3>
+                <p className="lead">{p.lead}</p>
+                <p>{p.body}</p>
+                <p className="project-role">{p.role}</p>
+                <Tags list={p.tags} />
+              </div>
+              <Diagram d={p.diagram} />
             </div>
-            <Diagram d={p.diagram} />
           </article>
         ))}
       </div>
@@ -324,7 +327,16 @@ function Contatti() {
     <section id="contatti" className="sec sec-end">
       <Label>Contatti</Label>
       <div className="sec-main">
-        <h2 className="big">{CONTACT.title}</h2>
+        <h2 className="big" aria-label={CONTACT.title}>
+          {CONTACT.title.split(' ').map((w, i) => (
+            <Fragment key={i}>
+              {i > 0 && ' '}
+              <span className="w" aria-hidden="true" style={{ ['--rv-d' as string]: `${i * 110}ms` }}>
+                {w}
+              </span>
+            </Fragment>
+          ))}
+        </h2>
         <p className="lead">{CONTACT.body}</p>
         <MailBox />
         <div className="cta">
@@ -358,9 +370,10 @@ function Hud() {
       removeEventListener('pointerdown', out);
     };
   }, [open]);
+  // dal menu si "cambia canale": un lampo di statico e si è nella sezione
   const jump = (id: string) => {
     setOpen(false);
-    goTo(id);
+    tune(id);
   };
   return (
     <header className="hud">
@@ -437,6 +450,11 @@ function Glass() {
     <div className="glass" ref={ref} aria-hidden="true">
       <div className="glass-light" />
       <div className="glass-pixels" />
+      <div className="glass-scan" />
+      <div className="glass-grain" />
+      <div className="glass-roll" />
+      <div className="glass-flicker" />
+      <div className="glass-vignette" />
       <div className="glass-sheen" />
       <div className="glass-window" />
       <div className="glass-frame" />
@@ -460,6 +478,18 @@ export function App() {
   };
   const [vp, setVp] = useState(viewport);
   const heroRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // effetti della pagina principale (dopo che i caratteri hanno dato le misure giuste)
+  useEffect(() => {
+    let off = () => {};
+    let live = true;
+    document.fonts.ready.then(() => live && (off = initEffects(bodyRef.current!)));
+    return () => {
+      live = false;
+      off();
+    };
+  }, []);
 
   // apertura: la camera va dal portatile allo schermo intero mentre si scorre il primo tratto
   useEffect(() => {
@@ -525,7 +555,7 @@ export function App() {
 
       <main className="page">
         <IntroScreen vp={vp} />
-        <div className="page-body">
+        <div className="page-body" ref={bodyRef}>
           <Profilo />
           <Progetti />
           <Curriculum />

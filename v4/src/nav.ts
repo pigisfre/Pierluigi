@@ -1,12 +1,21 @@
 // Navigazione della pagina: dal portatile in apertura alle sezioni del sito.
-const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') as ScrollBehavior;
+import { getLenis } from './effects';
+
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function goTo(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: smooth() });
+  const top = el.getBoundingClientRect().top + window.scrollY - 72;
+  const l = getLenis();
+  if (l) l.scrollTo(top, { duration: 1.6 });
+  else window.scrollTo({ top, behavior: reduced() ? 'auto' : 'smooth' });
 }
 
 /** dallo schermo si entra nel sito */
 export const enter = () => goTo('profilo');
-export const toTop = () => window.scrollTo({ top: 0, behavior: smooth() });
+export const toTop = () => {
+  const l = getLenis();
+  if (l) l.scrollTo(0, { duration: 1.6 });
+  else window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+};

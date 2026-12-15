@@ -105,8 +105,12 @@ button { font: inherit; color: inherit; }
 
 /* progetti: il racconto accanto allo schema di come funziona */
 .projects { display: grid; }
-.project { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 72px); align-items: start; padding: 64px 0; border-top: 1px solid var(--line); }
+.project { padding: 64px 0; border-top: 1px solid var(--line); }
 .projects .project:last-child { padding-bottom: 0; }
+.project-pin { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
+/* su schermi larghi il progetto resta fermo mentre lo schema si costruisce */
+.project.pinned { padding: 0; }
+.project.pinned .project-pin { position: sticky; top: 112px; padding: 64px 0; }
 .project-text { display: grid; gap: 16px; justify-items: start; }
 .project-text h3 { margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.08; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
 .project-text .lead { font-size: 20px; font-weight: 500; color: var(--text); }
@@ -158,6 +162,31 @@ button { font: inherit; color: inherit; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; }
 .foot { max-width: 1360px; margin: 0 auto; padding: 32px var(--gut) calc(32px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
 
+/* ——— movimento della pagina principale ——— */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+/* blocchi e titoli che salgono */
+.rv { opacity: 0; transform: translateY(24px); transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0ms), transform 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0ms), clip-path 900ms cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0ms); }
+.rv-mask { transform: translateY(0.45em); clip-path: inset(-0.3em -0.3em 100% -0.3em); }
+.rv.in { opacity: 1; transform: none; clip-path: inset(-0.3em -0.3em -0.3em -0.3em); }
+.big .w { display: inline-block; }
+.big { transform: scale(var(--grow, 1)); transform-origin: 0 100%; }
+/* schema che si costruisce: nodi che entrano, frecce che si disegnano */
+.fs { transition: opacity 500ms ease; }
+.fs:not(.on) { opacity: 0.12; }
+.fs .flow-node { transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1) var(--fs-d, 0ms), opacity 500ms ease var(--fs-d, 0ms), box-shadow 600ms ease var(--fs-d, 0ms); }
+.fs:not(.on) .flow-node { transform: translateY(10px) scale(0.97); opacity: 0.5; }
+.fs.on .flow-node.is-accent { box-shadow: 0 0 24px -6px rgba(255, 122, 92, 0.55); }
+.fs .flow-arrow path { stroke-dasharray: 60; stroke-dashoffset: 0; transition: stroke-dashoffset 700ms ease; }
+.fs:not(.on) .flow-arrow path { stroke-dashoffset: 60; }
+/* cambio canale */
+.static { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; opacity: 0; image-rendering: pixelated; mix-blend-mode: screen; }
+
+/* ——— monitor anni '80: fosfori caldi sul testo ——— */
+.page-body { text-shadow: 0 0 6px rgba(255, 214, 190, 0.1); }
+.statement, .project-text h3, .big, .cv-name { text-shadow: 0 0 14px rgba(255, 190, 160, 0.16), -0.7px 0 rgba(255, 70, 50, 0.32), 0.7px 0 rgba(60, 170, 255, 0.26); }
+.statement span { text-shadow: 0 0 6px rgba(255, 214, 190, 0.08); }
+
 /* il vetro dello schermo, sopra tutto: cornice, riflessi, subpixel (schermo piatto) */
 .glass { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; opacity: var(--glass); --gx: 0; --gy: 0; }
 .glass > div { position: absolute; }
@@ -169,6 +198,15 @@ button { font: inherit; color: inherit; }
 .glass-sheen { inset: -20%; mix-blend-mode: screen; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.01) 46%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.025) 60%, rgba(255, 255, 255, 0) 66%); transform: translate(calc(var(--gx) * -14px), calc(var(--gy) * -10px)); }
 /* una finestra della stanza che si specchia, sfocata */
 .glass-window { top: -12%; right: 6%; width: 26vw; height: 46vh; border-radius: 8px; mix-blend-mode: screen; background: linear-gradient(rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008)); filter: blur(28px); transform: translate(calc(var(--gx) * -22px), calc(var(--gy) * -16px)) skewX(-6deg); }
+/* righe di scansione, grana, banda che scorre, sfarfallio, bordi che calano */
+.glass-scan { inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0 1px, transparent 1px 3px); }
+.glass-grain { inset: -50%; background-image: var(--noise); background-size: 180px; opacity: 0.07; mix-blend-mode: screen; animation: grain 0.5s steps(5) infinite; }
+.glass-roll { left: 0; right: 0; top: 0; height: 22vh; background: linear-gradient(rgba(255, 240, 225, 0), rgba(255, 240, 225, 0.035) 50%, rgba(255, 240, 225, 0)); animation: roll 11s linear infinite; }
+.glass-flicker { inset: 0; background: rgba(255, 240, 225, 0.03); opacity: 0; animation: flicker 9s infinite; }
+.glass-vignette { inset: 0; background: radial-gradient(ellipse 85% 80% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.42) 100%); }
+@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-7%, 4%); } 40% { transform: translate(5%, -6%); } 60% { transform: translate(-3%, 8%); } 80% { transform: translate(8%, 2%); } 100% { transform: translate(0, 0); } }
+@keyframes roll { from { transform: translateY(-25vh); } to { transform: translateY(105vh); } }
+@keyframes flicker { 0%, 61%, 63.5%, 87%, 88.6%, 100% { opacity: 0; } 62% { opacity: 1; } 63% { opacity: 0.4; } 87.8% { opacity: 0.8; } }
 /* la cornice del portatile: bordo scuro con angoli interni arrotondati e l'ombra del vetro */
 .glass-frame { inset: 0; }
 .glass-frame::before { content: ''; position: absolute; inset: var(--frame) var(--frame) calc(var(--frame) * 1.35); border-radius: calc(var(--frame) * 0.7); box-shadow: 0 0 0 100vmax #0c0b0a, inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 3px 10px rgba(0, 0, 0, 0.22), inset 0 0 40px rgba(0, 0, 0, 0.08); }
@@ -185,6 +223,8 @@ button { font: inherit; color: inherit; }
   .cv-item p, .cv-grid p, .tags li, .cv-when, .cv-contacts b, .cv-gdpr { color: #333; }
   .page-body { background: #fff; }
   .cv-item, .cv-grid > div { break-inside: avoid; }
+  .rv { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .page-body, .cv-name { text-shadow: none !important; }
 }
 
 @media (max-width: 900px), (max-aspect-ratio: 23/20) {
@@ -202,7 +242,8 @@ button { font: inherit; color: inherit; }
   .sec { grid-template-columns: 1fr; row-gap: 24px; padding: 64px 16px; }
   .sec-label { margin: 0; }
   .facts { grid-template-columns: 1fr 1fr; row-gap: 20px; }
-  .project { grid-template-columns: 1fr; padding: 48px 0; gap: 32px; }
+  .project { padding: 48px 0; }
+  .project-pin { grid-template-columns: 1fr; gap: 32px; }
   .flow-row { flex-direction: column; align-items: stretch; }
   .flow-layer { grid-auto-flow: column; grid-auto-columns: 1fr; }
   .flow-link { flex-basis: 30px; }
@@ -217,5 +258,7 @@ button { font: inherit; color: inherit; }
   .hud-cta { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .glass-grain, .glass-roll, .glass-flicker { animation: none; }
+  .glass-roll, .glass-flicker { display: none; }
   .btn, .hud-nav button { transition: none; }
 }

@@ -15,12 +15,12 @@ Two audiences, equally important:
 Personal portfolio of Pierluigi Sfregola, Full Stack Developer (Java / Spring Boot, React / Angular). It presents his profile, projects, CV, passions and contacts. Success means being remembered: the site must stay in the visitor's mind for its originality, while still making contact easy.
 
 ## Positioning
-The main version (v4) is a clean professional portfolio. It opens on a photorealistic render of a generic laptop (no brand) on an oak desk: a Blender frame sequence (landscape and portrait) scrubbed by scroll moves the camera to the screen, then the screen scales up until it fills the window and becomes the first block of the page. Then a calm editorial page: Profilo, Progetti (three work projects, each with a drawn diagram of how it works), Curriculum (full CV inline, printable), Passioni, Contatti. If the frames fail to load, a CSS laptop replays the same zoom. No games, no sounds.
+The main version (v4) is a clean professional portfolio. It opens on a thin generic silver laptop (no brand, no notch) floating in an empty ivory space with a soft shadow, built in real-time three.js: scrolling moves the camera from a three-quarter view straight into the screen until it fills the window, and the screen becomes the first block of the page. Then a calm editorial page: Profilo, Progetti (three work projects, each with a drawn diagram of how it works), Curriculum (full CV inline, printable), Passioni, Contatti. Without WebGL, or if the 3D stutters, a CSS laptop replays the same zoom. No games, no sounds.
 
 ## Operating Context
 - Live at https://pigisfre.github.io/Pierluigi/v4/, deployed with GitHub Pages (.github/workflows/deploy.yml, scripts/build-site.sh).
 - v4 is the version to work on. v1 (repo root), v2 "Museo" (app/, paused) and v3 (v3/) stay untouched.
-- Stack (v4/): Vite, React, TypeScript; no WebGL. Frames are WebP in v4/public/frames/<land|port>/ with corners.json (screen corners per frame); the live intro canvas is mapped onto the rendered screen with a CSS matrix3d homography and matches the HTML intro block exactly at full zoom. Assets: Poly Haven CC0 (HDRI, oak texture, plant); the laptop and props are modelled by script.
+- Stack (v4/): Vite, React, TypeScript, three.js with @react-three/fiber and drei. The laptop is modelled in code (no mesh files); its screen is a canvas drawn to match the HTML intro block exactly at full zoom.
 - Visitors use desktop and phones; the mobile layout must keep working.
 
 ## Capabilities and Constraints

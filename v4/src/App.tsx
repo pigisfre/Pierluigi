@@ -1,12 +1,21 @@
 // V4: un portatile in apertura; scorrendo si entra nello schermo e lo schermo diventa il sito.
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { CONTACT, CV, EMAIL, GITHUB, PASSIONS, PROFILE, PROJECTS, type Project } from './content';
 import { G } from './state';
 import { buildLabel } from './version';
 import { goTo, enter, toTop } from './nav';
 import { ASPECT, INTRO_BG, deviceFor, drawIntro, introLayout } from './intro';
 
-import RenderStage from './RenderStage';
+const Stage3D = lazy(() => import('./scene/Stage3D'));
+
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
 
 const NAV = [
   { id: 'profilo', label: 'Profilo' },
@@ -438,7 +447,17 @@ function Glass() {
 // ——— app ———
 
 export function App() {
-  const [fallback, setFallback] = useState(false);
+  const [fallback, setFallback] = useState(() => !hasWebGL());
+  const [active, setActive] = useState(true);
+  // il 3D va a scatti: portatile in CSS (salvo chi ha chiesto di tenere il 3D)
+  const slow = () => {
+    try {
+      if (localStorage.getItem('v4-3d') === '1') return;
+    } catch {
+      /* storage non disponibile */
+    }
+    setFallback(true);
+  };
   const [vp, setVp] = useState(viewport);
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -460,6 +479,7 @@ export function App() {
       root.style.setProperty('--lag', `${Math.max(0, span - scrollY)}px`);
       // fondo della barra in alto solo dopo lo schermo d'apertura
       root.style.setProperty('--band', scrollY > span + innerHeight * 0.85 ? '1' : '0');
+      setActive(scrollY < span + innerHeight * 0.5);
     };
     const resize = () => {
       setVp(viewport());
@@ -480,7 +500,13 @@ export function App() {
       <Glass />
 
       <div className="stage" aria-hidden="true">
-        {fallback ? <QuickDevice vp={vp} /> : <RenderStage vp={vp} onFail={() => setFallback(true)} />}
+        {fallback ? (
+          <QuickDevice vp={vp} />
+        ) : (
+          <Suspense fallback={null}>
+            <Stage3D active={active} onSlow={slow} />
+          </Suspense>
+        )}
       </div>
 
       <div className="hero-wrap" ref={heroRef} id="top">

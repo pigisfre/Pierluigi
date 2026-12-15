@@ -55,13 +55,13 @@ function Rig({ f, device }: { f: Frame; device: Device }) {
     const dist = visH / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     t.near.copy(f.center).addScaledVector(f.normal, dist);
 
-    // da lontano: il dispositivo a destra su desktop (a sinistra c'è il nome), in alto su telefono
+    // da lontano: il dispositivo al centro, sotto resta solo "Scorri per entrare"
     if (device === 'laptop') {
       t.far.set(-0.5, 0.36, 0.95).add(f.center);
-      t.farT.set(-0.16, -0.07, 0).add(f.center);
+      t.farT.set(-0.02, -0.08, 0).add(f.center);
     } else {
       t.far.set(-0.3, 0.34, 1.3).add(f.center);
-      t.farT.set(0.02, -0.2, 0).add(f.center);
+      t.farT.set(0.02, -0.06, 0).add(f.center);
     }
     const e = G.intro;
     const away = 1 - e;

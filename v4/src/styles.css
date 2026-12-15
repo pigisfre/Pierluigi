@@ -64,12 +64,11 @@ button { font: inherit; color: inherit; }
 /* apertura: il portatile */
 .stage { position: fixed; inset: 0; z-index: 0; }
 .hero-wrap { position: relative; z-index: 1; height: 270vh; height: 270svh; pointer-events: none; }
-.scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(243, 239, 230, 0.92) 0%, rgba(243, 239, 230, 0.55) 30%, rgba(243, 239, 230, 0) 48%); opacity: calc(1 - var(--intro) * 3); }
-.hero { position: fixed; z-index: 2; left: var(--gut); bottom: clamp(32px, 9vh, 96px); max-width: 560px; opacity: calc(1 - var(--intro) * 2.2); transform: translateY(calc(var(--intro) * -40px)); }
+.hero { position: fixed; z-index: 2; left: 0; right: 0; bottom: clamp(28px, 6vh, 64px); display: flex; justify-content: center; opacity: calc(1 - var(--intro) * 2.2); transform: translateY(calc(var(--intro) * -40px)); }
 .hero h1 { margin: 0 0 16px; font-size: clamp(36px, 4.6vw, 66px); line-height: 0.95; font-weight: 800; font-stretch: 125%; letter-spacing: -0.03em; text-wrap: balance; }
 .hero h1 em { display: block; font-style: italic; font-weight: 700; font-stretch: 100%; font-size: 0.42em; color: var(--accent); margin-top: 12px; letter-spacing: 0; }
 .hero-sub { margin: 0 0 22px; font-size: 18px; line-height: 1.45; color: var(--muted); max-width: 30ch; }
-.hint { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text); }
+.hint { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--border); background: rgba(243, 239, 230, 0.9); border-radius: 999px; padding: 12px 20px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text); }
 .hint svg { width: 12px; height: 16px; }
 
 .loader { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; text-align: center; }
@@ -86,7 +85,7 @@ button { font: inherit; color: inherit; }
 .intro-rule { position: absolute; left: 50%; height: 1px; transform: translateX(-50%); background: rgba(243, 239, 230, 0.2); }
 
 /* modalità rapida: il dispositivo in 2D */
-.qd { position: absolute; right: clamp(24px, 7vw, 120px); top: 50%; margin-top: -22vh; width: min(50vw, 76vh); will-change: transform; }
+.qd { position: absolute; left: 50%; top: 50%; margin: -24vh 0 0 calc(min(56vw, 80vh) / -2); width: min(56vw, 80vh); will-change: transform; }
 .qd-lid { padding: 2.2% 2.2% 3%; background: #121110; border-radius: 14px 14px 6px 6px; box-shadow: 0 0 0 2px #d6d0c6; }
 .qd-screen { display: block; width: 100%; height: auto; cursor: pointer; }
 .qd-base { height: 14px; margin: 0 -7%; background: linear-gradient(#e2ddd4, #c9c2b6); border-radius: 2px 2px 14px 14px; box-shadow: 0 24px 40px -20px rgba(40, 30, 20, 0.45); }
@@ -184,7 +183,7 @@ button { font: inherit; color: inherit; }
 .toast .btn { background: transparent; color: var(--bg); border-color: rgba(243, 239, 230, 0.4); }
 
 @media print {
-  .glass, .hud, .stage, .hero-wrap, .scrim, .hero, .toast, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
+  .glass, .hud, .stage, .hero-wrap, .hero, .toast, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
   html, body, .page { background: #fff; box-shadow: none; }
   .sec { display: block; padding: 0; border: 0; }
   .cv { display: block; color: #111; }
@@ -205,10 +204,9 @@ button { font: inherit; color: inherit; }
   .hud-cta { padding: 0 14px; font-size: 14px; }
   .hud-menu { width: 38px; display: grid; }
   .hero-wrap { height: 240vh; height: 240svh; }
-  .hero { left: 16px; right: 16px; bottom: 28px; }
+  .hero { bottom: 28px; }
   .hero-sub { font-size: 16px; }
-  .scrim { background: linear-gradient(0deg, rgba(243, 239, 230, 0.94) 0%, rgba(243, 239, 230, 0.6) 30%, rgba(243, 239, 230, 0) 50%); }
-  .sec { grid-template-columns: 1fr; row-gap: 24px; padding: 64px 16px; }
+    .sec { grid-template-columns: 1fr; row-gap: 24px; padding: 64px 16px; }
   .sec-label { margin: 0; }
   .facts { grid-template-columns: 1fr 1fr; row-gap: 18px; }
   .project { grid-template-columns: 1fr; padding: 48px 0; gap: 28px; }

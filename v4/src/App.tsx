@@ -53,7 +53,7 @@ function QuickDevice({ vp }: { vp: VP }) {
     let live = true;
     const draw = () => live && drawIntro(screen.current!, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1));
     draw();
-    document.fonts.load('800 32px Archivo').then(draw, draw);
+    Promise.all([document.fonts.load('800 32px Archivo'), document.fonts.load('italic 700 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(draw, draw);
     return () => {
       live = false;
     };
@@ -577,13 +577,10 @@ export function App() {
       </div>
 
       <div className="hero-wrap" ref={heroRef} id="top">
-        <div className="scrim" />
         <div className="hero">
-          <h1 id="hero-title">
-            {PROFILE.name}
-            <em>{PROFILE.role}</em>
+          <h1 className="sr-only">
+            {PROFILE.name}, {PROFILE.role}
           </h1>
-          <p className="hero-sub">Applicazioni web dal frontend al backend. Il portfolio è dentro lo schermo.</p>
           <button type="button" className="hint" onClick={enter}>
             Scorri per entrare
             <svg viewBox="0 0 12 16" aria-hidden="true">

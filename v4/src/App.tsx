@@ -5,11 +5,9 @@ import { G } from './state';
 import { buildLabel } from './version';
 import { enter, toTop } from './nav';
 import { initEffects, tune } from './effects';
-import { isOn, onPower, powerOn } from './tv';
+import { isOn, melt, onPower, powerOn } from './tv';
 import { onSound, setSound, soundOn } from './sound';
-import { ASPECT, ASCII_ACCENT, ASCII_INK, INTRO_BG, MONO, deviceFor, drawIntro, introLayout, monoAdvance } from './intro';
-import { loadAscii, useAsciiFrames } from './useAscii';
-import type { AsciiFrame } from './ascii';
+import { ASPECT, INTRO_BG, INTRO_FONTS, deviceFor, drawIntro, drawIntroFlat } from './intro';
 
 const Stage3D = lazy(() => import('./scene/Stage3D'));
 
@@ -40,12 +38,11 @@ function QuickDevice({ vp }: { vp: VP }) {
   const host = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLCanvasElement>(null);
   const knob = useRef<HTMLButtonElement>(null);
-  const last = useRef<AsciiFrame | null>(null);
-  const draw = () => screen.current && drawIntro(screen.current, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1), last.current, G.power);
+  const draw = () => screen.current && drawIntro(screen.current, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1), melt(), G.power);
   useEffect(() => {
     let live = true;
     draw();
-    Promise.all([document.fonts.load('600 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(() => live && draw());
+    Promise.all(INTRO_FONTS.map((f) => document.fonts.load(f))).then(() => live && draw());
     const off = onPower(() => {
       draw();
       host.current?.classList.toggle('is-on', G.power > 0);
@@ -55,10 +52,6 @@ function QuickDevice({ vp }: { vp: VP }) {
       off();
     };
   }, [vp.w, vp.h, device]);
-  useAsciiFrames(introLayout(vp.w, vp.h).ascii, (f) => {
-    last.current = f;
-    if (G.power > 0) draw();
-  });
   // zoom verso lo schermo, guidato dallo scroll: scala e spostamento calcolati sul layout fermo
   useEffect(() => {
     const el = host.current!;
@@ -105,36 +98,54 @@ function QuickDevice({ vp }: { vp: VP }) {
 
 /** il primo blocco della pagina: identico allo schermo a tutto campo, poi scorre via */
 function IntroScreen({ vp }: { vp: VP }) {
-  const { ascii, items, line } = introLayout(vp.w, vp.h);
-  const pre = useRef<HTMLPreElement>(null);
-  const nameRef = useRef<HTMLSpanElement>(null);
-  const roleRef = useRef<HTMLSpanElement>(null);
-  useAsciiFrames(ascii, (f) => {
-    const el = pre.current;
-    if (!el || !f.lines.length) return;
-    const fs = f.cw / monoAdvance();
-    el.style.fontSize = `${fs}px`;
-    el.style.lineHeight = `${f.rh}px`;
-    el.style.left = `${vp.w / 2 - (f.lines[0].length * f.cw) / 2}px`;
-    nameRef.current!.textContent = f.lines.slice(0, f.split).join('\n') + '\n';
-    roleRef.current!.textContent = f.lines.slice(f.split).join('\n');
-  });
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current!;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const drip = [1, 1, 1, 1];
+    const draw = () => drawIntroFlat(cv, vp.w, vp.h, dpr, melt(), drip);
+    let live = true;
+    draw();
+    Promise.all(INTRO_FONTS.map((f) => document.fonts.load(f))).then(() => live && draw());
+    const off = onPower(draw);
+    // ogni tanto una parola si scioglie di nuovo e si ricompone, solo mentre il blocco si vede
+    let raf = 0;
+    let timer = 0;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const schedule = () => {
+      timer = window.setTimeout(run, 5200 + Math.random() * 3800);
+    };
+    const run = () => {
+      if (!live) return;
+      const r = cv.getBoundingClientRect();
+      if (melt() < 1 || r.bottom < 0 || r.top > innerHeight || G.intro < 0.98) return schedule();
+      const i = (Math.random() * 4) | 0;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const x = Math.min(1, (now - t0) / 1100);
+        // giù di colpo, poi torna solida con calma
+        drip[i] = x < 0.18 ? 1 - (x / 0.18) * 0.42 : 0.58 + 0.42 * Math.pow((x - 0.18) / 0.82, 0.8);
+        draw();
+        if (x < 1) raf = requestAnimationFrame(step);
+        else {
+          drip[i] = 1;
+          draw();
+          schedule();
+        }
+      };
+      raf = requestAnimationFrame(step);
+    };
+    if (!reduced) schedule();
+    return () => {
+      live = false;
+      off();
+      clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, [vp.w, vp.h]);
   return (
     <div className="intro-screen" style={{ height: vp.h, marginTop: -vp.h, background: INTRO_BG }} aria-hidden="true" onClick={enter}>
-      <pre ref={pre} className="intro-ascii" style={{ top: vp.h / 2 + ascii.top, fontFamily: MONO }}>
-        <span ref={nameRef} style={{ color: ASCII_INK }} />
-        <span ref={roleRef} style={{ color: ASCII_ACCENT }} />
-      </pre>
-      {items.map((it) => (
-        <span
-          key={it.text}
-          className="intro-line"
-          style={{ top: vp.h / 2 + it.y, fontSize: it.size, color: it.color, fontWeight: it.weight, fontStyle: it.italic ? 'italic' : 'normal', letterSpacing: `${it.track ?? 0}em` }}
-        >
-          {it.text}
-        </span>
-      ))}
-      <span className="intro-rule" style={{ top: vp.h / 2 + line.y, width: line.w }} />
+      <canvas ref={ref} className="intro-canvas" style={{ width: vp.w, height: vp.h }} />
     </div>
   );
 }
@@ -789,7 +800,6 @@ export function App() {
 
   // apertura: la camera va dal portatile allo schermo intero mentre si scorre il primo tratto
   useEffect(() => {
-    let asciiAway = false;
     const root = document.documentElement;
     const upd = () => {
       const hero = heroRef.current;
@@ -811,11 +821,6 @@ export function App() {
       // fondo della barra in alto solo dopo lo schermo d'apertura
       root.style.setProperty('--band', scrollY > span + innerHeight * 0.85 ? '1' : '0');
       setActive(scrollY < span + innerHeight * 0.5);
-      const away = scrollY > span + innerHeight * 1.1;
-      if (away !== asciiAway) {
-        asciiAway = away;
-        loadAscii().then((m) => m.pauseAscii(away));
-      }
     };
     const resize = () => {
       setVp(viewport());

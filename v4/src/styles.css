@@ -92,8 +92,6 @@ html.tv-starting .knob-hint { opacity: 0; pointer-events: none; }
 .page-body { background: var(--bg); }
 html:not(.tv-on) .intro-screen { visibility: hidden; }
 .intro-screen { position: relative; overflow: hidden; opacity: var(--enter, 0); transform: translateY(calc(var(--lag, 0px) * -1)); cursor: pointer; }
-.intro-line { position: absolute; left: 0; right: 0; transform: translateY(-50%); text-align: center; line-height: 1; white-space: nowrap; }
-.intro-rule { position: absolute; left: 50%; height: 1px; transform: translateX(-50%); background: rgba(243, 239, 230, 0.2); }
 
 /* modalità rapida: il dispositivo in 2D */
 /* la TV in CSS (senza WebGL): stessa forma, stessa accensione */
@@ -247,7 +245,7 @@ html:not(.tv-on) .intro-screen { visibility: hidden; }
 .foot { max-width: 1360px; margin: 0 auto; padding: 32px var(--gut) calc(32px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
 
 /* il nome e il ruolo in ASCII nel primo blocco */
-.intro-ascii { position: absolute; margin: 0; font-weight: 500; letter-spacing: 0; white-space: pre; pointer-events: none; text-shadow: 0 0 6px rgba(255, 214, 190, 0.22); }
+.intro-canvas { position: absolute; left: 0; top: 0; display: block; }
 
 /* barra di avanzamento a destra: si riempie scendendo, tacche per le sezioni */
 .prog { position: fixed; z-index: 11; right: calc(var(--frame) + 18px); top: 50%; height: 44vh; transform: translateY(-50%); display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 12px; opacity: calc(var(--glass) * var(--band, 0)); transition: opacity 300ms; pointer-events: none; font-family: "JetBrains Mono", ui-monospace, monospace; --p: 0; }

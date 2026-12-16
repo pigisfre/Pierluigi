@@ -22,6 +22,12 @@ export function onPower(cb: () => void) {
 
 export const isOn = () => started;
 
+/** quando le macchie iniziano a diventare scritta, e quanto ci mettono */
+const MELT = 1900;
+let meltAt = Infinity;
+/** 0 = macchie liquide, 1 = nome solido */
+export const melt = (now = performance.now()) => Math.min(1, Math.max(0, (now - meltAt) / MELT));
+
 export function powerOn(thenEnter: boolean) {
   // con la manopola si sente lo scatto; con lo scroll solo il tubo, se l'audio è già sbloccato
   if (thenEnter) {
@@ -41,17 +47,23 @@ export function powerOn(thenEnter: boolean) {
     document.documentElement.classList.add('tv-on');
   };
   if (reduced()) {
+    meltAt = -Infinity;
     done();
     if (thenEnter) zoomIn(0);
     return;
   }
   const t0 = performance.now();
   const DUR = 1300;
+  // il nome compare liquido col lampo e si solidifica mentre lo statico si dirada
+  meltAt = t0 + DUR * 0.5;
+  let finished = false;
   const step = (now: number) => {
     G.power = Math.min(1, (now - t0) / DUR);
-    subs.forEach((f) => f());
-    if (G.power < 1) requestAnimationFrame(step);
-    else done();
+    if (G.power >= 1 && !finished) {
+      finished = true;
+      done();
+    } else subs.forEach((f) => f());
+    if (G.power < 1 || melt(now) < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
   // si entra quando l'immagine si è stabilizzata

@@ -8,10 +8,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { G } from '../state';
 import { enter } from '../nav';
-import { onPower, powerOn } from '../tv';
-import { ASPECT, drawIntro, introLayout } from '../intro';
-import { useAsciiFrames } from '../useAscii';
-import type { AsciiFrame } from '../ascii';
+import { melt, onPower, powerOn } from '../tv';
+import { ASPECT, INTRO_FONTS, drawIntro } from '../intro';
 
 const FOV = 30;
 const BG = '#151412';
@@ -123,25 +121,20 @@ function Screen() {
     x.anisotropy = 8;
     return x;
   }, [cv]);
-  const last = useRef<AsciiFrame | null>(null);
   const draw = () => {
-    drawIntro(cv, size.width, size.height, 'tv', Math.min(1.5, gl.getPixelRatio()), last.current, G.power);
+    drawIntro(cv, size.width, size.height, 'tv', Math.min(1.5, gl.getPixelRatio()), melt(), G.power);
     tex.needsUpdate = true;
   };
   useEffect(() => {
     let live = true;
     draw();
-    Promise.all([document.fonts.load('600 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(() => live && draw());
+    Promise.all(INTRO_FONTS.map((f) => document.fonts.load(f))).then(() => live && draw());
     const off = onPower(draw);
     return () => {
       live = false;
       off();
     };
   }, [cv, tex, size.width, size.height, gl]);
-  useAsciiFrames(introLayout(size.width, size.height).ascii, (f) => {
-    last.current = f;
-    if (G.power > 0) draw();
-  });
   useEffect(() => () => tex.dispose(), [tex]);
   return (
     <mesh

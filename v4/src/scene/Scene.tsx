@@ -226,11 +226,9 @@ function TV() {
     }),
     [],
   );
-  const glow = useRef<THREE.PointLight>(null);
   useFrame(() => {
     const p = G.power;
     m.led.color.set(p > 0 ? '#ff7a5c' : '#5a2a20');
-    if (glow.current) glow.current.intensity = p * 0.9 * (1 - G.intro);
     m.glare.opacity = 1 - Math.min(1, G.intro * 1.4);
   });
   const PX = PANEL_X;
@@ -278,17 +276,15 @@ function TV() {
           <boxGeometry args={[0.07, 0.016, DF * 0.8]} />
         </mesh>
       ))}
-      {/* la luce dello schermo acceso sul davanti */}
-      <pointLight ref={glow} position={[SX, SY, FRONT + 0.25]} intensity={0} distance={1.4} color="#ffd9c8" />
     </group>
   );
 }
 
 function Rig() {
-  const { camera, size, pointer: ptr } = useThree();
-  const t = useMemo(() => ({ far: new THREE.Vector3(), near: new THREE.Vector3(), pos: new THREE.Vector3(), tgt: new THREE.Vector3(), sway: new THREE.Vector2(), farT: new THREE.Vector3(), k: new THREE.Vector3() }), []);
+  const { camera, size } = useThree();
+  const t = useMemo(() => ({ far: new THREE.Vector3(), near: new THREE.Vector3(), pos: new THREE.Vector3(), tgt: new THREE.Vector3(), farT: new THREE.Vector3(), k: new THREE.Vector3() }), []);
   const root = document.documentElement;
-  useFrame((st, dt) => {
+  useFrame(() => {
     const cam = camera as THREE.PerspectiveCamera;
     if (cam.fov !== FOV || cam.near !== 0.01) {
       cam.fov = FOV;
@@ -310,14 +306,9 @@ function Rig() {
     t.far.set(Math.sin(yaw) * Math.cos(el), Math.sin(el), Math.cos(yaw) * Math.cos(el)).multiplyScalar(dFar).add(t.farT);
 
     const e = G.intro;
-    const away = Math.pow(1 - e, 2);
-    t.sway.lerp(ptr, 1 - Math.exp(-dt * 3));
     t.pos.lerpVectors(t.far, t.near, e);
     t.pos.x += Math.sin(e * Math.PI) * 0.05;
     t.pos.y += Math.sin(e * Math.PI) * 0.02;
-    const time = st.clock.elapsedTime;
-    t.pos.x += (t.sway.x * 0.08 + Math.sin(time * 0.5) * 0.01) * away;
-    t.pos.y += (t.sway.y * 0.045 + Math.sin(time * 0.7) * 0.008) * away;
     t.tgt.lerpVectors(t.farT, CENTER, e);
     cam.position.copy(t.pos);
     cam.lookAt(t.tgt);

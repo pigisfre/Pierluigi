@@ -6,6 +6,7 @@ import { buildLabel } from './version';
 import { enter, toTop } from './nav';
 import { initEffects, tune } from './effects';
 import { isOn, onPower, powerOn } from './tv';
+import { onSound, setSound, soundOn } from './sound';
 import { ASPECT, ASCII_ACCENT, ASCII_INK, INTRO_BG, MONO, deviceFor, drawIntro, introLayout, monoAdvance } from './intro';
 import { loadAscii, useAsciiFrames } from './useAscii';
 import type { AsciiFrame } from './ascii';
@@ -547,6 +548,7 @@ function Hud() {
         ))}
       </nav>
       <div className="hud-right" ref={menuRef}>
+        <SoundToggle />
         <button type="button" className="hud-cta" onClick={() => jump('contatti')}>
           Scrivimi
         </button>
@@ -568,6 +570,28 @@ function Hud() {
   );
 }
 
+
+// interruttore dell'audio: un altoparlante, barrato quando è muto
+function SoundToggle() {
+  const [on, setOn] = useState(soundOn);
+  useEffect(() => onSound(setOn), []);
+  return (
+    <button type="button" className="hud-sound" aria-pressed={on} onClick={() => setSound(!on)}>
+      <span className="sr-only">{on ? 'Disattiva audio' : 'Attiva audio'}</span>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+        {on ? (
+          <>
+            <path d="M15.5 9.2a4 4 0 0 1 0 5.6" />
+            <path d="M18 6.8a7.5 7.5 0 0 1 0 10.4" />
+          </>
+        ) : (
+          <path d="M16 9.5l5 5m0-5l-5 5" />
+        )}
+      </svg>
+    </button>
+  );
+}
 
 // ——— barra di avanzamento: un indicatore da monitor che si riempie scendendo ———
 

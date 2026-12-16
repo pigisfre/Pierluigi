@@ -42,7 +42,7 @@ button { font: inherit; color: inherit; }
 .hud { position: fixed; z-index: 10; top: var(--frame); left: var(--frame); right: var(--frame); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px var(--gut); pointer-events: none; }
 .hud > * { pointer-events: auto; }
 .hud::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--bg); border-bottom: 1px solid var(--line); opacity: var(--band, 0); transition: opacity 200ms; pointer-events: none; }
-.brand, .hud-nav, .hud-cta, .hud-menu { height: 40px; border: 1px solid var(--border); background: rgba(28, 26, 24, 0.88); border-radius: 10px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.brand, .hud-nav, .hud-cta, .hud-menu, .hud-sound { height: 40px; border: 1px solid var(--border); background: rgba(28, 26, 24, 0.88); border-radius: 10px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .brand { display: inline-grid; place-items: center; padding: 0 16px; font-weight: 600; font-stretch: 112%; font-size: 16px; letter-spacing: 0; text-decoration: none; }
 .hud-nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; padding: 4px; gap: 4px; }
 .hud-nav button { height: 100%; border: 0; background: transparent; border-radius: 6px; padding: 0 12px; font-size: 14px; font-weight: 500; cursor: pointer; color: var(--muted); transition: color 160ms, background-color 160ms; }
@@ -51,6 +51,9 @@ button { font: inherit; color: inherit; }
 .hud-cta { padding: 0 16px; font-size: 14px; font-weight: 500; cursor: pointer; background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .hud-cta:hover { background: #ff9073; }
 .hud-menu { width: 40px; display: none; place-items: center; cursor: pointer; }
+.hud-sound { width: 40px; display: grid; place-items: center; cursor: pointer; color: var(--text); }
+.hud-sound[aria-pressed='false'] { color: var(--muted); }
+.hud-sound:hover { color: var(--accent); }
 .burger, .burger::before { display: block; width: 16px; height: 2px; background: var(--text); border-radius: 2px; position: relative; }
 .burger { background: transparent; }
 .burger::before { content: ''; top: -3px; box-shadow: 0 6px 0 var(--text); }
@@ -58,7 +61,7 @@ button { font: inherit; color: inherit; }
 .menu > button { text-align: left; border: 0; background: transparent; padding: 12px; border-radius: 8px; font-size: 16px; cursor: pointer; }
 .menu > button:hover { background: var(--raised); }
 
-/* apertura: il portatile */
+/* apertura: la TV */
 .stage { position: fixed; inset: 0; z-index: 0; background: var(--bg); }
 .rs-world { will-change: transform; }
 .rs-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -323,7 +326,8 @@ html.lenis, html.lenis body { height: auto; }
   :root { --bez: 9px; }
   .hud { padding: 10px 12px; gap: 6px; }
   .glass-window { width: 50vw; height: 30vh; }
-  .brand, .hud-cta, .hud-menu { height: 38px; }
+  .brand, .hud-cta, .hud-menu, .hud-sound { height: 38px; }
+  .hud-sound { width: 38px; }
   .brand { padding: 0 12px; font-size: 15px; }
   .hud-nav { display: none; }
   .hud-cta { padding: 0 14px; font-size: 14px; }

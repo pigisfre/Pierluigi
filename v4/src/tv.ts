@@ -2,6 +2,7 @@
 // l'effetto dei vecchi tubi catodici e poi, se si è girata la manopola, si entra nello schermo.
 import { G } from './state';
 import { scrollToY } from './nav';
+import { knob, powerUp, unlock } from './sound';
 
 /** fin dove si scorre: lo schermo copre esattamente la finestra (fine dell'apertura) */
 function zoomIn(duration = 2.8) {
@@ -22,11 +23,17 @@ export function onPower(cb: () => void) {
 export const isOn = () => started;
 
 export function powerOn(thenEnter: boolean) {
+  // con la manopola si sente lo scatto; con lo scroll solo il tubo, se l'audio è già sbloccato
+  if (thenEnter) {
+    unlock();
+    knob();
+  }
   if (started) {
     if (thenEnter && scrollY < 4) zoomIn();
     return;
   }
   started = true;
+  powerUp();
   document.documentElement.classList.add('tv-starting');
   const done = () => {
     G.power = 1;

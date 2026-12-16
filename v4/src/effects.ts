@@ -2,6 +2,7 @@
 // costruiscono mentre il progetto resta fermo, "cambio canale" tra le sezioni.
 // Con "riduci movimento" non parte niente: la pagina resta tutta visibile e ferma.
 import Lenis from 'lenis';
+import { staticBurst } from './sound';
 
 let lenis: Lenis | null = null;
 export const getLenis = () => lenis;
@@ -27,6 +28,7 @@ function staticLayer() {
 
 /** statico per `ms` millisecondi, con intensità massima `peak` (0..1) */
 export function channel(ms = 380, peak = 0.9) {
+  if (peak > 0.5) staticBurst(ms / 1000, 0.14 * peak);
   if (reduced()) return;
   const cv = staticLayer();
   // risoluzione bassa: la grana grossa di un televisore

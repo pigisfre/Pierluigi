@@ -5,6 +5,7 @@ import { G } from './state';
 import { buildLabel } from './version';
 import { enter, toTop } from './nav';
 import { initEffects, tune } from './effects';
+import { isOn, onPower, powerOn } from './tv';
 import { ASPECT, ASCII_ACCENT, ASCII_INK, INTRO_BG, MONO, deviceFor, drawIntro, introLayout, monoAdvance } from './intro';
 import { loadAscii, useAsciiFrames } from './useAscii';
 import type { AsciiFrame } from './ascii';
@@ -32,29 +33,36 @@ const NAV = [
 type VP = { w: number; h: number };
 const viewport = (): VP => ({ w: document.documentElement.clientWidth, h: document.documentElement.clientHeight });
 
-/** versione leggera: lo stesso dispositivo in 2D, e lo stesso ingresso nello schermo */
+/** versione leggera: la stessa TV in CSS, la stessa accensione e lo stesso ingresso nello schermo */
 function QuickDevice({ vp }: { vp: VP }) {
   const device = deviceFor(vp.w, vp.h);
   const host = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLCanvasElement>(null);
+  const knob = useRef<HTMLButtonElement>(null);
   const last = useRef<AsciiFrame | null>(null);
-  const draw = () => screen.current && drawIntro(screen.current, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1), last.current);
+  const draw = () => screen.current && drawIntro(screen.current, vp.w, vp.h, device, Math.min(2, devicePixelRatio || 1), last.current, G.power);
   useEffect(() => {
     let live = true;
     draw();
     Promise.all([document.fonts.load('600 32px Archivo'), document.fonts.load('500 16px Archivo')]).then(() => live && draw());
+    const off = onPower(() => {
+      draw();
+      host.current?.classList.toggle('is-on', G.power > 0);
+    });
     return () => {
       live = false;
+      off();
     };
   }, [vp.w, vp.h, device]);
   useAsciiFrames(introLayout(vp.w, vp.h).ascii, (f) => {
     last.current = f;
-    draw();
+    if (G.power > 0) draw();
   });
   // zoom verso lo schermo, guidato dallo scroll: scala e spostamento calcolati sul layout fermo
   useEffect(() => {
     const el = host.current!;
     const sc = screen.current!;
+    el.style.transform = '';
     let x = 0;
     let y = 0;
     for (let n: HTMLElement | null = sc; n && n !== el.parentElement; n = n.offsetParent as HTMLElement | null) {
@@ -63,21 +71,33 @@ function QuickDevice({ vp }: { vp: VP }) {
     }
     const base = { cx: x + sc.offsetWidth / 2, cy: y + sc.offsetHeight / 2, w: sc.offsetWidth, h: sc.offsetHeight };
     el.style.transformOrigin = `${base.cx - el.offsetLeft}px ${base.cy - el.offsetTop}px`;
+    const root = document.documentElement;
     const apply = () => {
       const e = G.intro;
       const k = Math.pow(Math.max(vp.w / base.w, vp.h / base.h), e);
       el.style.transform = `translate(${(vp.w / 2 - base.cx) * e}px, ${(vp.h / 2 - base.cy) * e}px) scale(${k})`;
+      const r = knob.current!.getBoundingClientRect();
+      root.style.setProperty('--knob-x', `${r.left + r.width / 2}px`);
+      root.style.setProperty('--knob-y', `${r.top + r.height / 2}px`);
     };
     apply();
     addEventListener('scroll', apply, { passive: true });
     return () => removeEventListener('scroll', apply);
   }, [vp.w, vp.h, device]);
   return (
-    <div className={`qd qd-${device}`} ref={host}>
-      <div className="qd-lid">
-        <canvas ref={screen} className="qd-screen" style={{ aspectRatio: String(ASPECT[device]) }} onClick={enter} />
+    <div className="qd qd-tv" ref={host}>
+      <div className="qd-cab">
+        <div className="qd-bezel">
+          <canvas ref={screen} className="qd-screen" style={{ aspectRatio: String(ASPECT[device]) }} onClick={() => (G.power >= 1 ? enter() : powerOn(true))} />
+        </div>
+        <div className="qd-panel">
+          <span className="qd-grille qd-grille-s" />
+          <span className="qd-led" />
+          <button ref={knob} type="button" className="qd-knob" tabIndex={-1} onClick={() => powerOn(true)} />
+          <span className="qd-knob qd-knob-2" />
+          <span className="qd-grille qd-grille-l" />
+        </div>
       </div>
-      {device === 'laptop' && <div className="qd-base" />}
     </div>
   );
 }
@@ -712,6 +732,8 @@ export function App() {
       if (!hero) return;
       const span = Math.max(1, hero.offsetHeight - innerHeight);
       const x = Math.min(1, Math.max(0, scrollY / span));
+      // chi scorre senza girare la manopola accende comunque la TV
+      if (scrollY > 4 && !isOn()) powerOn(false);
       G.intro = x * x * (3 - 2 * x);
       root.style.setProperty('--intro', G.intro.toFixed(4));
       // il blocco HTML compare solo quando lo schermo copre tutta la finestra
@@ -758,17 +780,15 @@ export function App() {
         )}
       </div>
 
+      <button type="button" className="knob-hint" onClick={() => powerOn(true)}>
+        <span className="knob-hint-line" aria-hidden="true" />
+        Accendi la TV
+      </button>
       <div className="hero-wrap" ref={heroRef} id="top">
         <div className="hero">
           <h1 className="sr-only">
             {PROFILE.name}, {PROFILE.role}
           </h1>
-          <button type="button" className="hint" onClick={enter}>
-            Scorri per entrare
-            <svg viewBox="0 0 12 16" aria-hidden="true">
-              <path d="M6 1v13M1 9l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
         </div>
       </div>
 

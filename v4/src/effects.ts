@@ -311,7 +311,12 @@ function initSideWords(root: HTMLElement, live: boolean) {
         continue;
       }
       const col = word.parentElement!.clientWidth;
-      const target = Math.min(innerHeight * 0.74, sec.clientHeight * 0.8);
+      // non più lunga della sua colonna, così in fondo alla pagina non finisce sotto la barra in alto
+      const col0 = word.parentElement!;
+      let target = Math.min(innerHeight * 0.74, col0.clientHeight * 0.96);
+      // l'ultima sezione: a fine pagina la colonna sale, la parola deve starci sotto la barra
+      const below = document.documentElement.scrollHeight - (col0.getBoundingClientRect().bottom + scrollY);
+      if (below < innerHeight) target = Math.min(target, innerHeight - below - NAV_OFFSET - 16);
       const fs = Math.min((100 * target) / r.height, (100 * col) / Math.max(1, r.width));
       word.style.setProperty('--sw-fs', `${fs.toFixed(1)}px`);
       const h = (r.height * fs) / 100;

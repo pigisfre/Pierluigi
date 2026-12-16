@@ -4,13 +4,12 @@
 import { PROFILE } from './content';
 import type { AsciiBox, AsciiFrame } from './ascii';
 
-export type Device = 'laptop' | 'tablet';
+export type Device = 'tv';
 
-/** proporzioni (larghezza / altezza) dello schermo di ciascun dispositivo */
-export const ASPECT: Record<Device, number> = { laptop: 16 / 10, tablet: 3 / 4 };
+/** proporzioni (larghezza / altezza) dello schermo: un tubo catodico 4:3 */
+export const ASPECT: Record<Device, number> = { tv: 4 / 3 };
 
-/** schermo stretto (telefono in verticale): tablet in piedi; altrimenti un portatile */
-export const deviceFor = (vw: number, vh: number): Device => (vw / vh < 1.15 ? 'tablet' : 'laptop');
+export const deviceFor = (_vw: number, _vh: number): Device => 'tv';
 
 export const INTRO_BG = '#151412';
 const ACCENT = '#ff7a5c';
@@ -63,7 +62,7 @@ export function introLayout(vw: number, vh: number): IntroLayout {
  * dipinge lo schermo del dispositivo. Il contenuto è centrato e misurato in modo che,
  * con lo schermo che copre la finestra, ogni scritta abbia le stesse misure dell'HTML.
  */
-export function drawIntro(cv: HTMLCanvasElement, vw: number, vh: number, device: Device, dpr: number, frame?: AsciiFrame | null) {
+export function drawIntro(cv: HTMLCanvasElement, vw: number, vh: number, device: Device, dpr: number, frame?: AsciiFrame | null, power = 1) {
   const s = ASPECT[device];
   const a = vw / vh;
   // lato dello schermo che combacia con la finestra quando la copre
@@ -91,7 +90,58 @@ export function drawIntro(cv: HTMLCanvasElement, vw: number, vh: number, device:
   }
   ctx.fillStyle = 'rgba(243, 239, 230, 0.2)';
   ctx.fillRect(cx - (line.w / 2) * m, cy + line.y * m, line.w * m, Math.max(1, m));
-  if (!frame || !frame.lines.length) return;
+  if (frame && frame.lines.length) drawAscii(ctx, frame, ascii, cx, cy, m);
+  if (power < 1) drawPower(ctx, cw, ch, m, power);
+}
+
+/** accensione del tubo: buio, una riga che si allarga, il lampo, poi un filo di statico */
+const OFF = '#0d0e0d';
+function drawPower(ctx: CanvasRenderingContext2D, cw: number, ch: number, m: number, p: number) {
+  const cx = cw / 2;
+  const cy = ch / 2;
+  if (p <= 0) {
+    ctx.fillStyle = OFF;
+    ctx.fillRect(0, 0, cw, ch);
+    return;
+  }
+  if (p < 0.55) {
+    // fuori dalla banda accesa lo schermo è ancora spento
+    const a = Math.min(1, p / 0.22);
+    const b = Math.max(0, (p - 0.22) / 0.33);
+    const half = Math.max(1.5 * m, (ch / 2) * Math.pow(b, 1.6));
+    const w = cw * (0.04 + 0.96 * Math.pow(a, 0.7));
+    ctx.fillStyle = OFF;
+    ctx.fillRect(0, 0, cw, cy - half);
+    ctx.fillRect(0, cy + half, cw, ch - cy - half);
+    if (w < cw) {
+      ctx.fillRect(0, cy - half, (cw - w) / 2, half * 2);
+      ctx.fillRect(cx + w / 2, cy - half, (cw - w) / 2, half * 2);
+    }
+    ctx.fillStyle = `rgba(255, 246, 236, ${0.95 - b * 0.55})`;
+    ctx.fillRect(cx - w / 2, cy - half, w, half * 2);
+    // alone della riga
+    const g = ctx.createLinearGradient(0, cy - half - 24 * m, 0, cy + half + 24 * m);
+    g.addColorStop(0, 'rgba(255, 200, 180, 0)');
+    g.addColorStop(0.5, `rgba(255, 220, 200, ${0.35 * (1 - b)})`);
+    g.addColorStop(1, 'rgba(255, 200, 180, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - w / 2, cy - half - 24 * m, w, half * 2 + 48 * m);
+    return;
+  }
+  // statico che si dirada
+  const k = (p - 0.55) / 0.45;
+  const n = Math.round(900 * (1 - k));
+  const s = Math.max(2, 3 * m);
+  for (let i = 0; i < n; i++) {
+    const v = (Math.random() * 255) | 0;
+    ctx.fillStyle = `rgba(${v}, ${v}, ${v}, ${0.55 * (1 - k)})`;
+    ctx.fillRect(Math.random() * cw, Math.random() * ch, s * (1 + Math.random() * 3), s);
+  }
+  ctx.fillStyle = `rgba(255, 246, 236, ${0.25 * (1 - k) * (1 - k)})`;
+  ctx.fillRect(0, 0, cw, ch);
+}
+
+function drawAscii(ctx: CanvasRenderingContext2D, frame: AsciiFrame, ascii: IntroLayout['ascii'], cx: number, cy: number, m: number) {
   // il nome e il ruolo in ASCII, cella per cella come nell'HTML
   (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px';
   const fs = frame.cw / monoAdvance();

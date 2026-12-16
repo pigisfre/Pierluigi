@@ -296,19 +296,15 @@ function Rig() {
     // vicino: lo schermo copre la finestra, combacia sul lato "stretto"
     const visH = asp < ASPECT.tv ? SH : SW / asp;
     t.near.copy(CENTER).addScaledVector(NORMAL, visH / 2 / tanV);
-    // lontano: quasi di fronte, un filo da destra e dall'alto; sui telefoni la TV riempie la larghezza
+    // lontano: esattamente di fronte, la TV dritta; sui telefoni riempie la larghezza
     const fill = asp < 1 ? 0.86 : 0.5;
     const span = (W * 1.08) / fill;
     const dFar = span / 2 / (tanV * Math.min(asp, 1.9));
-    const yaw = THREE.MathUtils.degToRad(asp < 1 ? 10 : 16);
-    const el = THREE.MathUtils.degToRad(7);
     t.farT.copy(MID);
-    t.far.set(Math.sin(yaw) * Math.cos(el), Math.sin(el), Math.cos(yaw) * Math.cos(el)).multiplyScalar(dFar).add(t.farT);
+    t.far.set(0, 0, dFar).add(t.farT);
 
     const e = G.intro;
     t.pos.lerpVectors(t.far, t.near, e);
-    t.pos.x += Math.sin(e * Math.PI) * 0.05;
-    t.pos.y += Math.sin(e * Math.PI) * 0.02;
     t.tgt.lerpVectors(t.farT, CENTER, e);
     cam.position.copy(t.pos);
     cam.lookAt(t.tgt);

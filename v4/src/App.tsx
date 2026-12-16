@@ -760,6 +760,8 @@ export function App() {
       if (scrollY > 4 && !isOn()) powerOn(false);
       G.intro = x * x * (3 - 2 * x);
       root.style.setProperty('--intro', G.intro.toFixed(4));
+      // all'apertura c'è solo la TV: la barra in alto arriva quando lo schermo riempie la finestra
+      root.classList.toggle('hud-off', G.intro < 0.9);
       // il blocco HTML compare solo quando lo schermo copre tutta la finestra
       // il vetro e la cornice dello schermo arrivano negli ultimi metri dello zoom
       root.style.setProperty('--glass', Math.min(1, Math.max(0, (G.intro - 0.86) / 0.14)).toFixed(3));

@@ -41,6 +41,8 @@ button { font: inherit; color: inherit; }
 /* barra in alto: marchio, sezioni, azioni */
 .hud { position: fixed; z-index: 10; top: var(--frame); left: var(--frame); right: var(--frame); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px var(--gut); pointer-events: none; }
 .hud > * { pointer-events: auto; }
+.hud { transition: opacity 400ms ease, transform 400ms ease, visibility 0s; }
+html.hud-off .hud { opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 300ms ease, transform 300ms ease, visibility 0s 300ms; }
 .hud::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--bg); border-bottom: 1px solid var(--line); opacity: var(--band, 0); transition: opacity 200ms; pointer-events: none; }
 .brand, .hud-nav, .hud-cta, .hud-menu, .hud-sound { height: 40px; border: 1px solid var(--border); background: rgba(28, 26, 24, 0.88); border-radius: 10px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .brand { display: inline-grid; place-items: center; padding: 0 16px; font-weight: 600; font-stretch: 112%; font-size: 16px; letter-spacing: 0; text-decoration: none; }

@@ -323,14 +323,25 @@ function initSideWords(root: HTMLElement, live: boolean) {
   addEventListener('resize', onResize);
   narrowQ.addEventListener('change', onResize);
   const big = root.querySelector<HTMLElement>('.big');
+  // l'effetto segue quanta parte della parola si vede davvero: arriva sciolta, si solidifica
+  // solo quando è tutta in vista (più un piccolo tratto), e si scioglie di nuovo tornando su
+  const melt = (el: HTMLElement, sec: HTMLElement, blur: SVGFEGaussianBlurElement, disp: SVGFEDisplacementMapElement | null) => {
+    const r = el.getBoundingClientRect();
+    const h = Math.min(r.height, innerHeight);
+    const e = clamp((innerHeight - r.top - h * 0.15) / (h * 0.75 + innerHeight * 0.25));
+    const k = Math.pow(1 - e, 1.3);
+    const on = k > 0.01;
+    if (on) {
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 120;
+      blur.setAttribute('stdDeviation', (fs * 0.13 * k).toFixed(2));
+      disp?.setAttribute('scale', (fs * 0.55 * k).toFixed(1));
+    }
+    sec.classList.toggle('liq', on);
+  };
   const upd = () => {
-    for (const { sec, blur } of secs) {
-      const top = sec.getBoundingClientRect().top;
-      const e = clamp((innerHeight * 0.95 - top) / (innerHeight * 0.65));
-      const b = 18 * Math.pow(1 - e, 1.6);
-      const on = b > 0.15;
-      if (on) blur.setAttribute('stdDeviation', b.toFixed(2));
-      sec.classList.toggle('liq', on);
+    for (const { sec, word, blur } of secs) {
+      const target = sec.id === 'contatti' && big ? big : word;
+      melt(target, sec, blur, sec.querySelector('.liq-defs feDisplacementMap'));
     }
   };
   if (live) {

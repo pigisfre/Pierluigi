@@ -204,8 +204,8 @@ function TV() {
     const trim = new THREE.MeshPhysicalMaterial({ color: '#c9c3b8', roughness: 0.35, metalness: 0.85 });
     const panel = new THREE.MeshStandardMaterial({ color: '#232120', roughness: 0.7, metalness: 0.1 });
     const back = new THREE.MeshStandardMaterial({ color: '#171615', roughness: 0.85, metalness: 0 });
-    const grilleS = new THREE.MeshStandardMaterial({ map: grilleTexture(12), roughness: 0.45, metalness: 0.7 });
-    const grilleL = new THREE.MeshStandardMaterial({ map: grilleTexture(30), roughness: 0.45, metalness: 0.7 });
+    const grilleS = new THREE.MeshStandardMaterial({ map: grilleTexture(12), roughness: 0.55, metalness: 0.25 });
+    const grilleL = new THREE.MeshStandardMaterial({ map: grilleTexture(30), roughness: 0.55, metalness: 0.25 });
     const knob = new THREE.MeshStandardMaterial({ color: '#141312', roughness: 0.5, metalness: 0.2 });
     const cap = new THREE.MeshPhysicalMaterial({ color: '#d7d2c8', roughness: 0.25, metalness: 0.95 });
     const ring = new THREE.MeshStandardMaterial({ color: '#2c2a28', roughness: 0.6, metalness: 0.3 });
@@ -253,8 +253,14 @@ function TV() {
       </mesh>
       {/* pannello di destra: griglia piccola, manopole, griglia grande */}
       <mesh geometry={g.panel} material={m.panel} position={[PX, 0, FRONT + 0.001]} />
-      <mesh geometry={g.grilleS} material={m.grilleS} position={[PX, 0.15, FRONT + 0.0045]} />
-      <mesh geometry={g.grilleL} material={m.grilleL} position={[PX, -0.105, FRONT + 0.0045]} />
+      <mesh geometry={g.grilleS} material={m.trim} position={[PX, 0.15, FRONT + 0.0045]} />
+      <mesh material={m.grilleS} position={[PX, 0.15, FRONT + 0.0062]}>
+        <planeGeometry args={[0.122, 0.047]} />
+      </mesh>
+      <mesh geometry={g.grilleL} material={m.trim} position={[PX, -0.105, FRONT + 0.0045]} />
+      <mesh material={m.grilleL} position={[PX, -0.105, FRONT + 0.0062]}>
+        <planeGeometry args={[0.122, 0.122]} />
+      </mesh>
       <Knob r={0.026} at={[KNOB.x, KNOB.y, FRONT + 0.004]} power mat={m} />
       <Knob r={0.021} at={[PX - 0.012, -0.012, FRONT + 0.004]} mat={m} />
       {[0.085, 0.04, -0.005].map((y) => (

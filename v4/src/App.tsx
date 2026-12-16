@@ -742,6 +742,113 @@ function Osd() {
   );
 }
 
+// ——— la curvatura del tubo ———
+
+/**
+ * Tutto quello che c'è sotto (pagina, barra in alto, indicatori) viene piegato come dietro un
+ * vetro bombato: un filtro SVG di spostamento applicato con backdrop-filter. Il testo resta
+ * testo vero (si seleziona, si legge, si indicizza); cambia solo come lo si vede.
+ * Per ora solo i browser basati su Chromium lo disegnano bene; gli altri tengono il vetro piatto.
+ */
+const BEND = 0.022; // quanto si piega: a filo degli angoli il contenuto rientra di circa il 2%
+const bendOk = () => {
+  try {
+    const ua = navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } };
+    const chromium = !!ua.userAgentData?.brands?.some((b) => /Chromium/.test(b.brand));
+    return chromium && CSS.supports('backdrop-filter', 'url(#a)') && matchMedia('(pointer: fine)').matches;
+  } catch {
+    return false;
+  }
+};
+
+function bendMap(W: number, H: number) {
+  // mappa a bassa risoluzione (il filtro la allarga): rosso = spostamento orizzontale, verde = verticale
+  const w = Math.max(64, Math.round(W / 4));
+  const h = Math.max(48, Math.round(H / 4));
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(w, h);
+  const d = img.data;
+  // spostamento massimo (agli angoli), in px: serve a scegliere la scala del filtro
+  const max = BEND * 2 * (W / 2);
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const x = ((i + 0.5) / w) * 2 - 1;
+      const y = ((j + 0.5) / h) * 2 - 1;
+      const r2 = x * x + y * y;
+      // ogni punto mostra quello che sta un po' più verso il bordo: il centro si gonfia,
+      // le righe dritte si incurvano verso fuori come su un tubo catodico
+      const dx = x * BEND * r2 * (W / 2);
+      const dy = y * BEND * r2 * (H / 2) * 1.15;
+      const k = (j * w + i) * 4;
+      d[k] = Math.round(128 + (dx / max) * 127);
+      d[k + 1] = Math.round(128 + (dy / max) * 127);
+      d[k + 2] = 128;
+      d[k + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return { url: c.toDataURL('image/png'), scale: max * 2 };
+}
+
+function Bend() {
+  const [on] = useState(bendOk);
+  const [map, setMap] = useState<{ url: string; scale: number; w: number; h: number } | null>(null);
+  const disp = useRef<SVGFEDisplacementMapElement>(null);
+  useEffect(() => {
+    if (!on) return;
+    const make = () => {
+      const { w, h } = viewport();
+      setMap({ ...bendMap(w, h), w, h });
+    };
+    make();
+    let t = 0;
+    const resize = () => {
+      clearTimeout(t);
+      t = window.setTimeout(make, 150);
+    };
+    addEventListener('resize', resize);
+    return () => {
+      removeEventListener('resize', resize);
+      clearTimeout(t);
+    };
+  }, [on]);
+  // la curva arriva insieme al vetro, negli ultimi metri dello zoom
+  useEffect(() => {
+    if (!on || !map) return;
+    const root = document.documentElement;
+    let last = -1;
+    const upd = () => {
+      const g = Math.min(1, Math.max(0, (G.intro - 0.86) / 0.14));
+      const v = Math.round(g * 40) / 40;
+      if (v === last) return;
+      last = v;
+      disp.current?.setAttribute('scale', String(map.scale * v));
+      root.classList.toggle('crt-bend', v > 0);
+    };
+    upd();
+    addEventListener('scroll', upd, { passive: true });
+    return () => {
+      removeEventListener('scroll', upd);
+      root.classList.remove('crt-bend');
+    };
+  }, [on, map]);
+  if (!on || !map) return null;
+  return (
+    <>
+      <svg className="bend-defs" width="0" height="0" aria-hidden="true">
+        <filter id="crt-bend" x="0" y="0" width={map.w} height={map.h} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <feImage href={map.url} x="0" y="0" width={map.w} height={map.h} preserveAspectRatio="none" result="map" />
+          <feDisplacementMap ref={disp} in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <div className="bend" aria-hidden="true" />
+    </>
+  );
+}
+
 // ——— il vetro dello schermo ———
 
 /** il bordo del tubo: un rettangolo con angoli molto tondi e lati che si gonfiano verso fuori */
@@ -926,6 +1033,7 @@ export function App() {
       <Hud />
       <Progress />
       <Osd />
+      <Bend />
       <Glass />
 
       <div className="stage" aria-hidden="true">

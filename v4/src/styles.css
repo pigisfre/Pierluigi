@@ -296,6 +296,10 @@ html.lenis, html.lenis body { height: auto; }
 .glass-sheen { inset: -20%; mix-blend-mode: screen; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.01) 46%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.025) 60%, rgba(255, 255, 255, 0) 66%); transform: translate(calc(var(--gx) * -14px), calc(var(--gy) * -10px)); }
 /* una finestra della stanza che si specchia, sfocata */
 .glass-window { top: -12%; right: 6%; width: 26vw; height: 46vh; border-radius: 8px; mix-blend-mode: screen; background: linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)); filter: blur(28px); transform: translate(calc(var(--gx) * -22px), calc(var(--gy) * -16px)) skewX(-6deg); }
+/* la curvatura: un velo trasparente che piega tutto quello che ha sotto (solo Chromium) */
+.bend-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.bend { position: fixed; inset: 0; z-index: 19; pointer-events: none; display: none; }
+html.crt-bend .bend { display: block; -webkit-backdrop-filter: url(#crt-bend); backdrop-filter: url(#crt-bend); }
 /* l'indicatore del canale in basso a sinistra; grande e acceso per un attimo quando cambia */
 .osd { position: fixed; z-index: 11; left: calc(var(--frame) + var(--gut)); bottom: calc(var(--frame) * 1.35 + 20px); display: flex; align-items: baseline; gap: 12px; font: 500 13px/1 "JetBrains Mono", ui-monospace, monospace; color: var(--text); letter-spacing: 0.04em; text-shadow: 0 0 8px rgba(255, 214, 190, 0.45); opacity: calc(var(--glass) * var(--band, 0) * 0.75); transform-origin: 0 100%; transition: opacity 300ms, transform 260ms steps(3); pointer-events: none; }
 .osd-ch { color: var(--accent); text-shadow: 0 0 8px rgba(255, 122, 92, 0.7); }
@@ -320,7 +324,7 @@ html.lenis, html.lenis body { height: auto; }
 
 
 @media print {
-  .glass, .hud, .prog, .osd, .stage, .hero-wrap, .hero, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
+  .glass, .hud, .prog, .osd, .bend, .stage, .hero-wrap, .hero, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
   :root { --text: #111; --muted: #444; --accent: #b8331b; --line: #ddd; --border: #ccc; --surface: #fff; --raised: #fff; color-scheme: light; }
   html, body, .page { background: #fff; box-shadow: none; }
   .sec { display: block; padding: 0; border: 0; }

@@ -172,21 +172,25 @@ function Profilo() {
             </div>
           ))}
         </dl>
-        <div className="tl">
+      </div>
+      <div className="tl">
+        <div className="tl-pin">
           <h3 className="tl-title">Il mio percorso</h3>
-          <ol className="tl-list">
-            {PROFILE.path.map((p) => (
-              <li key={p.when + p.org} className="tl-item">
-                <span className="tl-dot" aria-hidden="true" />
-                <pre className="tl-art" aria-hidden="true">{p.art.join('\n')}</pre>
-                <div className="tl-text">
-                  <p className="tl-when">{p.when}</p>
-                  <h4>{p.title}</h4>
-                  <p className="tl-org">{p.org}</p>
-                </div>
+          <div className="tl-view">
+            <ol className="tl-track">
+              <li className="tl-rail" aria-hidden="true">
+                <span className="tl-fill" />
               </li>
-            ))}
-          </ol>
+              {PROFILE.path.map((p) => (
+                <li key={p.org} className="tl-item">
+                  <span className="tl-dot" aria-hidden="true" />
+                  <p className="tl-when">{p.when}</p>
+                  <h4 className="tl-org">{p.org}</h4>
+                  <pre className="tl-art" aria-hidden="true">{p.art.join('\n')}</pre>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </div>
     </section>

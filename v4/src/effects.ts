@@ -234,40 +234,47 @@ function scramble(el: HTMLElement) {
 
 function initTimeline(root: HTMLElement, live: boolean) {
   const tl = root.querySelector<HTMLElement>('.tl');
-  const list = tl?.querySelector<HTMLElement>('.tl-list');
-  if (!tl || !list) return () => {};
-  const items = [...list.querySelectorAll<HTMLElement>('.tl-item')];
+  const view = tl?.querySelector<HTMLElement>('.tl-view');
+  const track = tl?.querySelector<HTMLElement>('.tl-track');
+  if (!tl || !view || !track) return () => {};
+  const items = [...track.querySelectorAll<HTMLElement>('.tl-item')];
   const dots = items.map((it) => it.querySelector<HTMLElement>('.tl-dot')!);
-  let a = 0;
-  let len = 0;
+  let dist = 0;
+  let run = 0;
+  let xs: number[] = [];
+  const pin = tl.querySelector<HTMLElement>('.tl-pin')!;
+  let pinTop = 0;
   const measure = () => {
-    const top = list.getBoundingClientRect().top;
-    const c = dots.map((d) => {
-      const r = d.getBoundingClientRect();
-      return r.top + r.height / 2 - top;
-    });
-    a = c[0];
-    len = c[c.length - 1] - a;
-    list.style.setProperty('--tl-a', `${a}px`);
-    list.style.setProperty('--tl-len', `${len}px`);
+    xs = dots.map((d, i) => items[i].offsetLeft + d.offsetLeft + d.offsetWidth / 2);
+    track.style.setProperty('--tl-len', `${xs[xs.length - 1]}px`);
+    const cs = getComputedStyle(view);
+    const inner = view.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    dist = Math.max(0, track.scrollWidth - inner);
+    // anche se la striscia sta quasi tutta in vista, resta ferma per un tratto mentre la linea si riempie
+    run = Math.max(dist, innerHeight * 0.9);
+    if (!live) return;
+    pinTop = Math.max(NAV_OFFSET, (innerHeight - pin.offsetHeight) / 2);
+    pin.style.top = `${pinTop}px`;
+    tl.style.height = `${pin.offsetHeight + run}px`;
   };
-  measure();
   if (!live) {
+    measure();
     addEventListener('resize', measure);
     return () => removeEventListener('resize', measure);
   }
   tl.classList.add('live');
+  measure();
   const upd = () => {
-    const line = innerHeight * 0.62;
-    const top = list.getBoundingClientRect().top + a;
-    list.style.setProperty('--tl', clamp((line - top) / Math.max(1, len)).toFixed(4));
+    const p = clamp((pinTop - tl.getBoundingClientRect().top) / run);
+    track.style.transform = `translate3d(${-(p * dist).toFixed(1)}px,0,0)`;
+    track.style.setProperty('--tl', p.toFixed(4));
+    const end = xs[xs.length - 1];
     items.forEach((it, i) => {
-      const r = dots[i].getBoundingClientRect();
-      const on = r.top + r.height / 2 < line + 1;
+      const on = p >= xs[i] / end - 0.03;
       if (on && !it.classList.contains('on')) {
         it.classList.add('on');
         scramble(it.querySelector<HTMLElement>('.tl-art')!);
-      } else if (!on && it.classList.contains('on')) it.classList.remove('on');
+      } else if (!on) it.classList.remove('on');
     });
   };
   const onResize = () => (measure(), upd());
@@ -278,6 +285,9 @@ function initTimeline(root: HTMLElement, live: boolean) {
     removeEventListener('scroll', upd);
     removeEventListener('resize', onResize);
     tl.classList.remove('live');
+    tl.style.height = '';
+    pin.style.top = '';
+    track.style.transform = '';
   };
 }
 
@@ -302,7 +312,7 @@ export function initEffects(root: HTMLElement) {
   if (matchMedia('(pointer: fine)').matches) {
     lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true, autoRaf: true });
   }
-  const offs = [initReveal(root), initProjects(root), initSections(root), initTimeline(root, true)];
+  const offs = [initTimeline(root, true), initReveal(root), initProjects(root), initSections(root)];
   return () => {
     offs.forEach((f) => f());
     lenis?.destroy();

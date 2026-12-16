@@ -16,30 +16,9 @@ export const PROFILE = {
   ],
   /** il percorso, dall'università a oggi; ogni tappa ha un disegnino in caratteri */
   path: [
-    {
-      when: 'Laurea · 06/2023',
-      title: 'Informatica e Tecnologie per la Produzione del Software',
-      org: 'Università degli Studi di Bari',
-      art: [' ______ ______ ', '/      V      \\', '| ~~~~ | ~~~~ |', '| ~~~~ | ~~~~ |', '\\______|______/'],
-    },
-    {
-      when: '02/2023 — 07/2023',
-      title: 'Full Stack Developer · Stage',
-      org: 'Capgemini Engineering',
-      art: ['+-------------+', '| > hello_    |', '|             |', '|             |', '+-------------+'],
-    },
-    {
-      when: '07/2023 — 09/2025',
-      title: 'Associate Product Software Engineer',
-      org: 'Capgemini Engineering',
-      art: ['+-------------+', '| o o o       |', '|-------------|', '| [##] [====] |', '+-------------+'],
-    },
-    {
-      when: 'Oggi',
-      title: 'Full Stack Developer',
-      org: 'Deloitte',
-      art: ['[ui]---[api]   ', '         |     ', '[db]---[svc]   ', '         |     ', '       [k8s]   '],
-    },
+    { when: 'Laurea · 2023', org: 'Università degli Studi di Bari', art: [' ______ ______ ', '/      V      \\', '| ~~~~ | ~~~~ |', '| ~~~~ | ~~~~ |', '\\______|______/'] },
+    { when: '2023 — 2025', org: 'Capgemini Engineering', art: ['+-------------+', '| o o o       |', '|-------------|', '| [##] [====] |', '+-------------+'] },
+    { when: 'Oggi', org: 'Deloitte', art: ['[ui]---[api]   ', '         |     ', '[db]---[svc]   ', '         |     ', '       [k8s]   '] },
   ],
 };
 

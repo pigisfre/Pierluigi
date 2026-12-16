@@ -665,12 +665,51 @@ function Progress() {
   );
 }
 
+// ——— l'indicatore del canale, come sui televisori: compare grande quando si cambia sezione ———
+
+const CHANNELS = [...NAV.slice(0, 3), { id: 'passioni', label: 'Passioni' }, NAV[3]];
+
+function Osd() {
+  const [cur, setCur] = useState(-1);
+  const [pop, setPop] = useState(false);
+  useEffect(() => {
+    let last = -1;
+    let t = 0;
+    const upd = () => {
+      let i = -1;
+      CHANNELS.forEach((c, k) => {
+        const s = document.getElementById(c.id);
+        if (s && s.getBoundingClientRect().top < innerHeight * 0.45) i = k;
+      });
+      if (i === last) return;
+      setCur((last = i));
+      if (i < 0) return;
+      setPop(true);
+      clearTimeout(t);
+      t = window.setTimeout(() => setPop(false), 1400);
+    };
+    upd();
+    addEventListener('scroll', upd, { passive: true });
+    return () => {
+      removeEventListener('scroll', upd);
+      clearTimeout(t);
+    };
+  }, []);
+  const c = CHANNELS[cur];
+  return (
+    <div className={`osd${pop ? ' is-pop' : ''}${c ? '' : ' is-off'}`} aria-hidden="true">
+      <span className="osd-ch">CH {String(cur + 1).padStart(2, '0')}</span>
+      <span className="osd-name">{c?.label ?? ''}</span>
+    </div>
+  );
+}
+
 // ——— il vetro dello schermo ———
 
 /**
  * Dopo lo zoom si guarda il sito "attraverso" lo schermo del portatile: cornice scura,
  * riflessi sul vetro che restano fermi mentre il contenuto scorre, trama dei subpixel e
- * luminosità non uniforme. Schermo piatto: nessuna curvatura.
+ * luminosità non uniforme. Il tubo è bombato: angoli molto arrotondati e bordi che scuriscono.
  */
 function Glass() {
   const ref = useRef<HTMLDivElement>(null);
@@ -711,6 +750,7 @@ function Glass() {
       <div className="glass-roll" />
       <div className="glass-flicker" />
       <div className="glass-vignette" />
+      <div className="glass-curve" />
       <div className="glass-sheen" />
       <div className="glass-window" />
       <div className="glass-frame" />
@@ -794,6 +834,7 @@ export function App() {
     <>
       <Hud />
       <Progress />
+      <Osd />
       <Glass />
 
       <div className="stage" aria-hidden="true">

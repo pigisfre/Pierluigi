@@ -16,9 +16,11 @@
   --gut: clamp(16px, 4vw, 56px);
   --intro: 0;
   --glass: 0;
-  --bez: clamp(10px, 1.3vw, 18px);
+  --bez: clamp(12px, 2vw, 28px);
   /* spessore attuale della cornice: cresce con il vetro */
   --frame: calc(var(--bez) * var(--glass));
+  /* angoli del tubo: molto arrotondati, più in orizzontale che in verticale */
+  --tube-r: calc(var(--glass) * 5vmin) / calc(var(--glass) * 6.5vmin);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -280,7 +282,7 @@ html.lenis, html.lenis body { height: auto; }
 .static { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; opacity: 0; image-rendering: pixelated; mix-blend-mode: screen; }
 
 /* ——— monitor anni '80: fosfori caldi sul testo ——— */
-.page-body { text-shadow: 0 0 6px rgba(255, 214, 190, 0.1); }
+.page-body { text-shadow: 0 0 6px rgba(255, 214, 190, 0.18), 0 0 1px rgba(255, 214, 190, 0.25); }
 .statement, .project-text h3, .big, .cv-name { text-shadow: 0 0 14px rgba(255, 190, 160, 0.16), -0.7px 0 rgba(255, 70, 50, 0.32), 0.7px 0 rgba(60, 170, 255, 0.26); }
 .statement span { text-shadow: 0 0 6px rgba(255, 214, 190, 0.08); }
 
@@ -290,27 +292,35 @@ html.lenis, html.lenis body { height: auto; }
 /* luce non uniforme: un filo più chiaro al centro, bordi che calano */
 .glass-light { inset: 0; background: radial-gradient(120% 90% at 50% 45%, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 55%, rgba(20, 16, 12, 0.1) 100%); }
 /* la trama dei subpixel, visibile solo da vicino */
-.glass-pixels { inset: 0; opacity: 0.5; mix-blend-mode: multiply; background: repeating-linear-gradient(90deg, rgba(255, 60, 60, 0.05) 0 1px, rgba(60, 255, 60, 0.05) 1px 2px, rgba(60, 60, 255, 0.05) 2px 3px), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 3px); }
+.glass-pixels { inset: 0; opacity: 0.95; mix-blend-mode: multiply; background: repeating-linear-gradient(90deg, rgba(255, 60, 60, 0.09) 0 1px, rgba(60, 255, 60, 0.09) 1px 2px, rgba(60, 60, 255, 0.09) 2px 3px), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 3px); }
 /* riflesso diagonale della luce sul vetro */
 .glass-sheen { inset: -20%; mix-blend-mode: screen; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.01) 46%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.025) 60%, rgba(255, 255, 255, 0) 66%); transform: translate(calc(var(--gx) * -14px), calc(var(--gy) * -10px)); }
 /* una finestra della stanza che si specchia, sfocata */
-.glass-window { top: -12%; right: 6%; width: 26vw; height: 46vh; border-radius: 8px; mix-blend-mode: screen; background: linear-gradient(rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008)); filter: blur(28px); transform: translate(calc(var(--gx) * -22px), calc(var(--gy) * -16px)) skewX(-6deg); }
+.glass-window { top: -12%; right: 6%; width: 26vw; height: 46vh; border-radius: 8px; mix-blend-mode: screen; background: linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)); filter: blur(28px); transform: translate(calc(var(--gx) * -22px), calc(var(--gy) * -16px)) skewX(-6deg); }
+/* l'indicatore del canale in basso a sinistra; grande e acceso per un attimo quando cambia */
+.osd { position: fixed; z-index: 11; left: calc(var(--frame) + var(--gut)); bottom: calc(var(--frame) * 1.35 + 20px); display: flex; align-items: baseline; gap: 12px; font: 500 13px/1 "JetBrains Mono", ui-monospace, monospace; color: var(--text); letter-spacing: 0.04em; text-shadow: 0 0 8px rgba(255, 214, 190, 0.45); opacity: calc(var(--glass) * var(--band, 0) * 0.75); transform-origin: 0 100%; transition: opacity 300ms, transform 260ms steps(3); pointer-events: none; }
+.osd-ch { color: var(--accent); text-shadow: 0 0 8px rgba(255, 122, 92, 0.7); }
+.osd.is-pop { opacity: calc(var(--glass) * var(--band, 0)); transform: scale(1.9); }
+.osd.is-off { opacity: 0; }
 /* righe di scansione, grana, banda che scorre, sfarfallio, bordi che calano */
-.glass-scan { inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0 1px, transparent 1px 3px); }
-.glass-grain { inset: -50%; background-image: var(--noise); background-size: 180px; opacity: 0.07; mix-blend-mode: screen; animation: grain 0.5s steps(5) infinite; }
-.glass-roll { left: 0; right: 0; top: 0; height: 22vh; background: linear-gradient(rgba(255, 240, 225, 0), rgba(255, 240, 225, 0.035) 50%, rgba(255, 240, 225, 0)); animation: roll 11s linear infinite; }
-.glass-flicker { inset: 0; background: rgba(255, 240, 225, 0.03); opacity: 0; animation: flicker 9s infinite; }
-.glass-vignette { inset: 0; background: radial-gradient(ellipse 85% 80% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.42) 100%); }
+.glass-scan { inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.38) 0 1px, transparent 1px 3px); animation: scan-crawl 0.9s linear infinite; }
+@keyframes scan-crawl { from { background-position: 0 0; } to { background-position: 0 3px; } }
+.glass-grain { inset: -50%; background-image: var(--noise); background-size: 180px; opacity: 0.12; mix-blend-mode: screen; animation: grain 0.5s steps(5) infinite; }
+.glass-roll { left: 0; right: 0; top: 0; height: 22vh; background: linear-gradient(rgba(255, 240, 225, 0), rgba(255, 240, 225, 0.07) 50%, rgba(255, 240, 225, 0)); animation: roll 8s linear infinite; }
+.glass-flicker { inset: 0; background: rgba(255, 240, 225, 0.05); opacity: 0; animation: flicker 6s infinite; }
+.glass-vignette { inset: 0; background: radial-gradient(ellipse 80% 76% at 50% 48%, rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, 0.62) 100%); }
+/* il vetro bombato: centro un filo più chiaro, bordi e angoli che affondano nel buio */
+.glass-curve { inset: var(--frame) var(--frame) calc(var(--frame) * 1.35); border-radius: var(--tube-r); background: radial-gradient(ellipse 60% 52% at 50% 40%, rgba(255, 244, 232, 0.05), rgba(255, 244, 232, 0) 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 2px 2px rgba(255, 255, 255, 0.05), inset 0 0 7vmin 1vmin rgba(0, 0, 0, 0.6), inset 0 0 2.4vmin rgba(0, 0, 0, 0.75); }
 @keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-7%, 4%); } 40% { transform: translate(5%, -6%); } 60% { transform: translate(-3%, 8%); } 80% { transform: translate(8%, 2%); } 100% { transform: translate(0, 0); } }
 @keyframes roll { from { transform: translateY(-25vh); } to { transform: translateY(105vh); } }
 @keyframes flicker { 0%, 61%, 63.5%, 87%, 88.6%, 100% { opacity: 0; } 62% { opacity: 1; } 63% { opacity: 0.4; } 87.8% { opacity: 0.8; } }
 /* la cornice del portatile: bordo scuro con angoli interni arrotondati e l'ombra del vetro */
 .glass-frame { inset: 0; }
-.glass-frame::before { content: ''; position: absolute; inset: var(--frame) var(--frame) calc(var(--frame) * 1.35); border-radius: calc(var(--frame) * 0.7); box-shadow: 0 0 0 100vmax #0c0b0a, inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 3px 10px rgba(0, 0, 0, 0.22), inset 0 0 40px rgba(0, 0, 0, 0.08); }
+.glass-frame::before { content: ''; position: absolute; inset: var(--frame) var(--frame) calc(var(--frame) * 1.35); border-radius: var(--tube-r); box-shadow: 0 0 0 100vmax #0c0b0a, inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 3px 10px rgba(0, 0, 0, 0.22), inset 0 0 40px rgba(0, 0, 0, 0.08); }
 
 
 @media print {
-  .glass, .hud, .prog, .stage, .hero-wrap, .hero, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
+  .glass, .hud, .prog, .osd, .stage, .hero-wrap, .hero, .intro-screen, .foot, .sec:not(#curriculum), #curriculum > .sec-label, #curriculum > .sec-main { display: none !important; }
   :root { --text: #111; --muted: #444; --accent: #b8331b; --line: #ddd; --border: #ccc; --surface: #fff; --raised: #fff; color-scheme: light; }
   html, body, .page { background: #fff; box-shadow: none; }
   .sec { display: block; padding: 0; border: 0; }
@@ -366,6 +376,9 @@ html.lenis, html.lenis body { height: auto; }
   .cv-item { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px), (max-aspect-ratio: 23/20) {
+  /* sui telefoni il canale si vede solo quando cambia, per non coprire il testo */
+  .osd { opacity: 0; }
+  .osd.is-pop { transform: scale(1.5); }
   .knob-hint { flex-direction: column; transform: translate(-50%, 26px); gap: 8px; }
   .knob-hint-line { width: 1px; height: 22px; }
   .knob-hint::after { display: none; }
@@ -378,7 +391,9 @@ html.lenis, html.lenis body { height: auto; }
   .hud-cta { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .glass-grain, .glass-roll, .glass-flicker { animation: none; }
+  .glass-grain, .glass-roll, .glass-flicker, .glass-scan { animation: none; }
+  .osd { transition: none; }
+  .osd.is-pop { transform: none; }
   .glass-roll, .glass-flicker { display: none; }
   .btn, .hud-nav button { transition: none; }
   .vhs:hover .vhs-reel { animation: none; }

@@ -7,7 +7,7 @@ import { enter, toTop } from './nav';
 import { initEffects, tune } from './effects';
 import { isOn, melt, onPower, powerOn } from './tv';
 import { onSound, setSound, soundOn } from './sound';
-import { ASPECT, INTRO_BG, INTRO_FONTS, deviceFor, drawIntro, drawIntroFlat, introLayout } from './intro';
+import { ASPECT, INTRO_BG, INTRO_FONTS, deviceFor, drawIntro, drawIntroFlat, introHit, introLayout } from './intro';
 
 const Stage3D = lazy(() => import('./scene/Stage3D'));
 
@@ -47,9 +47,12 @@ function QuickDevice({ vp }: { vp: VP }) {
       draw();
       host.current?.classList.toggle('is-on', G.power > 0);
     });
+    // gli asterischi girano anche sullo schermo della TV, finché la si vede
+    const spin = setInterval(() => G.power >= 1 && G.intro < 0.99 && !document.hidden && draw(), 60);
     return () => {
       live = false;
       off();
+      clearInterval(spin);
     };
   }, [vp.w, vp.h, device]);
   // zoom verso lo schermo, guidato dallo scroll: scala e spostamento calcolati sul layout fermo
@@ -102,45 +105,65 @@ function IntroScreen({ vp }: { vp: VP }) {
   useEffect(() => {
     const cv = ref.current!;
     const dpr = Math.min(2, devicePixelRatio || 1);
-    const drip = introLayout(vp.w, vp.h).words.map(() => 1);
-    const draw = () => drawIntroFlat(cv, vp.w, vp.h, dpr, melt(), drip);
+    const n = introLayout(vp.w, vp.h).words.length;
+    const drip = Array.from({ length: n }, () => 1);
+    // quanto ogni blocco è a fuoco: sale sotto il mouse, scende piano quando si esce
+    const hover = Array.from({ length: n }, () => 0);
+    let target = -1;
+    const draw = () => drawIntroFlat(cv, vp.w, vp.h, dpr, melt(), drip, hover);
     let live = true;
     draw();
     Promise.all(INTRO_FONTS.map((f) => document.fonts.load(f))).then(() => live && draw());
     const off = onPower(draw);
-    // ogni tanto una parola si scioglie di nuovo e si ricompone, solo mentre il blocco si vede
-    let raf = 0;
-    let timer = 0;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const schedule = () => {
-      timer = window.setTimeout(run, 5200 + Math.random() * 3800);
-    };
-    const run = () => {
-      if (!live) return;
+    // ogni tanto una parola si scioglie di nuovo e si ricompone
+    let dripI = -1;
+    let dripT = 0;
+    let nextDrip = performance.now() + 6000;
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
       const r = cv.getBoundingClientRect();
-      if (melt() < 1 || r.bottom < 0 || r.top > innerHeight || G.intro < 0.98) return schedule();
-      const i = (Math.random() * drip.length) | 0;
-      const t0 = performance.now();
-      const step = (now: number) => {
-        const x = Math.min(1, (now - t0) / 1100);
-        // giù di colpo, poi torna solida con calma
-        drip[i] = x < 0.18 ? 1 - (x / 0.18) * 0.42 : 0.58 + 0.42 * Math.pow((x - 0.18) / 0.82, 0.8);
-        draw();
-        if (x < 1) raf = requestAnimationFrame(step);
-        else {
-          drip[i] = 1;
-          draw();
-          schedule();
+      // fermo finché il blocco non si vede o la TV è spenta
+      if (r.bottom < 0 || r.top > innerHeight || G.intro < 0.98 || melt() < 1) return;
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      hover.forEach((h, i) => {
+        const goal = i === target ? 1 : 0;
+        hover[i] = h + (goal - h) * Math.min(1, dt * (goal ? 9 : 4));
+      });
+      if (!reduced) {
+        if (dripI < 0 && now > nextDrip) {
+          dripI = (Math.random() * n) | 0;
+          dripT = now;
         }
-      };
-      raf = requestAnimationFrame(step);
+        if (dripI >= 0) {
+          const x = Math.min(1, (now - dripT) / 1100);
+          drip[dripI] = x < 0.18 ? 1 - (x / 0.18) * 0.42 : 0.58 + 0.42 * Math.pow((x - 0.18) / 0.82, 0.8);
+          if (x >= 1) {
+            drip[dripI] = 1;
+            dripI = -1;
+            nextDrip = now + 5200 + Math.random() * 3800;
+          }
+        }
+      }
+      draw();
     };
-    if (!reduced) schedule();
+    raf = requestAnimationFrame(tick);
+    const move = (e: PointerEvent) => {
+      const r = cv.getBoundingClientRect();
+      target = e.pointerType === 'mouse' ? introHit(vp.w, vp.h, e.clientX - r.left, e.clientY - r.top) : -1;
+    };
+    const leave = () => (target = -1);
+    cv.addEventListener('pointermove', move);
+    cv.addEventListener('pointerleave', leave);
     return () => {
       live = false;
       off();
-      clearTimeout(timer);
       cancelAnimationFrame(raf);
+      cv.removeEventListener('pointermove', move);
+      cv.removeEventListener('pointerleave', leave);
     };
   }, [vp.w, vp.h]);
   return (

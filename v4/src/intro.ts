@@ -109,6 +109,7 @@ export function introLayout(vw: number, vh: number): NameLayout {
  * dipinge lo schermo. Il contenuto è centrato e misurato in modo che, con lo schermo
  * che copre la finestra, ogni scritta abbia le stesse misure del blocco HTML.
  * `melt`: 0 = macchie liquide, 1 = scritta solida. `drip`: scioglimenti brevi di una sola parola.
+ * `hover`: 0..1 per parola, quanto è a fuoco sotto il mouse.
  */
 export function drawIntro(cv: HTMLCanvasElement, vw: number, vh: number, device: Device, dpr: number, melt = 1, power = 1, drip?: number[]) {
   const s = ASPECT[device];
@@ -120,28 +121,39 @@ export function drawIntro(cv: HTMLCanvasElement, vw: number, vh: number, device:
     cv.width = cw;
     cv.height = ch;
   }
-  paint(cv, cw, ch, (a < s ? ch / vh : cw / vw), introLayout(vw, vh), melt, power, drip);
+  paint(cv, cw, ch, a < s ? ch / vh : cw / vw, introLayout(vw, vh), melt, power, drip);
 }
 
 /** come drawIntro, ma il canvas è grande esattamente quanto la finestra (il blocco HTML) */
-export function drawIntroFlat(cv: HTMLCanvasElement, vw: number, vh: number, dpr: number, melt = 1, drip?: number[]) {
+export function drawIntroFlat(cv: HTMLCanvasElement, vw: number, vh: number, dpr: number, melt = 1, drip?: number[], hover?: number[]) {
   const cw = Math.round(vw * dpr);
   const ch = Math.round(vh * dpr);
   if (cv.width !== cw || cv.height !== ch) {
     cv.width = cw;
     cv.height = ch;
   }
-  paint(cv, cw, ch, dpr, introLayout(vw, vh), melt, 1, drip);
+  paint(cv, cw, ch, dpr, introLayout(vw, vh), melt, 1, drip, hover);
 }
 
-function paint(cv: HTMLCanvasElement, cw: number, ch: number, m: number, L: NameLayout, melt: number, power: number, drip?: number[]) {
+/** quale blocco corallo c'è sotto il punto (px CSS dalla finestra), o -1 */
+export function introHit(vw: number, vh: number, x: number, y: number) {
+  const L = introLayout(vw, vh);
+  const px = x - vw / 2;
+  const py = y - vh / 2;
+  return L.words.findIndex((w) => {
+    const b = bounds(L, w);
+    return px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h;
+  });
+}
+
+function paint(cv: HTMLCanvasElement, cw: number, ch: number, m: number, L: NameLayout, melt: number, power: number, drip?: number[], hover?: number[]) {
   const ctx = cv.getContext('2d')!;
   ctx.fillStyle = INTRO_BG;
   ctx.fillRect(0, 0, cw, ch);
   const cx = cw / 2;
   const cy = ch / 2;
   const k = L.words.map((_, i) => Math.min(melt, drip?.[i] ?? 1));
-  drawWords(ctx, L, cx, cy, m, k);
+  drawWords(ctx, L, cx, cy, m, k, hover);
   // didascalie: arrivano quando il nome è quasi solido
   const la = Math.min(1, Math.max(0, (melt - 0.55) / 0.45));
   if (la > 0) {
@@ -156,6 +168,24 @@ function paint(cv: HTMLCanvasElement, cw: number, ch: number, m: number, L: Name
     ctx.globalAlpha = 1;
   }
   if (power < 1) drawPower(ctx, cw, ch, m, power);
+}
+
+/** gli asterischi girano piano, uno in un senso e uno nell'altro */
+function spinOf(L: NameLayout, i: number) {
+  const w = L.words[i];
+  if (!w || w.t !== STAR) return 0;
+  const n = L.words.slice(0, i).filter((o) => o.t === STAR).length;
+  const t = performance.now() / 1000;
+  return n % 2 ? -t * ((Math.PI * 2) / 34) : t * ((Math.PI * 2) / 26);
+}
+
+/** riquadro di un blocco in px CSS (origine al centro della finestra) */
+function bounds(L: NameLayout, w: Word) {
+  const wpx = width(w.t) * L.fs;
+  const h = (w.t === STAR ? STAR_EM : CAP) * L.fs;
+  const x = w.align === 'left' ? w.x : w.x - wpx;
+  const y = w.t === STAR ? w.y - (CAP * L.fs) / 2 - h / 2 : w.y - h;
+  return { x, y, w: wpx, h };
 }
 
 // ——— le lettere liquide ———
@@ -173,29 +203,28 @@ const canFilter = (() => {
 })();
 
 /** scrive un blocco: il testo col font, l'asterisco come forma (sei bracci arrotondati) */
-function put(c: CanvasRenderingContext2D, t: string, x: number, y: number, px: number) {
+function put(c: CanvasRenderingContext2D, t: string, x: number, y: number, px: number, spin = 0) {
   if (t !== STAR) return c.fillText(t, x, y);
   const d = STAR_EM * px;
   const r = d / 2;
   const sx = c.textAlign === 'right' ? x - r : c.textAlign === 'center' ? x : x + r;
   const sy = y - (CAP * px) / 2;
   const arm = r * 0.46;
+  // tre tratti dal capo tondo che si incrociano al centro: sei bracci pieni, senza buchi
+  c.save();
+  c.strokeStyle = c.fillStyle;
+  c.lineWidth = arm;
+  c.lineCap = 'round';
   c.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3 + Math.PI / 2;
-    const ex = sx + Math.cos(a) * (r - arm / 2);
-    const ey = sy + Math.sin(a) * (r - arm / 2);
-    // un braccio: dal centro alla punta, con le estremità tonde
-    const nx = (-Math.sin(a) * arm) / 2;
-    const ny = (Math.cos(a) * arm) / 2;
-    c.moveTo(sx + nx, sy + ny);
-    c.lineTo(ex + nx, ey + ny);
-    c.arc(ex, ey, arm / 2, a + Math.PI / 2, a - Math.PI / 2, true);
-    c.lineTo(sx - nx, sy - ny);
-    c.closePath();
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI) / 3 + Math.PI / 2 + spin;
+    const dx = Math.cos(a) * (r - arm / 2);
+    const dy = Math.sin(a) * (r - arm / 2);
+    c.moveTo(sx - dx, sy - dy);
+    c.lineTo(sx + dx, sy + dy);
   }
-  c.arc(sx, sy, arm * 0.75, 0, Math.PI * 2);
-  c.fill('nonzero');
+  c.stroke();
+  c.restore();
 }
 
 function wordFont(ctx: CanvasRenderingContext2D, px: number) {
@@ -203,13 +232,13 @@ function wordFont(ctx: CanvasRenderingContext2D, px: number) {
   ctx.textBaseline = 'alphabetic';
 }
 
-function drawWords(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: number, m: number, k: number[]) {
+function drawWords(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: number, m: number, k: number[], hover?: number[]) {
   // le parole quasi solide si vedono già "fuori fuoco", poi restano così
   const fade = k.map((x) => Math.min(1, Math.max(0, (x - 0.78) / 0.22)));
   const soft = L.words.map((w, i) => ({ w, k: k[i], i })).filter((x) => x.k < 1);
   if (soft.length) drawLiquid(ctx, L, cx, cy, m, soft);
-  // sopra le macchie, il testo sfocato che le sostituisce
-  drawSoft(ctx, L, cx, cy, m, fade);
+  // sopra le macchie, il testo sfocato che le sostituisce (nitido dove passa il mouse)
+  drawSprites(ctx, L, cx, cy, m, fade, hover);
 }
 
 function drawLiquid(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: number, m: number, soft: { w: Word; k: number; i: number }[]) {
@@ -249,7 +278,7 @@ function drawLiquid(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy
     w2.scale(grow, grow * (1 + amt * 0.04));
     wordFont(w2, L.fs * q);
     w2.textAlign = w.align;
-    put(w2, w.t, 0, L.fs * 0.37 * q, L.fs * q);
+    put(w2, w.t, 0, L.fs * 0.37 * q, L.fs * q, spinOf(L, L.words.indexOf(w)));
     w2.restore();
   });
   if (canFilter) (w2 as CanvasRenderingContext2D & { filter: string }).filter = 'none';
@@ -275,63 +304,97 @@ function drawLiquid(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy
   ctx.drawImage(work, cx + bx * m, cy + by * m, bw * m, bh * m);
 }
 
-/**
- * il testo grande come fuori fuoco: un nucleo pieno coi bordi morbidi e un alone largo
- * sopra, ogni parola con la sua sfocatura (quelle in fondo un po' di più)
- */
-let haze: HTMLCanvasElement | null = null;
-function drawSoft(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: number, m: number, alpha: number[]) {
+
+// ——— il testo "fuori fuoco": ogni blocco preparato una volta, sfocato e nitido ———
+
+type Sprite = { soft: HTMLCanvasElement; sharp: HTMLCanvasElement; x: number; y: number; w: number; h: number };
+const sprites = new Map<string, Sprite[]>();
+
+function spriteKey(L: NameLayout, m: number) {
+  const fonts = document.fonts?.check?.(`700 20px ${DISPLAY}`) ? 1 : 0;
+  return `${m.toFixed(3)}|${L.fs.toFixed(2)}|${L.words.map((w) => `${w.t}${w.x.toFixed(0)},${w.y.toFixed(0)}`).join(';')}|${fonts}`;
+}
+
+function getSprites(L: NameLayout, m: number) {
+  const key = spriteKey(L, m);
+  let list = sprites.get(key);
+  if (list) return list;
+  if (sprites.size > 3) sprites.clear();
+  list = L.words.map((w) => {
+    const b = bounds(L, w);
+    const pad = L.fs * 0.3;
+    const box = { x: b.x - pad, y: b.y - pad, w: b.w + pad * 2, h: b.h + pad * 2 };
+    const make = (sharp: boolean) => {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(box.w * m);
+      c.height = Math.ceil(box.h * m);
+      const g = c.getContext('2d') as CanvasRenderingContext2D & { filter: string };
+      // il blocco disegnato nel suo riquadro, l'asterisco dritto (gira quando lo si incolla)
+      const glyph = (cc: CanvasRenderingContext2D, k: number) => {
+        wordFont(cc, L.fs * k);
+        cc.fillStyle = ACCENT;
+        if (w.t === STAR) {
+          cc.textAlign = 'center';
+          put(cc, w.t, (box.w / 2) * k, (box.h / 2 + (CAP * L.fs) / 2) * k, L.fs * k);
+        } else {
+          cc.textAlign = w.align;
+          put(cc, w.t, (w.x - box.x) * k, (w.y - box.y) * k, L.fs * k);
+        }
+      };
+      // alone: piccolo, sfocato, riallargato sotto il testo
+      const q = Math.min(0.5, m * 0.35);
+      const hz = document.createElement('canvas');
+      hz.width = Math.ceil(box.w * q);
+      hz.height = Math.ceil(box.h * q);
+      const hc = hz.getContext('2d') as CanvasRenderingContext2D & { filter: string };
+      const r = L.fs * 0.045 * q;
+      if (canFilter) {
+        hc.filter = `blur(${r.toFixed(2)}px)`;
+        glyph(hc, q);
+        hc.filter = 'none';
+      } else {
+        glyph(hc, q);
+        softenByScaling(hc, hz.width, hz.height, r);
+      }
+      g.globalAlpha = sharp ? 0.3 : 0.55;
+      g.imageSmoothingEnabled = true;
+      g.drawImage(hz, 0, 0, c.width, c.height);
+      g.globalAlpha = 1;
+      // nucleo: sfocato quanto basta per sembrare fuori fuoco, oppure nitido
+      if (!sharp && canFilter) g.filter = `blur(${(L.fs * 0.009 * w.depth * m).toFixed(2)}px)`;
+      glyph(g, m);
+      if (canFilter) g.filter = 'none';
+      return c;
+    };
+    return { soft: make(false), sharp: make(true), ...box };
+  });
+  sprites.set(key, list);
+  return list;
+}
+
+function drawSprites(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: number, m: number, alpha: number[], hover?: number[]) {
   if (!alpha.some((a) => a > 0)) return;
-  const f = ctx as CanvasRenderingContext2D & { filter: string };
-  // alone: disegnato piccolo e sfocato, poi allargato e sommato sopra
-  const q = Math.min(0.5, m * 0.35);
-  const bx = L.box.x - L.fs * 0.5;
-  const by = L.box.y - L.fs * 0.5;
-  const bw = L.box.w + L.fs;
-  const bh = L.box.h + L.fs;
-  const W = Math.ceil(bw * q);
-  const H = Math.ceil(bh * q);
-  haze ??= document.createElement('canvas');
-  if (haze.width !== W || haze.height !== H) {
-    haze.width = W;
-    haze.height = H;
-  }
-  const h = haze.getContext('2d')!;
-  h.clearRect(0, 0, W, H);
-  wordFont(h, L.fs * q);
-  h.fillStyle = ACCENT;
-  L.words.forEach((w, i) => {
-    if (!alpha[i]) return;
-    h.globalAlpha = alpha[i];
-    h.textAlign = w.align;
-    put(h, w.t, (w.x - bx) * q, (w.y - by) * q, L.fs * q);
-  });
-  h.globalAlpha = 1;
-  if (canFilter) {
-    const g = document.createElement('canvas');
-    g.width = W;
-    g.height = H;
-    const gx = g.getContext('2d') as CanvasRenderingContext2D & { filter: string };
-    gx.filter = `blur(${(L.fs * 0.06 * q).toFixed(2)}px)`;
-    gx.drawImage(haze, 0, 0);
-    h.clearRect(0, 0, W, H);
-    h.drawImage(g, 0, 0);
-  } else softenByScaling(h, W, H, L.fs * 0.06 * q);
-  // prima l'alone, sotto: il colore resta pieno, non si schiarisce
-  ctx.globalAlpha = 0.8;
+  const list = getSprites(L, m);
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(haze, cx + bx * m, cy + by * m, bw * m, bh * m);
-  // poi il nucleo: il testo vero, sfocato quanto basta per sembrare fuori fuoco
-  wordFont(ctx, L.fs * m);
-  ctx.fillStyle = ACCENT;
   L.words.forEach((w, i) => {
-    if (!alpha[i]) return;
-    ctx.globalAlpha = alpha[i];
-    if (canFilter) f.filter = `blur(${(L.fs * 0.016 * w.depth * m).toFixed(2)}px)`;
-    ctx.textAlign = w.align;
-    put(ctx, w.t, cx + w.x * m, cy + w.y * m, L.fs * m);
+    const a = alpha[i];
+    if (!a) return;
+    const sp = list[i];
+    const hv = hover?.[i] ?? 0;
+    const blit = (img: HTMLCanvasElement, al: number) => {
+      if (al <= 0.001) return;
+      ctx.globalAlpha = al;
+      if (w.t === STAR) {
+        ctx.save();
+        ctx.translate(cx + (sp.x + sp.w / 2) * m, cy + (sp.y + sp.h / 2) * m);
+        ctx.rotate(spinOf(L, i));
+        ctx.drawImage(img, (-sp.w / 2) * m, (-sp.h / 2) * m, sp.w * m, sp.h * m);
+        ctx.restore();
+      } else ctx.drawImage(img, cx + sp.x * m, cy + sp.y * m, sp.w * m, sp.h * m);
+    };
+    blit(sp.soft, a * (1 - hv));
+    blit(sp.sharp, a * hv);
   });
-  if (canFilter) f.filter = 'none';
   ctx.globalAlpha = 1;
 }
 

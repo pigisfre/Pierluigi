@@ -130,9 +130,12 @@ function Screen() {
     draw();
     Promise.all(INTRO_FONTS.map((f) => document.fonts.load(f))).then(() => live && draw());
     const off = onPower(draw);
+    // gli asterischi girano anche sullo schermo della TV, finché la si vede
+    const spin = setInterval(() => G.power >= 1 && G.intro < 0.99 && !document.hidden && draw(), 60);
     return () => {
       live = false;
       off();
+      clearInterval(spin);
     };
   }, [cv, tex, size.width, size.height, gl]);
   useEffect(() => () => tex.dispose(), [tex]);

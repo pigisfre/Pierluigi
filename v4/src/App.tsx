@@ -344,6 +344,23 @@ function Curriculum() {
   );
 }
 
+/** una "copertina" in caratteri, generata: niente immagini vere */
+function asciiCover(kind: 'rings' | 'waves', cols = 18, rows = 9) {
+  const ramp = ' .:-=+*#';
+  const out: string[] = [];
+  for (let y = 0; y < rows; y++) {
+    let line = '';
+    for (let x = 0; x < cols; x++) {
+      const u = (x - cols / 2) / (cols / 2);
+      const v = ((y - rows / 2) / (rows / 2)) * 1.1;
+      const f = kind === 'rings' ? 0.5 + 0.5 * Math.cos(Math.hypot(u, v) * 9) : 0.5 + 0.5 * Math.sin(u * 4 + Math.sin(v * 3) * 2.2 + v * 5);
+      line += ramp[Math.min(ramp.length - 1, Math.floor(f * ramp.length))];
+    }
+    out.push(line);
+  }
+  return out.join('\n');
+}
+
 function Passioni() {
   return (
     <section id="passioni" className="sec sec-quiet">
@@ -352,6 +369,47 @@ function Passioni() {
         <h2 className="statement">
           {PASSIONS.statement} <span>{PASSIONS.body}</span>
         </h2>
+        <div className="shelf">
+          <div className="shelf-row">
+            <h3 className="shelf-label">Anime</h3>
+            <ul className="shelf-items">
+              {PASSIONS.anime.map((t) => (
+                <li key={t} className="vhs">
+                  <span className="vhs-window" aria-hidden="true">
+                    <span className="vhs-reel" />
+                    <span className="vhs-reel" />
+                  </span>
+                  <span className="vhs-label">{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="shelf-row">
+            <h3 className="shelf-label">Musica</h3>
+            <ul className="shelf-items">
+              {PASSIONS.music.map((m) => (
+                <li key={m.name} className="cd">
+                  <span className="cd-disc" aria-hidden="true" />
+                  <span className="cd-case">
+                    <pre className="cd-art" aria-hidden="true">{asciiCover(m.pattern)}</pre>
+                    <span className="cd-name">{m.name}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="shelf-row">
+            <h3 className="shelf-label">Palestra</h3>
+            <ul className="shelf-items">
+              {PASSIONS.gym.map((g) => (
+                <li key={g.name} className="gym">
+                  <pre className="gym-art" aria-hidden="true">{g.art.join('\n')}</pre>
+                  <span className="gym-name">{g.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   );

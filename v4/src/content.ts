@@ -91,7 +91,17 @@ export const PROJECTS: Project[] = [
 
 export const PASSIONS = {
   statement: 'Fuori dal codice',
-  body: 'Musica, anime, sport, cinema e serie TV: le cose che riempiono il resto della settimana.',
+  body: 'Anime, musica e palestra, poi cinema e serie TV: le cose che riempiono il resto della settimana.',
+  // Solo titoli e nomi; le "copertine" sono disegni originali, niente immagini, loghi o personaggi.
+  anime: ['Cowboy Bebop', 'Jujutsu Kaisen', 'Bleach'],
+  music: [
+    { name: 'Drake', pattern: 'rings' as const },
+    { name: 'A$AP Rocky', pattern: 'waves' as const },
+  ],
+  gym: [
+    { name: 'Manubri', art: [' ||          || ', '[||]========[||]', ' ||          || '] },
+    { name: 'Kettlebell', art: ['   .----.   ', '  / .--. \\  ', ' .\'------\'. ', ' |        | ', " '.______.' "] },
+  ],
 };
 
 export const CONTACT = {

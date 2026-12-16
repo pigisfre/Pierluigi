@@ -88,6 +88,8 @@ const REVEAL = [
   '.statement',
   '.facts > div',
   '.tl-title',
+  '.shelf-label',
+  '.shelf-items > li',
   '.project-text > *',
   '.cv-head',
   '.cv > h4',

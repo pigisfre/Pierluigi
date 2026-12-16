@@ -121,7 +121,21 @@ function IntroScreen({ vp }: { vp: VP }) {
 // ——— sezioni ———
 
 function Label({ children }: { children: string }) {
-  return <p className="sec-label">{children}</p>;
+  // la parola gigante in verticale sul lato; il filtro "liquido" la fa solidificare quando arrivi
+  const id = `liq-${children.toLowerCase()}`;
+  return (
+    <p className="sec-label">
+      <svg className="liq-defs" width="0" height="0" aria-hidden="true">
+        <filter id={id} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0" />
+          <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" />
+        </filter>
+      </svg>
+      <span className="side-word">
+        {children}
+      </span>
+    </p>
+  );
 }
 
 function Tags({ list }: { list?: string[] }) {
@@ -236,7 +250,7 @@ function Diagram({ d }: { d: Project['diagram'] }) {
 
 function Progetti() {
   return (
-    <section id="progetti" className="sec">
+    <section id="progetti" className="sec sec-r">
       <Label>Progetti</Label>
       <div className="sec-main">
         <h2 className="statement">
@@ -363,7 +377,7 @@ function asciiCover(kind: 'rings' | 'waves', cols = 18, rows = 9) {
 
 function Passioni() {
   return (
-    <section id="passioni" className="sec sec-quiet">
+    <section id="passioni" className="sec sec-r sec-quiet">
       <Label>Passioni</Label>
       <div className="sec-main">
         <h2 className="statement">

@@ -87,10 +87,19 @@ button { font: inherit; color: inherit; }
 .qd-base { height: 14px; margin: 0 -7%; background: linear-gradient(#e4e5e7, #b9babd); border-radius: 2px 2px 14px 14px; box-shadow: 0 24px 40px -20px rgba(0, 0, 0, 0.8); }
 .qd-tablet { right: auto; left: 50%; top: 76px; margin: 0 0 0 calc(min(64vw, 40vh) / -2); width: min(64vw, 40vh); }
 .qd-tablet .qd-lid { padding: 5%; border-radius: 22px; box-shadow: 0 0 0 2px #d6d0c6, 0 24px 40px -20px rgba(40, 30, 20, 0.45); }
-.sec { max-width: 1360px; margin: 0 auto; padding: clamp(72px, 9vw, 136px) var(--gut); display: grid; grid-template-columns: minmax(140px, 1fr) 3fr; column-gap: 48px; row-gap: 40px; border-top: 1px solid var(--line); }
+.sec { --side: clamp(96px, 10vw, 168px); max-width: 1440px; margin: 0 auto; padding: clamp(72px, 9vw, 136px) var(--gut); display: grid; grid-template-columns: var(--side) minmax(0, 1fr); column-gap: clamp(32px, 4vw, 64px); row-gap: 40px; border-top: 1px solid var(--line); }
 .sec:first-child { border-top: 0; }
-.sec > .projects, .sec > .cv { grid-column: 1 / -1; }
-.sec-label { margin: 12px 0 0; font-size: 14px; font-weight: 500; color: var(--muted); }
+.sec > * { grid-column: 2; }
+.sec-r { grid-template-columns: minmax(0, 1fr) var(--side); }
+.sec-r > * { grid-column: 1; }
+/* il nome della sezione: una parola gigante in verticale, a sinistra e a destra alternate */
+.sec > .sec-label { grid-column: 1; grid-row: 1 / span 12; margin: 0; position: relative; }
+.sec-r > .sec-label { grid-column: 2; margin-right: 40px; }
+.liq-defs { position: absolute; width: 0; height: 0; }
+.side-word { position: sticky; top: var(--sw-top, 12vh); display: block; font: 900 var(--sw-fs, 120px)/0.8 Archivo, sans-serif; font-stretch: 70%; text-transform: uppercase; letter-spacing: -0.02em; color: var(--accent); writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; filter: var(--liq-on, none); text-shadow: none; }
+.sec-r .side-word { transform: none; margin-left: auto; }
+.liq .side-word, .liq .big { --liq-on: var(--liq); }
+.big { filter: var(--liq-on, none); }
 .sec-main { display: grid; gap: 32px; justify-items: start; }
 .statement { margin: 0; max-width: 24em; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.12; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
 .statement span { display: block; margin-top: 12px; max-width: 30em; font-size: 0.62em; line-height: 1.35; letter-spacing: -0.005em; color: var(--muted); font-weight: 400; }
@@ -101,11 +110,11 @@ button { font: inherit; color: inherit; }
 .fact-icon { grid-row: 1 / span 2; width: 24px; height: 24px; margin-top: 2px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(255, 122, 92, 0.35)); }
 
 /* il percorso: una striscia orizzontale; scendendo resta ferma e scorre di lato */
-.tl { grid-column: 1 / -1; position: relative; }
+.tl { position: relative; }
 .tl-pin { display: grid; gap: 32px; }
 .tl.live .tl-pin { position: sticky; top: 0; }
 .tl-title { margin: 0; font-size: 14px; font-weight: 500; color: var(--muted); }
-.tl-view { overflow-x: auto; overflow-y: hidden; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); scrollbar-width: none; }
+.tl-view { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tl-view::-webkit-scrollbar { display: none; }
 .tl.live .tl-view { overflow: hidden; }
 .tl-track { position: relative; display: flex; width: max-content; margin: 0; padding: 0 0 8px; list-style: none; will-change: transform; }
@@ -307,8 +316,11 @@ html.lenis, html.lenis body { height: auto; }
   .hero-wrap { height: 240vh; height: 240svh; }
   .hero { bottom: 28px; }
   .hero-sub { font-size: 16px; }
-  .sec { grid-template-columns: 1fr; row-gap: 24px; padding: 64px 16px; }
-  .sec-label { margin: 0; }
+  .sec, .sec-r { grid-template-columns: minmax(0, 1fr); row-gap: 24px; padding: 64px 16px; }
+  .sec > *, .sec-r > *, .sec > .sec-label, .sec-r > .sec-label { grid-column: 1; grid-row: auto; }
+  .side-word { position: static; display: inline-block; writing-mode: horizontal-tb; transform: none; font-size: var(--sw-fs, 64px); line-height: 0.82; }
+  .sec-r > .sec-label { text-align: right; margin-right: 0; }
+  .sec-r .side-word { margin-left: 0; }
   .facts { grid-template-columns: 1fr; row-gap: 20px; }
   .tl-item { width: 76vw; padding-right: 24px; }
   .tl-art { font-size: 12px; }

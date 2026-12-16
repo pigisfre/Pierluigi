@@ -84,7 +84,6 @@ export function tune(id: string) {
 // ——— titoli e blocchi che salgono ———
 
 const REVEAL = [
-  '.sec-label',
   '.statement',
   '.facts > div',
   '.tl-title',
@@ -293,6 +292,61 @@ function initTimeline(root: HTMLElement, live: boolean) {
   };
 }
 
+// ——— i nomi delle sezioni: parole giganti sul lato, misurate per riempire l'altezza; liquide all'arrivo ———
+
+const narrowQ = matchMedia('(max-width: 900px), (max-aspect-ratio: 23/20)');
+
+function initSideWords(root: HTMLElement, live: boolean) {
+  const secs = [...root.querySelectorAll<HTMLElement>('.sec')]
+    .map((sec) => ({ sec, word: sec.querySelector<HTMLElement>('.side-word'), blur: sec.querySelector('.liq-defs feGaussianBlur') }))
+    .filter((x): x is { sec: HTMLElement; word: HTMLElement; blur: SVGFEGaussianBlurElement } => !!x.word && !!x.blur);
+  const measure = () => {
+    const narrow = narrowQ.matches;
+    for (const { sec, word } of secs) {
+      word.style.setProperty('--sw-fs', '100px');
+      const r = word.getBoundingClientRect();
+      if (narrow) {
+        const w = sec.querySelector<HTMLElement>('.sec-main')?.clientWidth ?? sec.clientWidth;
+        word.style.setProperty('--sw-fs', `${Math.min(140, (100 * w) / r.width).toFixed(1)}px`);
+        continue;
+      }
+      const col = word.parentElement!.clientWidth;
+      const target = Math.min(innerHeight * 0.74, sec.clientHeight * 0.8);
+      const fs = Math.min((100 * target) / r.height, (100 * col) / Math.max(1, r.width));
+      word.style.setProperty('--sw-fs', `${fs.toFixed(1)}px`);
+      const h = (r.height * fs) / 100;
+      word.style.setProperty('--sw-top', `${Math.max(NAV_OFFSET + 8, (innerHeight - h) / 2).toFixed(0)}px`);
+    }
+  };
+  measure();
+  const onResize = () => (measure(), live && upd());
+  addEventListener('resize', onResize);
+  narrowQ.addEventListener('change', onResize);
+  const big = root.querySelector<HTMLElement>('.big');
+  const upd = () => {
+    for (const { sec, blur } of secs) {
+      const top = sec.getBoundingClientRect().top;
+      const e = clamp((innerHeight * 0.95 - top) / (innerHeight * 0.65));
+      const b = 18 * Math.pow(1 - e, 1.6);
+      const on = b > 0.15;
+      if (on) blur.setAttribute('stdDeviation', b.toFixed(2));
+      sec.classList.toggle('liq', on);
+    }
+  };
+  if (live) {
+    for (const { sec } of secs) sec.style.setProperty('--liq', `url(#liq-${sec.id})`);
+    if (big) big.classList.add('big-liq');
+    upd();
+    addEventListener('scroll', upd, { passive: true });
+  }
+  return () => {
+    removeEventListener('resize', onResize);
+    narrowQ.removeEventListener('change', onResize);
+    removeEventListener('scroll', upd);
+    for (const { sec } of secs) sec.classList.remove('liq');
+  };
+}
+
 /** la grana della TV: una piastrella di rumore, generata una volta */
 function initGrain() {
   const c = document.createElement('canvas');
@@ -310,11 +364,14 @@ function initGrain() {
 
 export function initEffects(root: HTMLElement) {
   initGrain();
-  if (reduced()) return initTimeline(root, false);
+  if (reduced()) {
+    const offs = [initTimeline(root, false), initSideWords(root, false)];
+    return () => offs.forEach((f) => f());
+  }
   if (matchMedia('(pointer: fine)').matches) {
     lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true, autoRaf: true });
   }
-  const offs = [initTimeline(root, true), initReveal(root), initProjects(root), initSections(root)];
+  const offs = [initTimeline(root, true), initSideWords(root, true), initReveal(root), initProjects(root), initSections(root)];
   return () => {
     offs.forEach((f) => f());
     lenis?.destroy();

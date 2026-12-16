@@ -744,6 +744,63 @@ function Osd() {
 
 // ——— il vetro dello schermo ———
 
+/** il bordo del tubo: un rettangolo con angoli molto tondi e lati che si gonfiano verso fuori */
+function tubePath(W: number, H: number) {
+  const f = Math.min(28, Math.max(12, W * 0.02));
+  const l = f;
+  const t = f;
+  const r = W - f;
+  const b = H - f * 1.35;
+  const m = Math.min(W, H);
+  const rx = m * 0.05; // come --tube-r
+  const ry = m * 0.065;
+  const bt = f * 0.9; // quanto si gonfiano sopra e sotto
+  const bs = f * 0.9; // e ai lati
+  const cx = W / 2;
+  const cy = (t + b) / 2;
+  return [
+    `M${l + rx},${t}`,
+    `Q${cx},${t - bt} ${r - rx},${t}`,
+    `Q${r},${t} ${r},${t + ry}`,
+    `Q${r + bs},${cy} ${r},${b - ry}`,
+    `Q${r},${b} ${r - rx},${b}`,
+    `Q${cx},${b + bt} ${l + rx},${b}`,
+    `Q${l},${b} ${l},${b - ry}`,
+    `Q${l - bs},${cy} ${l},${t + ry}`,
+    `Q${l},${t} ${l + rx},${t}Z`,
+  ].join(' ');
+}
+
+function Tube() {
+  const [vp, setVp] = useState(viewport);
+  useEffect(() => {
+    const on = () => setVp(viewport());
+    addEventListener('resize', on);
+    return () => removeEventListener('resize', on);
+  }, []);
+  const d = tubePath(vp.w, vp.h);
+  return (
+    <svg className="glass-tube" viewBox={`0 0 ${vp.w} ${vp.h}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="tube-edge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
+          <stop offset="0.08" stopColor="#fff" stopOpacity="0.04" />
+          <stop offset="0.9" stopColor="#fff" stopOpacity="0.02" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.07" />
+        </linearGradient>
+        <filter id="tube-blur" x="-5%" y="-5%" width="110%" height="110%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+      </defs>
+      {/* la plastica intorno al vetro */}
+      <path d={`M-50,-50H${vp.w + 50}V${vp.h + 50}H-50Z ${d}`} fillRule="evenodd" fill="#0c0b0a" />
+      {/* ombra che il bordo getta sul vetro, poi il filo di luce sullo spigolo */}
+      <path d={d} fill="none" stroke="#000" strokeOpacity="0.7" strokeWidth="18" filter="url(#tube-blur)" />
+      <path d={d} fill="none" stroke="url(#tube-edge)" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 /**
  * Dopo lo zoom si guarda il sito "attraverso" lo schermo del portatile: cornice scura,
  * riflessi sul vetro che restano fermi mentre il contenuto scorre, trama dei subpixel e
@@ -791,7 +848,9 @@ function Glass() {
       <div className="glass-curve" />
       <div className="glass-sheen" />
       <div className="glass-window" />
-      <div className="glass-frame" />
+      <div className="glass-frame">
+        <Tube />
+      </div>
     </div>
   );
 }

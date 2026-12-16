@@ -2,7 +2,7 @@
 // schermo 3D (canvas) e come primo blocco della pagina (un altro canvas, stessa funzione).
 // Quando la camera arriva a schermo intero i due coincidono, così il sito "esce" dallo schermo.
 //
-// Il nome e il mestiere come un manifesto (PIER LUIGI / SFREGOLA / FULL STACK / DEVELOPER). Quando
+// Il nome e il mestiere come un manifesto (PIERLUIGI ✱ / SFREGOLA / FULL ✱ STACK / DEVELOPER). Quando
 // la TV si accende le lettere sono macchie liquide che si fondono tra loro, poi si
 // solidificano nella scritta (sfocatura + soglia sull'alfa); poi il testo resta "fuori fuoco".
 
@@ -34,22 +34,29 @@ function em(t: string) {
   return meter.measureText(t).width / 100;
 }
 
-/** riga del manifesto: parole, allineamento, rientro in em e quanto è "fuori fuoco" */
-type Row = { t: string; align: 'left' | 'right'; indent?: number; depth: number }[];
+/** il segno che stacca le parole: un asterisco pieno, disegnato (non è un carattere del font) */
+const STAR = '*';
+const CAP = 0.74; // altezza delle maiuscole di Oswald, in em
+const STAR_EM = CAP * 1.15;
+
+/** larghezza in em di un blocco del manifesto */
+const width = (t: string) => (t === STAR ? STAR_EM : em(t));
+
+/** riga del manifesto: parole, allineamento, rientro in em (o "dopo la parola X") e quanto è fuori fuoco */
+type Row = { t: string; align: 'left' | 'right'; indent?: number; after?: string; depth: number }[];
 
 // in orizzontale: righe sfalsate che riempiono lo schermo da bordo a bordo
 const WIDE: Row[] = [
-  [{ t: 'PIER', align: 'left', depth: 1 }, { t: 'LUIGI', align: 'right', depth: 1.15 }],
-  [{ t: 'SFREGOLA', align: 'left', depth: 0.9 }],
-  [{ t: 'FULL', align: 'left', indent: 0.5, depth: 1.3 }, { t: 'STACK', align: 'right', depth: 1.1 }],
+  [{ t: 'PIERLUIGI', align: 'left', depth: 1 }, { t: STAR, align: 'right', indent: 0.15, depth: 1.4 }],
+  [{ t: 'SFREGOLA', align: 'right', depth: 0.9 }],
+  [{ t: 'FULL', align: 'left', indent: 0.35, depth: 1.3 }, { t: STAR, align: 'left', after: 'FULL', depth: 2.2 }, { t: 'STACK', align: 'right', depth: 1.1 }],
   [{ t: 'DEVELOPER', align: 'right', depth: 1.9 }],
 ];
 // in verticale: una riga per blocco, alternando i lati
 const TALL: Row[] = [
-  [{ t: 'PIER', align: 'left', depth: 1 }],
-  [{ t: 'LUIGI', align: 'right', depth: 1.15 }],
-  [{ t: 'SFREGOLA', align: 'left', depth: 0.9 }],
-  [{ t: 'FULL', align: 'right', depth: 1.3 }],
+  [{ t: 'PIERLUIGI', align: 'left', depth: 1 }],
+  [{ t: 'SFREGOLA', align: 'right', depth: 0.9 }],
+  [{ t: STAR, align: 'left', indent: 0.1, depth: 1.6 }, { t: 'FULL', align: 'right', depth: 1.3 }],
   [{ t: 'STACK', align: 'left', depth: 1.1 }],
   [{ t: 'DEVELOPER', align: 'right', depth: 1.9 }],
 ];
@@ -64,10 +71,10 @@ export function introLayout(vw: number, vh: number): NameLayout {
   const pad = Math.max(18, Math.min(vw, vh) * (wide ? 0.045 : 0.05));
   const bw = Math.min(vw - pad * 2, 1680);
   const lab = Math.round(Math.max(11, Math.min(14, vw * 0.0095)));
-  const cap = 0.74; // altezza delle maiuscole di Oswald, in em
+  const cap = CAP;
   const lead = 0.16; // spazio tra le righe, in em
   const rows = wide ? WIDE : TALL;
-  const rowEm = rows.map((r) => r.reduce((n, w) => n + em(w.t) + (w.indent ?? 0), 0) + (r.length - 1) * 0.6);
+  const rowEm = rows.map((r) => r.reduce((n, w) => n + width(w.t) + (w.indent ?? 0), 0) + (r.length - 1) * 0.6);
   const bh = vh - pad * 2 - (wide ? 150 : 190);
   const fs = Math.min(bw / Math.max(...rowEm), bh / (rows.length * cap + (rows.length - 1) * lead));
   const h = fs * (rows.length * cap + (rows.length - 1) * lead);
@@ -77,14 +84,17 @@ export function introLayout(vw: number, vh: number): NameLayout {
   const words: Word[] = [];
   rows.forEach((r, i) => {
     const y = top + fs * (cap * (i + 1) + lead * i);
-    for (const w of r) words.push({ t: w.t, y, align: w.align, depth: w.depth, x: w.align === 'left' ? L + (w.indent ?? 0) * fs : R - (w.indent ?? 0) * fs });
+    for (const w of r) {
+      const ind = w.after ? (r.find((o) => o.t === w.after)?.indent ?? 0) + em(w.after) + 0.4 : (w.indent ?? 0);
+      words.push({ t: w.t, y, align: w.align, depth: w.depth, x: w.align === 'left' ? L + ind * fs : R - ind * fs });
+    }
   });
   const bottom = top + h;
   const rowMid = (i: number) => top + fs * (cap * i + lead * i + cap / 2);
   const labels: Label[] = wide
     ? [
-        // nello spazio a destra di SFREGOLA
-        { lines: ['Front end', '+ back end'], x: R, y: rowMid(1) - lab * 0.6, align: 'right', color: INK },
+        // nello spazio a sinistra di SFREGOLA
+        { lines: ['Front end', '+ back end'], x: L, y: rowMid(1) - lab * 0.6, align: 'left', color: INK },
         // a sinistra di DEVELOPER
         { lines: ['Modugno (BA)', 'oggi in Deloitte'], x: L, y: rowMid(3) - lab * 0.6, align: 'left', color: MUTED },
       ]
@@ -162,6 +172,32 @@ const canFilter = (() => {
   }
 })();
 
+/** scrive un blocco: il testo col font, l'asterisco come forma (sei bracci arrotondati) */
+function put(c: CanvasRenderingContext2D, t: string, x: number, y: number, px: number) {
+  if (t !== STAR) return c.fillText(t, x, y);
+  const d = STAR_EM * px;
+  const r = d / 2;
+  const sx = c.textAlign === 'right' ? x - r : c.textAlign === 'center' ? x : x + r;
+  const sy = y - (CAP * px) / 2;
+  const arm = r * 0.46;
+  c.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 + Math.PI / 2;
+    const ex = sx + Math.cos(a) * (r - arm / 2);
+    const ey = sy + Math.sin(a) * (r - arm / 2);
+    // un braccio: dal centro alla punta, con le estremità tonde
+    const nx = (-Math.sin(a) * arm) / 2;
+    const ny = (Math.cos(a) * arm) / 2;
+    c.moveTo(sx + nx, sy + ny);
+    c.lineTo(ex + nx, ey + ny);
+    c.arc(ex, ey, arm / 2, a + Math.PI / 2, a - Math.PI / 2, true);
+    c.lineTo(sx - nx, sy - ny);
+    c.closePath();
+  }
+  c.arc(sx, sy, arm * 0.75, 0, Math.PI * 2);
+  c.fill('nonzero');
+}
+
 function wordFont(ctx: CanvasRenderingContext2D, px: number) {
   ctx.font = `700 ${px}px ${DISPLAY}`;
   ctx.textBaseline = 'alphabetic';
@@ -213,7 +249,7 @@ function drawLiquid(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy
     w2.scale(grow, grow * (1 + amt * 0.04));
     wordFont(w2, L.fs * q);
     w2.textAlign = w.align;
-    w2.fillText(w.t, 0, L.fs * 0.37 * q);
+    put(w2, w.t, 0, L.fs * 0.37 * q, L.fs * q);
     w2.restore();
   });
   if (canFilter) (w2 as CanvasRenderingContext2D & { filter: string }).filter = 'none';
@@ -268,7 +304,7 @@ function drawSoft(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: 
     if (!alpha[i]) return;
     h.globalAlpha = alpha[i];
     h.textAlign = w.align;
-    h.fillText(w.t, (w.x - bx) * q, (w.y - by) * q);
+    put(h, w.t, (w.x - bx) * q, (w.y - by) * q, L.fs * q);
   });
   h.globalAlpha = 1;
   if (canFilter) {
@@ -293,7 +329,7 @@ function drawSoft(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: 
     ctx.globalAlpha = alpha[i];
     if (canFilter) f.filter = `blur(${(L.fs * 0.016 * w.depth * m).toFixed(2)}px)`;
     ctx.textAlign = w.align;
-    ctx.fillText(w.t, cx + w.x * m, cy + w.y * m);
+    put(ctx, w.t, cx + w.x * m, cy + w.y * m, L.fs * m);
   });
   if (canFilter) f.filter = 'none';
   ctx.globalAlpha = 1;

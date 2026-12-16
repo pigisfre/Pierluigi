@@ -137,9 +137,9 @@ button { font: inherit; color: inherit; }
 .vhs-reel { width: 26px; height: 26px; border-radius: 50%; background: repeating-conic-gradient(rgba(239, 233, 222, 0.5) 0 12deg, transparent 12deg 60deg), radial-gradient(circle, #0a0908 22%, #3a3632 24%, #2a2724 70%, transparent 72%); }
 .vhs:hover .vhs-reel { animation: reel 1.6s linear infinite; }
 @keyframes reel { to { transform: rotate(360deg); } }
-.vhs-label { padding: 6px 10px; background: #e9e2d4; color: #151412; border-radius: 4px; border-left: 8px solid var(--accent); font: 500 13px/1.2 "JetBrains Mono", ui-monospace, monospace; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vhs:nth-child(2) .vhs-label { border-left-color: #f2c14e; }
-.vhs:nth-child(3) .vhs-label { border-left-color: #8fb8a8; }
+.vhs-label { padding: 6px 10px; background: #f4c3b3; color: #151412; border-radius: 4px; font: 500 13px/1.2 "JetBrains Mono", ui-monospace, monospace; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vhs:nth-child(2) .vhs-label { background: #f3dc9f; }
+.vhs:nth-child(3) .vhs-label { background: #cfe1d6; }
 /* CD */
 .cd { position: relative; width: 168px; aspect-ratio: 1; margin-right: 64px; }
 .cd-disc { position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 9%, #8d8780 10% 12%, transparent 13%), conic-gradient(from 30deg, #d8d1c6, #9a948c, #f0e9de, #8a847c, #e2dbcf, #a39d94, #d8d1c6); box-shadow: 0 0 0 1px rgba(239, 233, 222, 0.35), 0 0 18px -4px rgba(255, 122, 92, 0.35); transform: translateX(24%); transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }

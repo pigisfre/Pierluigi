@@ -2,10 +2,9 @@
 // schermo 3D (canvas) e come primo blocco della pagina (un altro canvas, stessa funzione).
 // Quando la camera arriva a schermo intero i due coincidono, così il sito "esce" dallo schermo.
 //
-// Il nome è spezzato in quattro blocchi giganti sparsi (PIER / LUIGI / SFRE / GOLA). Quando
+// Il nome e il mestiere come un manifesto (PIER LUIGI / SFREGOLA / FULL STACK / DEVELOPER). Quando
 // la TV si accende le lettere sono macchie liquide che si fondono tra loro, poi si
-// solidificano nella scritta: sfocatura forte + soglia sull'alfa, schiarita man mano.
-import { PROFILE } from './content';
+// solidificano nella scritta (sfocatura + soglia sull'alfa); poi il testo resta "fuori fuoco".
 
 export type Device = 'tv';
 
@@ -23,10 +22,8 @@ const DISPLAY = 'Oswald, Archivo, sans-serif';
 /** i caratteri che servono allo schermo: chi disegna aspetta questi prima di ridipingere */
 export const INTRO_FONTS = ['700 100px Oswald', `500 16px ${MONO}`];
 
-const WORDS = ['PIER', 'LUIGI', 'SFRE', 'GOLA'];
-
-type Word = { t: string; x: number; y: number; align: 'left' | 'right' };
-type Label = { t: string; x: number; y: number; align: 'left' | 'right'; color: string };
+type Word = { t: string; x: number; y: number; align: 'left' | 'right'; depth: number };
+type Label = { lines: string[]; x: number; y: number; align: 'left' | 'right'; color: string };
 export type NameLayout = { fs: number; words: Word[]; labels: Label[]; lab: number; box: { x: number; y: number; w: number; h: number } };
 
 let meter: CanvasRenderingContext2D | null = null;
@@ -37,67 +34,65 @@ function em(t: string) {
   return meter.measureText(t).width / 100;
 }
 
+/** riga del manifesto: parole, allineamento, rientro in em e quanto è "fuori fuoco" */
+type Row = { t: string; align: 'left' | 'right'; indent?: number; depth: number }[];
+
+// in orizzontale: righe sfalsate che riempiono lo schermo da bordo a bordo
+const WIDE: Row[] = [
+  [{ t: 'PIER', align: 'left', depth: 1 }, { t: 'LUIGI', align: 'right', depth: 1.15 }],
+  [{ t: 'SFREGOLA', align: 'left', depth: 0.9 }],
+  [{ t: 'FULL', align: 'left', indent: 0.5, depth: 1.3 }, { t: 'STACK', align: 'right', depth: 1.1 }],
+  [{ t: 'DEVELOPER', align: 'right', depth: 1.9 }],
+];
+// in verticale: una riga per blocco, alternando i lati
+const TALL: Row[] = [
+  [{ t: 'PIER', align: 'left', depth: 1 }],
+  [{ t: 'LUIGI', align: 'right', depth: 1.15 }],
+  [{ t: 'SFREGOLA', align: 'left', depth: 0.9 }],
+  [{ t: 'FULL', align: 'right', depth: 1.3 }],
+  [{ t: 'STACK', align: 'left', depth: 1.1 }],
+  [{ t: 'DEVELOPER', align: 'right', depth: 1.9 }],
+];
+
 /**
  * posizioni in px CSS con l'origine al centro della finestra; `y` è la linea di base.
- * In orizzontale due righe sfalsate (PIER  LUIGI / SFRE  GOLA), in verticale quattro
- * righe che si alternano tra sinistra e destra.
+ * Il nome e il mestiere come un manifesto: parole enormi, strette, agli spigoli,
+ * con piccole didascalie negli spazi vuoti.
  */
 export function introLayout(vw: number, vh: number): NameLayout {
   const wide = vw / vh >= 1.05;
-  const pad = Math.max(24, Math.min(vw, vh) * (wide ? 0.1 : 0.07));
-  const bw = Math.min(vw - pad * 2, 1560);
-  const lab = Math.round(Math.max(12, Math.min(15, vw * 0.011)));
+  const pad = Math.max(18, Math.min(vw, vh) * (wide ? 0.045 : 0.05));
+  const bw = Math.min(vw - pad * 2, 1680);
+  const lab = Math.round(Math.max(11, Math.min(14, vw * 0.0095)));
   const cap = 0.74; // altezza delle maiuscole di Oswald, in em
-  const w = WORDS.map(em);
+  const lead = 0.16; // spazio tra le righe, in em
+  const rows = wide ? WIDE : TALL;
+  const rowEm = rows.map((r) => r.reduce((n, w) => n + em(w.t) + (w.indent ?? 0), 0) + (r.length - 1) * 0.6);
+  const bh = vh - pad * 2 - (wide ? 150 : 190);
+  const fs = Math.min(bw / Math.max(...rowEm), bh / (rows.length * cap + (rows.length - 1) * lead));
+  const h = fs * (rows.length * cap + (rows.length - 1) * lead);
+  const top = -h / 2 + (wide ? 10 : 0);
+  const L = -bw / 2;
+  const R = bw / 2;
   const words: Word[] = [];
-  let fs: number;
-  let top: number;
-  let bottom: number;
-  if (wide) {
-    // la riga più larga, con il suo spazio in mezzo, decide il corpo
-    // tanta aria tra i blocchi: le parole stanno agli spigoli, non si toccano
-    const row1 = w[0] + w[1] + 1.2;
-    const row2 = w[2] + w[3] + 1.2 + 0.7;
-    const bh = vh - pad * 2 - lab * 8 - 120;
-    fs = Math.min(bw / Math.max(row1, row2), bh / (cap * 2 + 0.62 + 0.2), vh * 0.25);
-    const gap = fs * 0.62;
-    const h = fs * (cap * 2 + 0.16) + gap;
-    top = -h / 2 - lab * 1.5;
-    const y1 = top + fs * cap;
-    const y2 = y1 + gap + fs * cap;
-    const L = -bw / 2;
-    const R = bw / 2;
-    words.push({ t: WORDS[0], x: L, y: y1, align: 'left' });
-    words.push({ t: WORDS[1], x: R - fs * 0.1, y: y1 + fs * 0.2, align: 'right' });
-    words.push({ t: WORDS[2], x: L + fs * 0.7, y: y2, align: 'left' });
-    words.push({ t: WORDS[3], x: R - fs * 0.35, y: y2 + fs * 0.2, align: 'right' });
-    bottom = y2 + fs * 0.2;
-  } else {
-    const bh = vh - pad * 2 - lab * 8 - 140;
-    fs = Math.min(bw / (Math.max(...w) + 0.3), bh / (cap * 4 + 0.22 * 3));
-    const gap = fs * 0.22;
-    const h = fs * cap * 4 + gap * 3;
-    top = -h / 2 - lab * 2;
-    WORDS.forEach((t, i) => {
-      const y = top + fs * cap * (i + 1) + gap * i;
-      words.push(i % 2 ? { t, x: bw / 2, y, align: 'right' } : { t, x: -bw / 2, y, align: 'left' });
-    });
-    bottom = words[3].y;
-  }
-  // le didascalie in monospazio, piccole, agli spigoli del blocco
-  const ly = bottom + lab * 3.6;
+  rows.forEach((r, i) => {
+    const y = top + fs * (cap * (i + 1) + lead * i);
+    for (const w of r) words.push({ t: w.t, y, align: w.align, depth: w.depth, x: w.align === 'left' ? L + (w.indent ?? 0) * fs : R - (w.indent ?? 0) * fs });
+  });
+  const bottom = top + h;
+  const rowMid = (i: number) => top + fs * (cap * i + lead * i + cap / 2);
   const labels: Label[] = wide
     ? [
-        { t: PROFILE.statement, x: -bw / 2, y: ly, align: 'left', color: INK },
-        { t: PROFILE.stack, x: bw / 2, y: ly, align: 'right', color: MUTED },
-        { t: 'Modugno (BA)', x: -bw / 2, y: top - lab * 2.4, align: 'left', color: MUTED },
+        // nello spazio a destra di SFREGOLA
+        { lines: ['Front end', '+ back end'], x: R, y: rowMid(1) - lab * 0.6, align: 'right', color: INK },
+        // a sinistra di DEVELOPER
+        { lines: ['Modugno (BA)', 'oggi in Deloitte'], x: L, y: rowMid(3) - lab * 0.6, align: 'left', color: MUTED },
       ]
     : [
-        { t: PROFILE.statement, x: -bw / 2, y: ly, align: 'left', color: INK },
-        { t: PROFILE.stack, x: -bw / 2, y: ly + lab * 1.9, align: 'left', color: MUTED },
-        { t: 'Modugno (BA)', x: bw / 2, y: top - lab * 2.4, align: 'right', color: MUTED },
+        { lines: ['Front end + back end'], x: L, y: bottom + lab * 2.6, align: 'left', color: INK },
+        { lines: ['Modugno (BA) · oggi in Deloitte'], x: L, y: bottom + lab * 4.4, align: 'left', color: MUTED },
       ];
-  return { fs, words, labels, lab, box: { x: -bw / 2, y: top, w: bw, h: bottom - top } };
+  return { fs, words, labels, lab, box: { x: L, y: top - fs * 0.1, w: bw, h: h + fs * 0.2 } };
 }
 
 /**
@@ -146,7 +141,7 @@ function paint(cv: HTMLCanvasElement, cw: number, ch: number, m: number, L: Name
     for (const l of L.labels) {
       ctx.textAlign = l.align;
       ctx.fillStyle = l.color;
-      ctx.fillText(l.t, cx + l.x * m, cy + l.y * m);
+      l.lines.forEach((t, i) => ctx.fillText(t, cx + l.x * m, cy + (l.y + i * L.lab * 1.45) * m));
     }
     ctx.globalAlpha = 1;
   }
@@ -173,20 +168,19 @@ function wordFont(ctx: CanvasRenderingContext2D, px: number) {
 }
 
 function drawWords(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: number, m: number, k: number[]) {
-  const solid = L.words.filter((_, i) => k[i] >= 1);
-  const soft = L.words.map((w, i) => ({ w, k: k[i] })).filter((x) => x.k < 1);
-  // le parole già solide: testo pieno, nitido
-  ctx.fillStyle = ACCENT;
-  wordFont(ctx, L.fs * m);
-  for (const w of solid) {
-    ctx.textAlign = w.align;
-    ctx.fillText(w.t, cx + w.x * m, cy + w.y * m);
-  }
-  if (!soft.length) return;
+  // le parole quasi solide si vedono già "fuori fuoco", poi restano così
+  const fade = k.map((x) => Math.min(1, Math.max(0, (x - 0.78) / 0.22)));
+  const soft = L.words.map((w, i) => ({ w, k: k[i], i })).filter((x) => x.k < 1);
+  if (soft.length) drawLiquid(ctx, L, cx, cy, m, soft);
+  // sopra le macchie, il testo sfocato che le sostituisce
+  drawSoft(ctx, L, cx, cy, m, fade);
+}
+
+function drawLiquid(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: number, m: number, soft: { w: Word; k: number; i: number }[]) {
   // quelle ancora liquide: disegnate piccole e sfocate, poi una soglia sull'alfa le rende
   // macchie con i bordi netti che si fondono tra loro
   const kMin = Math.min(...soft.map((x) => x.k));
-  const blur = L.fs * 0.3 * Math.pow(1 - kMin, 1.4) + L.fs * 0.012; // px CSS
+  const blur = L.fs * 0.2 * Math.pow(1 - kMin, 1.4) + L.fs * 0.012; // px CSS
   const bx = L.box.x - L.fs * 0.6;
   const by = L.box.y - L.fs * 0.6;
   const bw = L.box.w + L.fs * 1.2;
@@ -211,12 +205,12 @@ function drawWords(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy:
     const dx = Math.sin(t * 2.1 + i * 1.7) * L.fs * 0.05 * amt;
     const dy = Math.cos(t * 1.6 + i * 2.3) * L.fs * 0.04 * amt;
     // all'inizio le lettere sono più grosse: si gonfiano e si toccano
-    const grow = 1 + amt * 0.12;
+    const grow = 1 + amt * 0.05;
     w2.save();
     const ox = (w.x + dx - bx) * q;
     const oy = (w.y + dy - by - L.fs * 0.37) * q;
     w2.translate(ox, oy);
-    w2.scale(grow, grow * (1 + amt * 0.1));
+    w2.scale(grow, grow * (1 + amt * 0.04));
     wordFont(w2, L.fs * q);
     w2.textAlign = w.align;
     w2.fillText(w.t, 0, L.fs * 0.37 * q);
@@ -243,6 +237,66 @@ function drawWords(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy:
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(work, cx + bx * m, cy + by * m, bw * m, bh * m);
+}
+
+/**
+ * il testo grande come fuori fuoco: un nucleo pieno coi bordi morbidi e un alone largo
+ * sopra, ogni parola con la sua sfocatura (quelle in fondo un po' di più)
+ */
+let haze: HTMLCanvasElement | null = null;
+function drawSoft(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy: number, m: number, alpha: number[]) {
+  if (!alpha.some((a) => a > 0)) return;
+  const f = ctx as CanvasRenderingContext2D & { filter: string };
+  // alone: disegnato piccolo e sfocato, poi allargato e sommato sopra
+  const q = Math.min(0.5, m * 0.35);
+  const bx = L.box.x - L.fs * 0.5;
+  const by = L.box.y - L.fs * 0.5;
+  const bw = L.box.w + L.fs;
+  const bh = L.box.h + L.fs;
+  const W = Math.ceil(bw * q);
+  const H = Math.ceil(bh * q);
+  haze ??= document.createElement('canvas');
+  if (haze.width !== W || haze.height !== H) {
+    haze.width = W;
+    haze.height = H;
+  }
+  const h = haze.getContext('2d')!;
+  h.clearRect(0, 0, W, H);
+  wordFont(h, L.fs * q);
+  h.fillStyle = ACCENT;
+  L.words.forEach((w, i) => {
+    if (!alpha[i]) return;
+    h.globalAlpha = alpha[i];
+    h.textAlign = w.align;
+    h.fillText(w.t, (w.x - bx) * q, (w.y - by) * q);
+  });
+  h.globalAlpha = 1;
+  if (canFilter) {
+    const g = document.createElement('canvas');
+    g.width = W;
+    g.height = H;
+    const gx = g.getContext('2d') as CanvasRenderingContext2D & { filter: string };
+    gx.filter = `blur(${(L.fs * 0.06 * q).toFixed(2)}px)`;
+    gx.drawImage(haze, 0, 0);
+    h.clearRect(0, 0, W, H);
+    h.drawImage(g, 0, 0);
+  } else softenByScaling(h, W, H, L.fs * 0.06 * q);
+  // prima l'alone, sotto: il colore resta pieno, non si schiarisce
+  ctx.globalAlpha = 0.8;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(haze, cx + bx * m, cy + by * m, bw * m, bh * m);
+  // poi il nucleo: il testo vero, sfocato quanto basta per sembrare fuori fuoco
+  wordFont(ctx, L.fs * m);
+  ctx.fillStyle = ACCENT;
+  L.words.forEach((w, i) => {
+    if (!alpha[i]) return;
+    ctx.globalAlpha = alpha[i];
+    if (canFilter) f.filter = `blur(${(L.fs * 0.016 * w.depth * m).toFixed(2)}px)`;
+    ctx.textAlign = w.align;
+    ctx.fillText(w.t, cx + w.x * m, cy + w.y * m);
+  });
+  if (canFilter) f.filter = 'none';
+  ctx.globalAlpha = 1;
 }
 
 let tmp: HTMLCanvasElement | null = null;

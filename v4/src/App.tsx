@@ -7,7 +7,7 @@ import { enter, toTop } from './nav';
 import { initEffects, tune } from './effects';
 import { isOn, melt, onPower, powerOn } from './tv';
 import { onSound, setSound, soundOn } from './sound';
-import { ASPECT, INTRO_BG, INTRO_FONTS, deviceFor, drawIntro, drawIntroFlat } from './intro';
+import { ASPECT, INTRO_BG, INTRO_FONTS, deviceFor, drawIntro, drawIntroFlat, introLayout } from './intro';
 
 const Stage3D = lazy(() => import('./scene/Stage3D'));
 
@@ -102,7 +102,7 @@ function IntroScreen({ vp }: { vp: VP }) {
   useEffect(() => {
     const cv = ref.current!;
     const dpr = Math.min(2, devicePixelRatio || 1);
-    const drip = [1, 1, 1, 1];
+    const drip = introLayout(vp.w, vp.h).words.map(() => 1);
     const draw = () => drawIntroFlat(cv, vp.w, vp.h, dpr, melt(), drip);
     let live = true;
     draw();
@@ -119,7 +119,7 @@ function IntroScreen({ vp }: { vp: VP }) {
       if (!live) return;
       const r = cv.getBoundingClientRect();
       if (melt() < 1 || r.bottom < 0 || r.top > innerHeight || G.intro < 0.98) return schedule();
-      const i = (Math.random() * 4) | 0;
+      const i = (Math.random() * drip.length) | 0;
       const t0 = performance.now();
       const step = (now: number) => {
         const x = Math.min(1, (now - t0) / 1100);

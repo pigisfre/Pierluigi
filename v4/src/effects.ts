@@ -87,6 +87,7 @@ const REVEAL = [
   '.sec-label',
   '.statement',
   '.facts > div',
+  '.tl-title',
   '.project-text > *',
   '.cv-head',
   '.cv > h4',
@@ -210,6 +211,76 @@ function initSections(root: HTMLElement) {
   return () => removeEventListener('scroll', upd);
 }
 
+// ——— il percorso: la linea si riempie scendendo, ogni tappa si accende e il disegnino si "sintonizza" ———
+
+const NOISE = '#%@*+=-:.';
+
+function scramble(el: HTMLElement) {
+  const final = el.dataset.art ?? el.textContent ?? '';
+  el.dataset.art = final;
+  const t0 = performance.now();
+  const step = (now: number) => {
+    const k = Math.min(1, (now - t0) / 650);
+    let out = '';
+    for (let i = 0; i < final.length; i++) {
+      const c = final[i];
+      out += c === ' ' || c === '\n' || Math.random() < k * 1.15 ? c : NOISE[(Math.random() * NOISE.length) | 0];
+    }
+    el.textContent = k < 1 ? out : final;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function initTimeline(root: HTMLElement, live: boolean) {
+  const tl = root.querySelector<HTMLElement>('.tl');
+  const list = tl?.querySelector<HTMLElement>('.tl-list');
+  if (!tl || !list) return () => {};
+  const items = [...list.querySelectorAll<HTMLElement>('.tl-item')];
+  const dots = items.map((it) => it.querySelector<HTMLElement>('.tl-dot')!);
+  let a = 0;
+  let len = 0;
+  const measure = () => {
+    const top = list.getBoundingClientRect().top;
+    const c = dots.map((d) => {
+      const r = d.getBoundingClientRect();
+      return r.top + r.height / 2 - top;
+    });
+    a = c[0];
+    len = c[c.length - 1] - a;
+    list.style.setProperty('--tl-a', `${a}px`);
+    list.style.setProperty('--tl-len', `${len}px`);
+  };
+  measure();
+  if (!live) {
+    addEventListener('resize', measure);
+    return () => removeEventListener('resize', measure);
+  }
+  tl.classList.add('live');
+  const upd = () => {
+    const line = innerHeight * 0.62;
+    const top = list.getBoundingClientRect().top + a;
+    list.style.setProperty('--tl', clamp((line - top) / Math.max(1, len)).toFixed(4));
+    items.forEach((it, i) => {
+      const r = dots[i].getBoundingClientRect();
+      const on = r.top + r.height / 2 < line + 1;
+      if (on && !it.classList.contains('on')) {
+        it.classList.add('on');
+        scramble(it.querySelector<HTMLElement>('.tl-art')!);
+      } else if (!on && it.classList.contains('on')) it.classList.remove('on');
+    });
+  };
+  const onResize = () => (measure(), upd());
+  upd();
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', onResize);
+  return () => {
+    removeEventListener('scroll', upd);
+    removeEventListener('resize', onResize);
+    tl.classList.remove('live');
+  };
+}
+
 /** la grana della TV: una piastrella di rumore, generata una volta */
 function initGrain() {
   const c = document.createElement('canvas');
@@ -227,11 +298,11 @@ function initGrain() {
 
 export function initEffects(root: HTMLElement) {
   initGrain();
-  if (reduced()) return () => {};
+  if (reduced()) return initTimeline(root, false);
   if (matchMedia('(pointer: fine)').matches) {
     lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true, autoRaf: true });
   }
-  const offs = [initReveal(root), initProjects(root), initSections(root)];
+  const offs = [initReveal(root), initProjects(root), initSections(root), initTimeline(root, true)];
   return () => {
     offs.forEach((f) => f());
     lenis?.destroy();

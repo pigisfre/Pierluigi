@@ -8,13 +8,38 @@ export const PROFILE = {
   name: 'Pierluigi Sfregola',
   role: 'Full Stack Developer',
   stack: 'Java · Spring Boot · React · Angular',
-  statement: 'Full Stack Developer a Bari',
+  statement: 'Full Stack Developer',
   body: 'Sviluppo applicazioni web, dall’interfaccia ai servizi che la fanno funzionare.',
   facts: [
-    { k: 'Oggi', v: 'Deloitte' },
-    { k: 'Prima', v: 'Capgemini Engineering' },
-    { k: 'Settori', v: 'Enterprise, automotive, industria' },
-    { k: 'Base', v: 'Modugno (BA), vicino Bari' },
+    { k: 'Settori', v: 'Enterprise, automotive, industria', icon: 'layers' as const },
+    { k: 'Base', v: 'Modugno (BA), vicino Bari', icon: 'pin' as const },
+  ],
+  /** il percorso, dall'università a oggi; ogni tappa ha un disegnino in caratteri */
+  path: [
+    {
+      when: 'Laurea · 06/2023',
+      title: 'Informatica e Tecnologie per la Produzione del Software',
+      org: 'Università degli Studi di Bari',
+      art: [' ______ ______ ', '/      V      \\', '| ~~~~ | ~~~~ |', '| ~~~~ | ~~~~ |', '\\______|______/'],
+    },
+    {
+      when: '02/2023 — 07/2023',
+      title: 'Full Stack Developer · Stage',
+      org: 'Capgemini Engineering',
+      art: ['+-------------+', '| > hello_    |', '|             |', '|             |', '+-------------+'],
+    },
+    {
+      when: '07/2023 — 09/2025',
+      title: 'Associate Product Software Engineer',
+      org: 'Capgemini Engineering',
+      art: ['+-------------+', '| o o o       |', '|-------------|', '| [##] [====] |', '+-------------+'],
+    },
+    {
+      when: 'Oggi',
+      title: 'Full Stack Developer',
+      org: 'Deloitte',
+      art: ['[ui]---[api]   ', '         |     ', '[db]---[svc]   ', '         |     ', '       [k8s]   '],
+    },
   ],
 };
 

@@ -135,6 +135,26 @@ function Tags({ list }: { list?: string[] }) {
   );
 }
 
+/** icone a linea per i riquadri del profilo */
+function FactIcon({ name }: { name: 'layers' | 'pin' }) {
+  return (
+    <svg className="fact-icon" viewBox="0 0 24 24" aria-hidden="true">
+      {name === 'pin' ? (
+        <>
+          <path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21Z" />
+          <circle cx="12" cy="9.8" r="2.4" />
+        </>
+      ) : (
+        <>
+          <path d="M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5Z" />
+          <path d="M3.5 12 12 16.5 20.5 12" />
+          <path d="M3.5 16 12 20.5 20.5 16" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function Profilo() {
   return (
     <section id="profilo" className="sec">
@@ -146,11 +166,28 @@ function Profilo() {
         <dl className="facts">
           {PROFILE.facts.map((f) => (
             <div key={f.k}>
+              <FactIcon name={f.icon} />
               <dt>{f.k}</dt>
               <dd>{f.v}</dd>
             </div>
           ))}
         </dl>
+        <div className="tl">
+          <h3 className="tl-title">Il mio percorso</h3>
+          <ol className="tl-list">
+            {PROFILE.path.map((p) => (
+              <li key={p.when + p.org} className="tl-item">
+                <span className="tl-dot" aria-hidden="true" />
+                <pre className="tl-art" aria-hidden="true">{p.art.join('\n')}</pre>
+                <div className="tl-text">
+                  <p className="tl-when">{p.when}</p>
+                  <h4>{p.title}</h4>
+                  <p className="tl-org">{p.org}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

@@ -301,7 +301,11 @@ function drawLiquid(ctx: CanvasRenderingContext2D, L: NameLayout, cx: number, cy
   w2.putImageData(img, 0, 0);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
+  // bordi morbidi come il resto del testo, così il liquido non sembra "più a fuoco"
+  const f = ctx as CanvasRenderingContext2D & { filter: string };
+  if (canFilter) f.filter = `blur(${(L.fs * 0.008 * m).toFixed(2)}px)`;
   ctx.drawImage(work, cx + bx * m, cy + by * m, bw * m, bh * m);
+  if (canFilter) f.filter = 'none';
 }
 
 

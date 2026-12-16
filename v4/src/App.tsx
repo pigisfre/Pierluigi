@@ -116,10 +116,9 @@ function IntroScreen({ vp }: { vp: VP }) {
     Promise.all(INTRO_FONTS.map((f) => document.fonts.load(f))).then(() => live && draw());
     const off = onPower(draw);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // ogni tanto una parola si scioglie di nuovo e si ricompone
-    let dripI = -1;
-    let dripT = 0;
-    let nextDrip = performance.now() + 6000;
+    // di continuo una o due parole si sciolgono in macchie e si ricompongono
+    const drips: { i: number; t: number; d: number; deep: number }[] = [];
+    let nextDrip = 0;
     let raf = 0;
     let last = 0;
     const tick = (now: number) => {
@@ -134,17 +133,22 @@ function IntroScreen({ vp }: { vp: VP }) {
         hover[i] = h + (goal - h) * Math.min(1, dt * (goal ? 9 : 4));
       });
       if (!reduced) {
-        if (dripI < 0 && now > nextDrip) {
-          dripI = (Math.random() * n) | 0;
-          dripT = now;
+        if (!nextDrip) nextDrip = now + 1800;
+        if (now > nextDrip && drips.length < 2) {
+          const free = drip.map((_, i) => i).filter((i) => !drips.some((d) => d.i === i));
+          const i = free[(Math.random() * free.length) | 0];
+          drips.push({ i, t: now, d: 1900 + Math.random() * 900, deep: 0.22 + Math.random() * 0.2 });
+          nextDrip = now + 1400 + Math.random() * 2200;
         }
-        if (dripI >= 0) {
-          const x = Math.min(1, (now - dripT) / 1100);
-          drip[dripI] = x < 0.18 ? 1 - (x / 0.18) * 0.42 : 0.58 + 0.42 * Math.pow((x - 0.18) / 0.82, 0.8);
+        for (let j = drips.length - 1; j >= 0; j--) {
+          const d = drips[j];
+          const x = Math.min(1, (now - d.t) / d.d);
+          // si scioglie in fretta, resta liquida un attimo, poi torna scritta con calma
+          const v = x < 0.22 ? 1 - (1 - d.deep) * Math.sin((x / 0.22) * (Math.PI / 2)) : x < 0.4 ? d.deep : d.deep + (1 - d.deep) * Math.pow((x - 0.4) / 0.6, 0.9);
+          drip[d.i] = v;
           if (x >= 1) {
-            drip[dripI] = 1;
-            dripI = -1;
-            nextDrip = now + 5200 + Math.random() * 3800;
+            drip[d.i] = 1;
+            drips.splice(j, 1);
           }
         }
       }

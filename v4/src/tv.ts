@@ -23,7 +23,8 @@ export function onPower(cb: () => void) {
 export const isOn = () => started;
 
 /** quando le macchie iniziano a diventare scritta, e quanto ci mettono */
-const MELT = 1900;
+// abbastanza lunga da vedersi ancora mentre lo schermo arriva a tutta finestra
+const MELT = 3400;
 let meltAt = Infinity;
 /** 0 = macchie liquide, 1 = nome solido */
 export const melt = (now = performance.now()) => Math.min(1, Math.max(0, (now - meltAt) / MELT));

@@ -565,10 +565,10 @@ function useClock() {
   return now;
 }
 
-// meteo di Modugno da Open-Meteo (gratuito, senza chiave); in cache per 20 minuti
-type Meteo = { t: number; code: number; at: number };
-const METEO_KEY = 'v4-meteo';
-const METEO_URL = 'https://api.open-meteo.com/v1/forecast?latitude=41.08&longitude=16.78&current=temperature_2m,weather_code&timezone=Europe%2FRome';
+// meteo di Modugno (dove abito) da Open-Meteo (gratuito, senza chiave); in cache per 20 minuti
+type Meteo = { t: number; code: number; day: boolean; at: number };
+const METEO_KEY = 'v4-meteo2';
+const METEO_URL = 'https://api.open-meteo.com/v1/forecast?latitude=41.08&longitude=16.78&current=temperature_2m,weather_code,is_day&timezone=Europe%2FRome';
 function meteoLabel(code: number) {
   if (code === 0) return 'sereno';
   if (code <= 2) return 'poco nuvoloso';
@@ -599,7 +599,7 @@ function useMeteo() {
         const t = j?.current?.temperature_2m;
         const code = j?.current?.weather_code;
         if (typeof t !== 'number' || typeof code !== 'number') return;
-        const v = { t, code, at: Date.now() };
+        const v = { t, code, day: j?.current?.is_day !== 0, at: Date.now() };
         setM(v);
         try {
           sessionStorage.setItem(METEO_KEY, JSON.stringify(v));
@@ -613,17 +613,61 @@ function useMeteo() {
   return m;
 }
 
+// icona del tempo disegnata a tratto, come gli asterischi: sole o luna, nuvole, pioggia, neve, nebbia, temporale
+function MeteoIcon({ code, day }: { code: number; day: boolean }) {
+  const kind =
+    code === 0 ? 'clear'
+    : code <= 2 ? 'partly'
+    : code === 3 ? 'cloud'
+    : code <= 48 ? 'fog'
+    : code <= 57 ? 'drizzle'
+    : code <= 67 ? 'rain'
+    : code <= 77 ? 'snow'
+    : code <= 82 ? 'showers'
+    : code <= 86 ? 'snow'
+    : 'storm';
+  const sun = (cx: number, cy: number, r: number) => (
+    <g>
+      <circle cx={cx} cy={cy} r={r} />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+        const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180);
+        return <path key={a} d={`M${cx + c * (r + 2.2)} ${cy + s * (r + 2.2)}L${cx + c * (r + 4)} ${cy + s * (r + 4)}`} />;
+      })}
+    </g>
+  );
+  const moon = (cx: number, cy: number, r: number) => <path d={`M${cx + r * 0.35} ${cy - r}a${r} ${r} 0 1 0 ${r * 0.65} ${r * 1.45}a${r * 0.8} ${r * 0.8} 0 0 1 ${-r * 0.65} ${-r * 1.45}z`} />;
+  const sky = (cx: number, cy: number, r: number) => (day ? sun(cx, cy, r) : moon(cx, cy, r));
+  const cloud = <path d="M7 18h10.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8.2 10 4 4 0 0 0 7 18z" />;
+  const cloudHigh = <path d="M7 14.5h10.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8.2 6.5 4 4 0 0 0 7 14.5z" />;
+  let body;
+  if (kind === 'clear') body = day ? sun(12, 12, 4.5) : moon(10, 11.5, 7);
+  else if (kind === 'partly') body = (<>{sky(8.5, 8, 3)}<path d="M8 20h9.5a3.2 3.2 0 0 0 .4-6.4 4.6 4.6 0 0 0-8.7-.9A3.7 3.7 0 0 0 8 20z" /></>);
+  else if (kind === 'cloud') body = cloud;
+  else if (kind === 'fog') body = (<><path d="M4 8h16M6 12h12M4 16h16M8 20h8" /></>);
+  else if (kind === 'drizzle') body = (<>{cloudHigh}<path d="M9 18v1M13 18v1M17 18v1M11 21v.5M15 21v.5" /></>);
+  else if (kind === 'rain') body = (<>{cloudHigh}<path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3" /></>);
+  else if (kind === 'showers') body = (<>{sky(17.5, 5.5, 2.4)}<path d="M6.5 15h9.5a3.2 3.2 0 0 0 .4-6.4 4.6 4.6 0 0 0-8.7-.9A3.7 3.7 0 0 0 6.5 15z" /><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" /></>);
+  else if (kind === 'snow') body = (<>{cloudHigh}<path d="M9 17.5v3M7.7 18.2l2.6 1.6M7.7 19.8l2.6-1.6M15 17.5v3M13.7 18.2l2.6 1.6M13.7 19.8l2.6-1.6" /></>);
+  else body = (<>{cloudHigh}<path d="M12.5 15l-2 3.5h3l-2 3.5" /></>);
+  return (
+    <svg className="meteo-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      {body}
+    </svg>
+  );
+}
+
 function HudInfo() {
   const now = useClock();
   const m = useMeteo();
   return (
-    <div className="hud-info" aria-label="Ora e meteo a Modugno">
+    <div className="hud-info">
       <span className="hud-time">{fmtTime.format(now)}</span>
       <span className="hud-date">{fmtDate.format(now).replace(/\./g, '')}</span>
       {m && (
-        <span className="hud-meteo">
-          <span className="hud-place">Modugno </span>
-          {Math.round(m.t)}° <span className="hud-sky">{meteoLabel(m.code)}</span>
+        <span className="hud-meteo" title={meteoLabel(m.code)}>
+          <MeteoIcon code={m.code} day={m.day} />
+          <span className="sr-only">{meteoLabel(m.code)}, </span>
+          {Math.round(m.t)}°
         </span>
       )}
     </div>

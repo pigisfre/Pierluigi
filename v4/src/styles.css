@@ -46,6 +46,7 @@ button { font: inherit; color: inherit; }
 .hud > * { pointer-events: auto; }
 .hud { transition: opacity 400ms ease, transform 400ms ease, visibility 0s; }
 html.hud-off .hud { opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 300ms ease, transform 300ms ease, visibility 0s 300ms; }
+.hud::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: var(--tube-r) var(--tube-r) 0 0; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); opacity: var(--band, 0); transition: opacity 200ms; pointer-events: none; }
 .hud button { border: 0; background: none; padding: 8px 0; font: inherit; letter-spacing: inherit; color: inherit; text-shadow: inherit; cursor: pointer; transition: color 160ms; }
 .hud button:hover { color: var(--accent); }
 .hud-info { justify-self: start; display: flex; align-items: baseline; gap: 14px; white-space: nowrap; overflow: hidden; }

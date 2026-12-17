@@ -552,10 +552,9 @@ function Contatti() {
 
 // ——— barra in alto ———
 
-// ora e data di Modugno, aggiornate ogni 20 secondi
-const TZ = 'Europe/Rome';
-const fmtTime = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
-const fmtDate = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
+// ora e data di chi visita (fuso del suo dispositivo), aggiornate ogni 20 secondi
+const fmtTime = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' });
+const fmtDate = new Intl.DateTimeFormat('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
 function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -565,10 +564,36 @@ function useClock() {
   return now;
 }
 
-// meteo di Modugno (dove abito) da Open-Meteo (gratuito, senza chiave); in cache per 20 minuti
+// meteo di dove si trova chi visita, senza chiedere il permesso della posizione:
+// 1) posizione approssimativa dall'indirizzo IP (GeoJS, gratuito, senza chiave);
+// 2) se è bloccata, la città del fuso orario del dispositivo (geocoding di Open-Meteo);
+// poi il tempo attuale da Open-Meteo. In cache per 20 minuti; se tutto fallisce, niente meteo.
 type Meteo = { t: number; code: number; day: boolean; at: number };
-const METEO_KEY = 'v4-meteo2';
-const METEO_URL = 'https://api.open-meteo.com/v1/forecast?latitude=41.08&longitude=16.78&current=temperature_2m,weather_code,is_day&timezone=Europe%2FRome';
+const METEO_KEY = 'v4-meteo3';
+const json = (url: string, signal: AbortSignal) => fetch(url, { signal }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+type Pos = { lat: number; lon: number };
+const okPos = (lat: unknown, lon: unknown): Pos | null => {
+  const a = Number(lat), o = Number(lon);
+  return Number.isFinite(a) && Number.isFinite(o) && Math.abs(a) <= 90 && Math.abs(o) <= 180 ? { lat: a, lon: o } : null;
+};
+async function visitorPos(signal: AbortSignal): Promise<Pos | null> {
+  try {
+    const j = await json('https://get.geojs.io/v1/ip/geo.json', signal);
+    const p = okPos(j?.latitude, j?.longitude);
+    if (p) return p;
+  } catch {
+    if (signal.aborted) return null;
+  }
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const city = tz.split('/').pop()?.replace(/_/g, ' ');
+    if (!city || !tz.includes('/')) return null;
+    const j = await json(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name=${encodeURIComponent(city)}`, signal);
+    return okPos(j?.results?.[0]?.latitude, j?.results?.[0]?.longitude);
+  } catch {
+    return null;
+  }
+}
 function meteoLabel(code: number) {
   if (code === 0) return 'sereno';
   if (code <= 2) return 'poco nuvoloso';
@@ -593,9 +618,14 @@ function useMeteo() {
   useEffect(() => {
     if (m) return;
     const ctl = new AbortController();
-    fetch(METEO_URL, { signal: ctl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
+    visitorPos(ctl.signal)
+      .then((p) =>
+        p
+          ? json(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(2)}&longitude=${p.lon.toFixed(2)}&current=temperature_2m,weather_code,is_day&timezone=auto`, ctl.signal)
+          : null,
+      )
       .then((j) => {
+        if (!j) return;
         const t = j?.current?.temperature_2m;
         const code = j?.current?.weather_code;
         if (typeof t !== 'number' || typeof code !== 'number') return;

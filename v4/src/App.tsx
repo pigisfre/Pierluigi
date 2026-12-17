@@ -552,6 +552,98 @@ function Contatti() {
 
 // ——— barra in alto ———
 
+// ora e data di Modugno, aggiornate ogni 20 secondi
+const TZ = 'Europe/Rome';
+const fmtTime = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+const fmtDate = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 20000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+// meteo di Modugno da Open-Meteo (gratuito, senza chiave); in cache per 20 minuti
+type Meteo = { t: number; code: number; at: number };
+const METEO_KEY = 'v4-meteo';
+const METEO_URL = 'https://api.open-meteo.com/v1/forecast?latitude=41.08&longitude=16.78&current=temperature_2m,weather_code&timezone=Europe%2FRome';
+function meteoLabel(code: number) {
+  if (code === 0) return 'sereno';
+  if (code <= 2) return 'poco nuvoloso';
+  if (code === 3) return 'nuvoloso';
+  if (code <= 48) return 'nebbia';
+  if (code <= 57) return 'pioviggine';
+  if (code <= 67) return 'pioggia';
+  if (code <= 77) return 'neve';
+  if (code <= 82) return 'rovesci';
+  if (code <= 86) return 'neve';
+  return 'temporale';
+}
+function useMeteo() {
+  const [m, setM] = useState<Meteo | null>(() => {
+    try {
+      const c = JSON.parse(sessionStorage.getItem(METEO_KEY) || 'null') as Meteo | null;
+      return c && Date.now() - c.at < 20 * 60000 ? c : null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (m) return;
+    const ctl = new AbortController();
+    fetch(METEO_URL, { signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j) => {
+        const t = j?.current?.temperature_2m;
+        const code = j?.current?.weather_code;
+        if (typeof t !== 'number' || typeof code !== 'number') return;
+        const v = { t, code, at: Date.now() };
+        setM(v);
+        try {
+          sessionStorage.setItem(METEO_KEY, JSON.stringify(v));
+        } catch {
+          /* niente cache: pazienza */
+        }
+      })
+      .catch(() => {});
+    return () => ctl.abort();
+  }, [m]);
+  return m;
+}
+
+function HudInfo() {
+  const now = useClock();
+  const m = useMeteo();
+  return (
+    <div className="hud-info" aria-label="Ora e meteo a Modugno">
+      <span className="hud-time">{fmtTime.format(now)}</span>
+      <span className="hud-date">{fmtDate.format(now).replace(/\./g, '')}</span>
+      {m && (
+        <span className="hud-meteo">
+          <span className="hud-place">Modugno </span>
+          {Math.round(m.t)}° <span className="hud-sky">{meteoLabel(m.code)}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+// marchio: le iniziali con l'asterisco del nome che gira piano
+function Logo() {
+  return (
+    <a className="logo" href="#top" title={`Aggiornato il ${buildLabel()}`} onClick={(e) => (e.preventDefault(), toTop())}>
+      <span className="sr-only">Pierluigi Sfregola, torna all'inizio</span>
+      <span aria-hidden="true">P</span>
+      <svg className="logo-star" viewBox="-10 -10 20 20" aria-hidden="true">
+        <path d="M0-7.5V7.5M-6.5-3.75 6.5 3.75M-6.5 3.75 6.5-3.75" />
+      </svg>
+      <span aria-hidden="true">S</span>
+    </a>
+  );
+}
+
 function Hud() {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -575,24 +667,19 @@ function Hud() {
   };
   return (
     <header className="hud">
-      <a className="brand" href="#top" title={`Aggiornato il ${buildLabel()}`} onClick={(e) => (e.preventDefault(), toTop())}>
-        PS
-      </a>
-      <nav className="hud-nav" aria-label="Sezioni">
-        {NAV.map((n) => (
-          <button key={n.id} type="button" onClick={() => jump(n.id)}>
-            {n.label}
-          </button>
-        ))}
-      </nav>
+      <HudInfo />
+      <Logo />
       <div className="hud-right" ref={menuRef}>
+        <nav className="hud-nav" aria-label="Sezioni">
+          {NAV.map((n) => (
+            <button key={n.id} type="button" onClick={() => jump(n.id)}>
+              {n.label}
+            </button>
+          ))}
+        </nav>
         <SoundToggle />
-        <button type="button" className="hud-cta" onClick={() => jump('contatti')}>
-          Scrivimi
-        </button>
         <button type="button" className="hud-menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
-          <span className="sr-only">Menu</span>
-          <span className="burger" aria-hidden="true" />
+          {open ? 'Chiudi' : 'Menu'}
         </button>
         {open && (
           <nav id="menu" className="menu" aria-label="Sezioni">
@@ -608,25 +695,13 @@ function Hud() {
   );
 }
 
-
-// interruttore dell'audio: un altoparlante, barrato quando è muto
+// interruttore dell'audio: solo testo
 function SoundToggle() {
   const [on, setOn] = useState(soundOn);
   useEffect(() => onSound(setOn), []);
   return (
     <button type="button" className="hud-sound" aria-pressed={on} onClick={() => setSound(!on)}>
-      <span className="sr-only">{on ? 'Disattiva audio' : 'Attiva audio'}</span>
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-        {on ? (
-          <>
-            <path d="M15.5 9.2a4 4 0 0 1 0 5.6" />
-            <path d="M18 6.8a7.5 7.5 0 0 1 0 10.4" />
-          </>
-        ) : (
-          <path d="M16 9.5l5 5m0-5l-5 5" />
-        )}
-      </svg>
+      Audio <span className="hud-sound-state">{on ? 'on' : 'off'}</span>
     </button>
   );
 }

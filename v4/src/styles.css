@@ -42,11 +42,10 @@ button { font: inherit; color: inherit; }
 
 /* barra in alto: ora e meteo a sinistra, marchio al centro, sezioni e audio a destra.
    Solo testo, niente riquadri; sta sopra il vetro così resta nitida. */
-.hud { position: fixed; z-index: 21; top: var(--frame); left: var(--frame); right: var(--frame); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px calc(var(--gut) + 1.5vmin * var(--glass)) 28px; pointer-events: none; font: 500 13px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.02em; color: var(--text); text-shadow: 0 0 8px rgba(255, 214, 190, 0.35); }
+.hud { position: fixed; z-index: 21; top: var(--frame); left: var(--frame); right: var(--frame); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px calc(var(--gut) + 1.5vmin * var(--glass)) 28px; pointer-events: none; font: 500 13px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.02em; color: var(--text); text-shadow: 0 0 8px rgba(255, 214, 190, 0.35), 0 1px 2px rgba(0, 0, 0, 0.7); }
 .hud > * { pointer-events: auto; }
 .hud { transition: opacity 400ms ease, transform 400ms ease, visibility 0s; }
 html.hud-off .hud { opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 300ms ease, transform 300ms ease, visibility 0s 300ms; }
-.hud::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: var(--tube-r) var(--tube-r) 0 0; background: linear-gradient(rgba(21, 20, 18, 0.94) 55%, rgba(21, 20, 18, 0)); opacity: var(--band, 0); transition: opacity 200ms; pointer-events: none; }
 .hud button { border: 0; background: none; padding: 8px 0; font: inherit; letter-spacing: inherit; color: inherit; text-shadow: inherit; cursor: pointer; transition: color 160ms; }
 .hud button:hover { color: var(--accent); }
 .hud-info { justify-self: start; display: flex; align-items: baseline; gap: 14px; white-space: nowrap; overflow: hidden; }
